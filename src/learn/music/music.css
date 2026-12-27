@@ -305,4 +305,9 @@ button.kb-col.on span { color: var(--ink); }
 .mp-now .mp-say { width: fit-content; max-width: 100%; margin: 0 auto 14px; padding: 8px 20px; border-radius: 22px; background: var(--lilac); font-size: 17px; font-weight: 600; line-height: 24px; text-wrap: balance; }
 .mp-say strong { font-weight: 800; }
 @media (orientation: landscape) and (max-height: 500px) { .mp-now .mp-say { margin-bottom: 8px; padding-block: 4px; } }
-.mp-whole { margin-top: 16px; padding: 8px 16px 12px; border-radius: 16px; background: var(--panel); }
+/* The keys have the same space above (for the arrow) as below (for Middle C) */
+.mp-whole { margin-top: 16px; padding: 14px 16px 12px; border-radius: 16px; background: var(--panel); }
+/* With no keyboards coming up, the panel sits in the middle of the gap */
+.mp-main { display: flex; flex-direction: column; }
+.mp-main:not(:has(.mp-next)) { padding-block: 16px; }
+.mp-main:not(:has(.mp-next)) .mp-whole { margin-block: auto; }
