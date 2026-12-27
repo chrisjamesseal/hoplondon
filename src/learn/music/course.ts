@@ -1,6 +1,6 @@
 import { isPlayed, type Song } from './song'
 
-/** One step on the way to knowing a song: hear it, learn a part with help and then from memory, play it all */
+/** One step on the way to knowing a song: hear it, learn a part (three rounds with help, the last from memory), play it all */
 export type CourseStep = { kind: 'listen' | 'learn' | 'song'; kbs: number[]; title: string; goal: number }
 
 /** Builds the course from the song's own keyboards. Each one is a part to learn */
@@ -14,7 +14,7 @@ export function courseOf(song: Song): CourseStep[] {
   })
   return [
     { kind: 'listen', kbs: all, title: 'Listen to the Song', goal: 1 },
-    ...parts.map((kb, i): CourseStep => ({ kind: 'learn', kbs: [kb], title: `Part ${i + 1}`, goal: 3 })),
+    ...parts.map((kb, i): CourseStep => ({ kind: 'learn', kbs: [kb], title: `Part ${i + 1}`, goal: 4 })),
     ...(all.length > 1 ? [{ kind: 'song', kbs: all, title: 'Play the Full Song', goal: 1 } as const] : []),
   ]
 }

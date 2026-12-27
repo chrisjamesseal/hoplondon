@@ -58,7 +58,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
   const cur = steps[Math.min(heardAt ?? at, steps.length - 1)]
   const lesson = place && course[place.step]
   const listening = lesson?.kind === 'listen'
-  const memory = lesson?.kind === 'learn' && place!.clean > 0 && mode !== 'tune'
+  const memory = lesson?.kind === 'learn' && place!.clean === lesson.goal - 1 && mode !== 'tune'
 
   const stopAll = () => {
     turn.current++
@@ -103,7 +103,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
       return go(0)
     }
     if (p.clean + 1 < step.goal) {
-      setCheer(step.kind === 'learn' && p.clean === 0 ? 'Good, Now from Memory' : 'Good, Go Again')
+      setCheer(step.kind === 'learn' && p.clean + 2 === step.goal ? 'Good, Now from Memory' : 'Good, Go Again')
       put({ ...p, clean: p.clean + 1 })
       return go(0)
     }
