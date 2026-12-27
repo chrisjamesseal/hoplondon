@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { NoteDetector, yin, hzToMidi } from './pitch'
+import { FRAME, NoteDetector, yin, hzToMidi } from './pitch'
 
 const SR = 48000
-const N = 2048
+const N = FRAME
 const HOP = 1024
 const hz = (m: number) => 440 * 2 ** ((m - 69) / 12)
 
@@ -24,12 +24,22 @@ const join = (...parts: Float32Array[]) => {
   for (const p of parts) (out.set(p, o), (o += p.length))
   return out
 }
-function run(signal: Float32Array): number[] {
+/** Two notes, the second played while the first still rings */
+function over(first: number, second: number, amp = 0.2): Float32Array {
+  const sig = join(silence(0.2), tone(first, 1.6, amp), silence(0.2))
+  const next = tone(second, 1, amp)
+  const at = Math.round(0.8 * SR)
+  for (let i = 0; i < next.length; i++) sig[at + i] += next[i]
+  return sig
+}
+function run(signal: Float32Array, expect: number[] = []): number[] {
   const det = new NoteDetector()
+  det.expect = expect.length ? expect[0] % 12 : null
   const heard: number[] = []
   for (let s = 0; s + N <= signal.length; s += HOP) {
     const h = det.feed(signal.subarray(s, s + N), SR)
     if (h) heard.push(h.midi)
+    if (h && expect.length) det.expect = (expect[heard.length] ?? expect.at(-1)!) % 12
   }
   return heard
 }
@@ -64,6 +74,19 @@ describe('pitch', () => {
     const at = Math.round(0.8 * SR)
     for (let i = 0; i < next.length; i++) sig[at + i] += next[i]
     expect(run(sig)).toEqual([62, 66])
+  })
+  it('hears the next note while the last one rings at the same loudness', () => {
+    // From Chris's piano: A was heard as D, or not at all after F
+    for (const [a, b] of [[62, 69], [65, 69], [68, 69], [66, 61], [69, 74]]) expect(run(over(a, b), [a, b]).map((m) => m % 12), `${a} then ${b}`).toEqual([a % 12, b % 12])
+  })
+  it('does not take a wrong key for the right one', () => {
+    for (const wrong of [67, 68, 70, 71, 74, 76, 62]) expect(run(over(65, wrong), [65, 69]).slice(1).map((m) => m % 12), `played ${wrong}`).not.toContain(9)
+  })
+  it('hears a very quiet piano', () => {
+    expect(run(join(silence(0.2), tone(65, 0.8, 0.004), silence(0.3), tone(69, 0.8, 0.004), silence(0.2)))).toEqual([65, 69])
+  })
+  it('hears low notes', () => {
+    expect(run(join(silence(0.2), tone(40, 0.8), silence(0.3), tone(45, 0.8), silence(0.2)))).toEqual([40, 45])
   })
   it('ignores silence and noise that is not a note', () => {
     expect(run(silence(1))).toEqual([])

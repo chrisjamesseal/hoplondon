@@ -1098,9 +1098,9 @@ body:has(.out-screen) { background: var(--ink); }
 .install-icon { color: var(--ink); background: var(--lilac); }
 
 /* A solid strip under the status bar. Safari takes its colour from here and leaves out its own fade over the page */
-body::before { content: ''; position: fixed; z-index: 45; top: 0; left: 0; right: 0; height: max(6px, env(safe-area-inset-top, 0px)); background: var(--cream); }
-body:has(.done-screen, .mp-finish)::before { background: var(--deep); }
-body:has(.out-screen)::before { background: var(--ink); }
+.top-strip { position: fixed; z-index: 45; top: 0; left: 0; right: 0; height: max(6px, env(safe-area-inset-top, 0px)); background: var(--cream); }
+body:has(.done-screen, .mp-finish) .top-strip { background: var(--deep); }
+body:has(.out-screen) .top-strip { background: var(--ink); }
 
 /* ---------- icons: one line weight, and standalone ones always sit in a tile ---------- */
 .itile { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--tile); color: var(--ink); }
@@ -1186,4 +1186,4 @@ body { font-variant-numeric: lining-nums tabular-nums; }
 .lesson-top .icon-btn { align-self: center; }
 .lang-opt { font-size: 15px; padding-inline: 8px; gap: 8px; }
 .lang-opt .itile { width: 36px; height: 36px; font-size: 14px; }
-body:has(.modal-bg)::before { display: none; }
+body:has(.modal-bg) .top-strip { display: none; }

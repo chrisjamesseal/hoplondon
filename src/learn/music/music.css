@@ -59,7 +59,6 @@ body:has(.mp-finish) { background: #034f45; }
 .ms-card h2 { margin: 0 0 4px; }
 .ms-badge { font-size: 14px; font-weight: 600; color: var(--soft); }
 .ms section > .ms-credit { margin-top: 10px; }
-.ms-credit { font-size: 13px; color: var(--soft); }
 a.ms-credit { display: inline-flex; align-items: center; min-height: 32px; }
 
 .ms-films { display: grid; gap: 12px; margin-top: 12px !important; }
@@ -196,3 +195,26 @@ button.kb-col.on span { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .mp-wave i, .btn, .kb-col { transition: none; } }
 
 @media (max-width: 360px) { .ms-film { gap: 10px; padding-left: 14px; } .ms-poster { width: 76px; height: 114px; } .ms-film-actions { gap: 2px; } .ms-film-actions .btn { padding: 0 10px; } }
+
+.mp-heard { margin-top: 8px; font-size: 14px; color: var(--soft); text-align: center; }
+.mp-heard summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.mp-heard p { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.ms-film { flex-wrap: wrap; }
+.ms-spotify { flex: 0 0 100%; width: 100%; height: 80px; border: 0; border-radius: 12px; }
+
+/* Learning a song a few bars at a time */
+.mp-title { flex: 1; min-width: 0; }
+.mp-title span { display: block; font-size: 14px; line-height: 1.3; color: var(--soft); }
+.mp-pips { display: flex; gap: 4px; }
+.mp-pips i { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 50%; }
+.mp-pips i.on { background: var(--deep); border-color: var(--deep); color: var(--cream); }
+.mp-how { padding-top: 16px; display: grid; gap: 12px; }
+.mp-how .view-toggle { margin: 0; }
+.mp-how p { margin: 0; font-size: 14px; color: var(--soft); text-wrap: balance; }
+.mp-parts { display: flex; flex-wrap: wrap; gap: 8px; }
+.mp-parts button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid var(--stone); border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+.mp-parts button:hover { background: var(--panel); }
+.mp-parts button[aria-current] { background: var(--lilac); border-color: var(--ink); }
+.mp-title span { white-space: nowrap; }
+@media (max-width: 360px) { .mp-pips i { width: 18px; height: 18px; } .mp-pips { gap: 2px; } .mp-top { gap: 6px; } }

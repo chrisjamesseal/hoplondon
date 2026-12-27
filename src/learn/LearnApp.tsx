@@ -101,6 +101,7 @@ export default function LearnApp() {
   const inMusic = pathname.startsWith('/music')
   return (
     <div className={`shell${inMusic ? ' music' : ''}`}>
+      <div className="top-strip" aria-hidden />
       <nav className="side">
         <div className="logo">
           <Frog />

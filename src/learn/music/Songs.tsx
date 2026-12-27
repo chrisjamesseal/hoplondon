@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { FILMS, LIBRARY, filmsOn, seasonOn, type Film } from './library'
 import { parseSong } from './song'
 import { useMusic, type SavedSong } from './store'
-import { useAppleTracks, usePreview } from './usePreview'
+import { usePreview } from './usePreview'
 
 const SOON = [
   { name: 'Guitar', Icon: Guitar },
@@ -88,7 +88,7 @@ function Poster({ film }: { film: Film }) {
   return <img className="ms-poster" src={film.poster} alt={`${film.film} poster`} width={96} height={144} loading="lazy" onError={() => setFailed(true)} />
 }
 
-function FilmCard({ film, song, track, preview, onHide }: { film: Film & { out: boolean }; song?: SavedSong; track?: { url: string; link: string }; preview: Preview; onHide: () => void }) {
+function FilmCard({ film, song, preview, onHide }: { film: Film & { out: boolean }; song?: SavedSong; preview: Preview; onHide: () => void }) {
   const when = new Date(`${film.date}T12:00`)
   const title = song ? parseSong(song.text).song.title : (film.theme ?? film.film)
   const id = `film:${film.id}`
@@ -102,8 +102,8 @@ function FilmCard({ film, song, track, preview, onHide }: { film: Film & { out: 
         <span className="ms-row-meta">{film.film}</span>
         <span className="ms-badge">{recent ? 'In cinemas now' : film.out ? `Came out ${date}` : `In cinemas ${date}`}</span>
         <div className="ms-film-actions">
-          {(song || track) && (
-            <button className={`ms-listen ${on ? 'on' : ''}`} onClick={() => (song ? preview.song(id, song.text) : preview.clip(id, track!.url))} aria-label={on ? `Stop ${title}` : `Listen to ${title}`}>
+          {(song || film.spotify) && (
+            <button className={`ms-listen ${on ? 'on' : ''}`} onClick={() => (song ? preview.song(id, song.text) : preview.spotify(id))} aria-label={on ? `Stop ${title}` : `Listen to ${title}`}>
               {on ? <Square size={18} strokeWidth={2.25} aria-hidden /> : <Volume2 size={20} strokeWidth={2.25} aria-hidden />}
             </button>
           )}
@@ -111,9 +111,11 @@ function FilmCard({ film, song, track, preview, onHide }: { film: Film & { out: 
             : <Link className="btn small-btn" to={`/music/add?film=${film.id}`} aria-label={`Add ${title}`}><Plus size={16} strokeWidth={2.5} aria-hidden /><span>Add</span></Link>}
           <button className="ms-more" onClick={onHide} aria-label={`Hide ${film.film}`}><EyeOff size={18} aria-hidden /></button>
         </div>
-        {!song && track && <a className="ms-credit" href={track.link} target="_blank" rel="noreferrer">On Apple Music</a>}
       </div>
       <Poster film={film} />
+      {on && !song && film.spotify && (
+        <iframe className="ms-spotify" src={`https://open.spotify.com/embed/track/${film.spotify}?theme=0`} title={`${title} on Spotify`} height={80} allow="autoplay; encrypted-media" />
+      )}
     </li>
   )
 }
@@ -133,7 +135,6 @@ export default function Songs() {
   const suggested = LIBRARY.filter((l) => !hidden.includes(l.id))
   const seasonal = season.songs.flatMap((id) => suggested.filter((l) => l.id === id))
   const films = filmsOn(today, myFilms, songs.flatMap((s) => s.film ?? []), hidden)
-  const tracks = useAppleTracks(tab === 'discover' ? films.flatMap((f) => f.apple ?? []) : [])
   const away = hidden.flatMap((id) => {
     const name = LIBRARY.find((l) => l.id === id)?.title ?? [...FILMS, ...myFilms].find((f) => f.id === id)?.film
     return name ? [{ id, name }] : []
@@ -218,7 +219,7 @@ export default function Songs() {
               <h2 id="films">New <em>Films</em></h2>
               <p className="ms-quiet">Listen to the theme, then add its sheet music to play it.</p>
               <ul className="ms-films">
-                {films.map((f) => <FilmCard key={f.id} film={f} song={songs.find((s) => s.film === f.id)} track={f.apple ? tracks.get(f.apple) : undefined} preview={preview} onHide={() => hide(f.id)} />)}
+                {films.map((f) => <FilmCard key={f.id} film={f} song={songs.find((s) => s.film === f.id)} preview={preview} onHide={() => hide(f.id)} />)}
               </ul>
               <p className="ms-credit">Posters from TMDB and Wikipedia</p>
             </section>

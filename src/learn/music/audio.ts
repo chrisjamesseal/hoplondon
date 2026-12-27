@@ -1,11 +1,18 @@
-import { NoteDetector, rmsOf, type Heard } from './pitch'
+import { FRAME, NoteDetector, rmsOf, type Heard } from './pitch'
 
 let ctx: AudioContext | null = null
+let use: 'play-and-record' | 'playback' | null = null
 
 /** Must first run inside a tap, or iPhone keeps the sound off */
-function audio(use: 'play-and-record' | 'playback'): AudioContext {
+function audio(next: 'play-and-record' | 'playback'): AudioContext {
+  // iPhone keeps a sound engine tied to the microphone it was opened with, so swapping between the two needs a new one
+  if (use !== next) {
+    void ctx?.close()
+    ctx = null
+  }
+  use = next
   const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession
-  if (s) s.type = use
+  if (s) s.type = next
   ctx ??= new AudioContext()
   if (ctx.state !== 'running') void ctx.resume()
   return ctx
@@ -16,12 +23,19 @@ export function releaseAudio() {
   if (s) s.type = 'auto'
   void ctx?.close()
   ctx = null
+  use = null
+}
+
+/** Waits for the sound engine. False when the phone won't let it run without another tap */
+async function running(ac: AudioContext): Promise<boolean> {
+  await Promise.race([ac.resume().catch(() => undefined), new Promise((r) => setTimeout(r, 1500))])
+  return ac.state === 'running'
 }
 
 export type Mic = { detector: NoteDetector; stop: () => void }
 
 /** Listens until stopped. The sound is only looked at in memory, never recorded or sent. */
-export async function listen(onNote: (h: Heard) => void, onLevel: (rms: number) => void, onEnd: () => void): Promise<Mic> {
+export async function listen(onNote: (h: Heard) => void, onFrame: (rms: number, pitch: { hz: number; clarity: number } | null) => void, onEnd: () => void): Promise<Mic> {
   if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser can’t use the microphone. Open Leap in Safari or Chrome.')
   const ac = audio('play-and-record')
   let stream: MediaStream
@@ -37,16 +51,20 @@ export async function listen(onNote: (h: Heard) => void, onLevel: (rms: number) 
           : 'The microphone didn’t start. Close other apps that use it, then press Start again.',
     )
   }
+  if (!(await running(ac))) {
+    stream.getTracks().forEach((t) => t.stop())
+    throw new Error('The microphone is paused. Press Carry on to keep listening.')
+  }
   const src = ac.createMediaStreamSource(stream)
   const an = ac.createAnalyser()
-  an.fftSize = 2048
+  an.fftSize = FRAME
   src.connect(an)
   const buf = new Float32Array(an.fftSize)
   const detector = new NoteDetector()
   const timer = setInterval(() => {
     an.getFloatTimeDomainData(buf)
-    onLevel(rmsOf(buf))
     const h = detector.feed(buf, ac.sampleRate)
+    onFrame(rmsOf(buf), detector.pitch)
     if (h) onNote(h)
   }, 21)
   const stop = () => {
@@ -80,8 +98,8 @@ function sample(ac: AudioContext, key: number): Promise<AudioBuffer> {
   return s
 }
 
-/** Plays notes on a recorded piano (times in seconds). Calls back as each one sounds, and once at the end. */
-export function playTune(notes: TuneNote[], onNote: (i: number) => void, onDone: () => void): () => void {
+/** Plays notes on a recorded piano (times in seconds). Calls back as each one sounds, and once at the end (`ok` is false when the sound couldn't start). */
+export function playTune(notes: TuneNote[], onNote: (i: number) => void, onDone: (ok: boolean) => void): () => void {
   const ac = audio('playback')
   const out = ac.createGain()
   out.gain.value = 0.9
@@ -92,6 +110,8 @@ export function playTune(notes: TuneNote[], onNote: (i: number) => void, onDone:
   const begin = async () => {
     const keys = [...new Set(notes.flatMap((n) => n.midis.map(nearest)))]
     const buffers = new Map(await Promise.all(keys.map(async (k) => [k, await sample(ac, k)] as const)))
+    if (stopped) return
+    if (!(await running(ac))) throw new Error('No sound')
     if (stopped) return
     const t0 = ac.currentTime + 0.08
     timers = notes.map((n, i) => {
@@ -112,9 +132,9 @@ export function playTune(notes: TuneNote[], onNote: (i: number) => void, onDone:
       return setTimeout(() => onNote(i), 80 + n.at * 1000)
     })
     const last = notes.at(-1)
-    timers.push(setTimeout(onDone, 80 + ((last?.at ?? 0) + (last?.len ?? 0)) * 1000 + 600))
+    timers.push(setTimeout(() => onDone(true), 80 + ((last?.at ?? 0) + (last?.len ?? 0)) * 1000 + 600))
   }
-  begin().catch(() => stopped || onDone())
+  begin().catch(() => stopped || onDone(false))
 
   return () => {
     stopped = true

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { FIRST_SONG, parseSong, songStats, extractSongText, keyFor, parsePitch, countsFor } from './song'
+import { FIRST_SONG, isPlayed, parseSong, partsOf, songStats, extractSongText, keyFor, parsePitch, countsFor } from './song'
+import { LIBRARY } from './library'
 
 describe('song', () => {
   it('reads the first song', () => {
@@ -33,5 +34,16 @@ describe('song', () => {
     const k = parseSong(FIRST_SONG).song.keyboards[0].notes
     expect(k.slice(0, 3).map(countsFor)).toEqual(['1', '&', '2'])
     expect(countsFor(k[6])).toBe('1-2-3')
+  })
+})
+
+describe('learning in parts', () => {
+  it('cuts every library song into parts of about 8 bars that cover all of it', () => {
+    for (const l of LIBRARY) {
+      const { song } = parseSong(l.text)
+      const parts = partsOf(song)
+      expect(parts.flatMap((p) => p.kbs), l.title).toEqual(song.keyboards.flatMap((k, i) => (k.notes.some(isPlayed) ? [i] : [])))
+      for (const p of parts) expect(p.to - p.from, l.title).toBeLessThan(12)
+    }
   })
 })
