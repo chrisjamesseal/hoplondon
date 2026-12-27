@@ -1,10 +1,11 @@
+import { ChevronRight, CircleCheck, ClipboardPaste, Copy, Crown, Flame, RotateCcw, Snowflake, Zap } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Frog } from '../Frog'
 import { Link } from 'react-router-dom'
 import { useLearn } from '../store'
 import { mergeBackup } from '../lib/backup'
 import { dayKey, levelInfo, lessonsOn, liveStreak } from '../lib/gamify'
-import { Card, ProgressBar } from '../components'
+import { ActionRow, Card, IconTile, ProgressBar } from '../components'
 import { achievementStats, allAchievementStates } from '../lib/achievements'
 import { MAX_FREEZES } from '../lib/freeze'
 
@@ -115,19 +116,23 @@ export default function Profile() {
 
       <div className="stat-grid">
         <Card className="stat-tile">
-          <span className="stat-big">🔥 {streak}</span>
-          <span className="muted small">Day streak · 🧊 {s.freezes ?? 0}/{MAX_FREEZES}</span>
+          <IconTile icon={Flame} size="sm" />
+          <span className="stat-big">{streak}</span>
+          <span className="muted small streak-stat">Day streak <span className="with-icon" title="Streak freezes"><Snowflake size={16} strokeWidth={2} aria-hidden /><span className="sr-only">Freezes </span>{s.freezes ?? 0}/{MAX_FREEZES}</span></span>
         </Card>
         <Card className="stat-tile">
-          <span className="stat-big">⚡ {s.xp}</span>
+          <IconTile icon={Zap} size="sm" />
+          <span className="stat-big">{s.xp}</span>
           <span className="muted small">Total XP</span>
         </Card>
         <Card className="stat-tile">
-          <span className="stat-big">✅ {done}</span>
+          <IconTile icon={CircleCheck} size="sm" />
+          <span className="stat-big">{done}</span>
           <span className="muted small">Lessons done</span>
         </Card>
         <Card className="stat-tile">
-          <span className="stat-big">👑 {crowns}</span>
+          <IconTile icon={Crown} size="sm" />
+          <span className="stat-big">{crowns}</span>
           <span className="muted small">Crowns</span>
         </Card>
       </div>
@@ -156,7 +161,7 @@ export default function Profile() {
         <div className="row-between">
           <h2>Achievements</h2>
           <Link to="/profile/achievements" className="small see-all">
-            See all ›
+            See all <ChevronRight size={18} strokeWidth={2} aria-hidden />
           </Link>
         </div>
         <div className="badges">
@@ -164,7 +169,7 @@ export default function Profile() {
             const target = next ?? a.tiers[a.tiers.length - 1]
             return (
               <div key={a.id} className={`badge ${level > 0 ? 'got' : ''}`}>
-                <span className="badge-icon">{a.icon}</span>
+                <IconTile icon={a.icon} />
                 <div className="grow">
                   <div className="row-between">
                     <strong>{a.name}</strong>
@@ -200,16 +205,29 @@ export default function Profile() {
 
       <Card className="settings-card">
         <h2>Settings</h2>
-        <label className="toggle">
-          <input type="checkbox" checked={s.sound} onChange={(e) => s.setSound(e.target.checked)} />
-          <span>Sound effects</span>
+        <label className="switch-row">
+          <span className="switch-label">Sound effects</span>
+          <input type="checkbox" role="switch" checked={s.sound} onChange={(e) => s.setSound(e.target.checked)} />
         </label>
-        <label className="toggle">
-          <input type="checkbox" checked={s.soundInSilent} disabled={!s.sound} onChange={(e) => s.setSoundInSilent(e.target.checked)} />
-          <span>Play sounds when my phone is on silent</span>
+        <label className="switch-row">
+          <span className="switch-label">Play on silent</span>
+          <input type="checkbox" role="switch" checked={s.soundInSilent} disabled={!s.sound} onChange={(e) => s.setSoundInSilent(e.target.checked)} aria-describedby="silent-hint" />
+          <span id="silent-hint" className="switch-hint">Plays sounds when your phone is on silent. Pauses music from other apps during lessons.</span>
         </label>
-        <p className="tiny muted">Turning this on pauses music playing in another app during lessons.</p>
-        {resetAsk ? (
+        <div className="action-list flat">
+          <button className="action-row" onClick={backup}>
+            <ActionRow icon={Copy} label="Copy backup" />
+          </button>
+          <button className="action-row" onClick={restore}>
+            <ActionRow icon={ClipboardPaste} label="Restore backup" />
+          </button>
+          {!resetAsk && (
+            <button className="action-row danger" onClick={() => setResetAsk(true)}>
+              <ActionRow icon={RotateCcw} label="Reset progress" />
+            </button>
+          )}
+        </div>
+        {resetAsk && (
           <div className="confirm">
             <span className="small">Reset all XP, streaks and lesson progress?</span>
             <button className="btn red" onClick={() => (s.resetProgress(), setResetAsk(false))}>
@@ -219,20 +237,8 @@ export default function Profile() {
               Cancel
             </button>
           </div>
-        ) : (
-          <button className="btn ghost danger-text" onClick={() => setResetAsk(true)}>
-            Reset progress
-          </button>
         )}
-        <div className="backup-row">
-          <button className="btn ghost " onClick={backup}>
-            Copy backup
-          </button>
-          <button className="btn ghost " onClick={restore}>
-            Restore backup
-          </button>
-        </div>
-        {backupMsg && <p className="tiny muted">{backupMsg}</p>}
+        {backupMsg && <p className="tiny muted" role="status">{backupMsg}</p>}
         <p className="tiny muted">
           Progress is saved on this device. Safari and a home screen icon keep separate progress, so stick to one.
         </p>

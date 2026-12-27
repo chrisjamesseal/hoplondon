@@ -1,3 +1,4 @@
+import { ThumbsDown, ThumbsUp, Volume2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ClozeExercise, MatchExercise, OrderExercise, McqExercise, TrueFalseExercise, TypeExercise } from '../types'
@@ -11,7 +12,7 @@ export function SpeakButton({ text, lang, big = false }: { text: string; lang?: 
   if (!canSpeak()) return null
   return (
     <button type="button" className={`speak-btn ${big ? 'big' : ''}`} onClick={() => speak(text, lang)} aria-label={`Hear ${text}`}>
-      🔊
+      <Volume2 size={big ? 32 : 22} strokeWidth={2} aria-hidden />
     </button>
   )
 }
@@ -49,7 +50,7 @@ export function Mcq({ ex, value, onChange, locked, reveal, lang, ruledOut }: Cho
         !locked &&
         createPortal(
           <button type="button" className="listen-btn dock" onClick={() => speak(ex.audio!, lang)}>
-            <span aria-hidden>🔊</span> Tap to listen
+            <Volume2 size={26} strokeWidth={2} aria-hidden /> Tap to listen
           </button>,
           document.body,
         )}
@@ -67,7 +68,7 @@ export function TrueFalse({ ex, value, onChange, locked, reveal }: ChoiceProps<T
       <div className="tf">
         {['True', 'False'].map((label, i) => (
           <button key={label} className={`choice tf-btn ${mark(i, value, reveal)}`} disabled={locked} onClick={() => onChange(i)}>
-            <span className="tf-icon">{i === 0 ? '👍' : '👎'}</span>
+            {i === 0 ? <ThumbsUp size={30} strokeWidth={2} aria-hidden /> : <ThumbsDown size={30} strokeWidth={2} aria-hidden />}
             {label}
           </button>
         ))}

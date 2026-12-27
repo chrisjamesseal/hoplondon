@@ -88,4 +88,7 @@ export function iconFor(title: string, emoji: string | undefined, index = 0, ext
   return hit ?? FALLBACK[index % FALLBACK.length]
 }
 
+/** A category's picture comes from its own emoji, so a label like General never lands on a random one */
+export const categoryIcon = (c: { emoji: string }): LucideIcon => iconFor('', c.emoji)
+
 export { Crown, Trophy }

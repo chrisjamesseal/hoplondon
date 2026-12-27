@@ -1,7 +1,8 @@
+import { ChevronLeft, SearchX } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLearn } from '../store'
-import { Card } from '../components'
+import { Card, CopyLabel, ErrorNote, IconTile } from '../components'
 import { buildFollowOnPrompt, CLAUDE_URL, parseCourseJson } from '../lib/claudePrompt'
 import { normalizeCourse } from '../lib/normalize'
 import { titleCase } from '../lib/titleCase'
@@ -22,7 +23,7 @@ export default function ExtendCourse() {
   if (!course) {
     return (
       <Card className="empty">
-        <div className="big-emoji">🤔</div>
+        <IconTile icon={SearchX} size="lg" />
         <h2>Course Not <em>Found</em></h2>
         <Link to="/courses" className="btn green">
           Back to courses
@@ -67,12 +68,12 @@ export default function ExtendCourse() {
     <div className="create">
       <div className="cat-head">
         <Link to="/" className="icon-btn cat-back" aria-label="Back">
-          ‹
+          <ChevronLeft size={24} strokeWidth={2} aria-hidden />
         </Link>
         <h1>Level {level}</h1>
       </div>
       <p className="muted">
-        A harder follow on to {course.emoji} {titleCase(course.title)}. The new units are added to the end of the same course, so your progress carries on. If the lessons so far feel too easy, use Jump here on the path to go straight to the harder ones.
+        A harder follow on to {titleCase(course.title)}. The new units are added to the end of the same course, so your progress carries on. If the lessons so far feel too easy, use Jump here on the path to go straight to the harder ones.
       </p>
 
       <Card>
@@ -92,7 +93,7 @@ export default function ExtendCourse() {
                   Open in Claude
                 </a>
                 <button className="btn ghost" onClick={copyPrompt}>
-                  {copied === 'ok' ? '✓ Copied' : 'Copy prompt'}
+                  <CopyLabel done={copied === 'ok'} />
                 </button>
               </div>
               {prompt.length > MAX_LINK_PROMPT && <p className="tiny muted">This prompt is long, so Claude opens empty. Tapping Open in Claude copies it first: just paste it in.</p>}
@@ -129,7 +130,7 @@ export default function ExtendCourse() {
                 onPaste={(e) => importUnits(e.clipboardData.getData('text'), true)}
                 onChange={(e) => (setPasted(e.target.value), setError(''))}
               />
-              {error && <div className="error">😬 {error}</div>}
+              {error && <ErrorNote>{error}</ErrorNote>}
               {pasted.trim() && (
                 <button className="btn green wide" onClick={() => importUnits(pasted)}>
                   Add to course

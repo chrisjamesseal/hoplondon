@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useActiveCourse, useLearn } from '../store'
 import { flatLessons, nextStep, quizKey, stepDone, stepUnlocked } from '../lib/gamify'
-import { Check, Crown, Lock, Trophy } from 'lucide-react'
+import { Check, Crown, Lock, Sprout, Trophy } from 'lucide-react'
 import { iconFor } from '../lib/icons'
 import { plainText } from './RichText'
-import { Card, ProgressBar, Title } from '../components'
+import { Card, CourseTile, IconTile, ProgressBar, Title } from '../components'
 import { titleCase } from '../lib/titleCase'
 import { clearJustDone, peekJustDone } from '../lib/justDone'
 
@@ -92,7 +92,7 @@ export default function Path() {
   if (!course) {
     return (
       <Card className="empty">
-        <div className="big-emoji">🌱</div>
+        <IconTile icon={Sprout} size="lg" />
         <h2>Nothing to Learn <em>Yet</em></h2>
         <p>Upload a PDF, type a topic or paste a link and Leap turns it into bite-sized lessons.</p>
         <Link to="/create" className="btn green">
@@ -108,9 +108,7 @@ export default function Path() {
   return (
     <div className="path-page">
       <h1 className="path-title">
-        <span className="path-title-emoji" aria-hidden>
-          {course.emoji}
-        </span>
+        <CourseTile course={course} size="lg" />
         <span><Title text={titleCase(course.title)} /></span>
       </h1>
 

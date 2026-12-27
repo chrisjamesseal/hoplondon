@@ -1,8 +1,9 @@
+import { Lock, PartyPopper } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useActiveCourse, useLearn } from '../store'
 import { dayKey, lessonsOn, nextStep } from '../lib/gamify'
 import { GATE_APPS, GATE_KEY, lessonsLeft } from '../lib/gate'
-import { Card, ProgressBar } from '../components'
+import { Card, IconTile, ProgressBar } from '../components'
 
 /** An iPhone Shortcut opens this when a distracting app is launched. Lessons first, then the app. */
 export default function Gate() {
@@ -25,7 +26,7 @@ export default function Gate() {
   if (left === 0) {
     return (
       <Card className="empty">
-        <div className="big-emoji">🎉</div>
+        <IconTile icon={PartyPopper} size="lg" />
         <h2>Goal <em>Smashed</em></h2>
         <p className="muted">
           You did {done} {done === 1 ? 'lesson' : 'lessons'} today. {target ? `${name} is yours.` : 'Enjoy your break.'}
@@ -45,7 +46,7 @@ export default function Gate() {
 
   return (
     <Card className="empty">
-      <div className="big-emoji">🔒</div>
+      <IconTile icon={Lock} size="lg" />
       <h2>Stay <em>Focused</em></h2>
       <p className="muted">
         Do {left} more {left === 1 ? 'lesson' : 'lessons'} to open {name}.

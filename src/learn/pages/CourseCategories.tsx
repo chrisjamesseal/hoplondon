@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { LayoutGrid, List } from 'lucide-react'
+import { Archive, LayoutGrid, Library, List, Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useActiveCourse, useLearn } from '../store'
 import { courseProgress } from '../lib/gamify'
+import { categoryIcon } from '../lib/icons'
 import { groupByCategory } from '../lib/categorise'
-import { Card, ProgressBar } from '../components'
+import { Card, CourseTile, IconTile, ProgressBar } from '../components'
 import { ragOf } from '../lib/rag'
 import { titleCase } from '../lib/titleCase'
 
@@ -40,7 +41,7 @@ export default function CourseCategories() {
         <h1>My <em>Courses</em></h1>
         {courses.length > 0 && (
           <Link to="/create" className="btn green small-btn">
-            + New
+            <Plus size={20} strokeWidth={2} aria-hidden /> New
           </Link>
         )}
       </div>
@@ -58,7 +59,7 @@ export default function CourseCategories() {
 
       {courses.length === 0 ? (
         <Card className="empty">
-          <div className="big-emoji">📚</div>
+          <IconTile icon={Library} size="lg" />
           <h2>No Courses <em>Yet</em></h2>
           <p className="muted">Make one from a PDF, a topic or a link and it will show up here.</p>
           <Link to="/create" className="btn green">
@@ -82,7 +83,7 @@ export default function CourseCategories() {
                       navigate('/')
                     }}
                   >
-                    <span className="course-emoji">{c.emoji}</span>
+                    <CourseTile course={c} />
                     <div className="grow">
                       <div className="row-between">
                         <strong>{titleCase(c.title)}</strong>
@@ -116,7 +117,7 @@ export default function CourseCategories() {
             const ratio = totals.total ? totals.done / totals.total : 0
             return (
               <button key={category.id} className={`cat-tile rag-${ragOf(ratio)}`} onClick={() => navigate(`/courses/${category.id}`)}>
-                <span className="cat-emoji">{category.emoji}</span>
+                <IconTile icon={categoryIcon(category)} />
                 <strong className="cat-name">{category.label}</strong>
                 <span className="tiny muted cat-count">
                   {list.length} {list.length === 1 ? 'course' : 'courses'}
@@ -128,7 +129,7 @@ export default function CourseCategories() {
         </div>
         )}
         <button className="btn ghost wide archive-link" onClick={() => navigate('/courses/archive')}>
-          Archive{archivedIds.length ? ` (${archivedIds.length})` : ''}
+          <Archive size={20} strokeWidth={2} aria-hidden /> Archive{archivedIds.length ? ` (${archivedIds.length})` : ''}
         </button>
         </>
       )}

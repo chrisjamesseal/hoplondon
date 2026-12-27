@@ -1,4 +1,4 @@
-import { House, Library, Map as MapIcon, Music, Sparkles, UserRound } from 'lucide-react'
+import { Flame, Heart, House, Library, Map as MapIcon, Music, Sparkles, UserRound } from 'lucide-react'
 import { useEffect } from 'react'
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Frog } from './Frog'
@@ -39,8 +39,8 @@ function HeartsRow() {
   const streak = useLearn((s) => liveStreak(s.streak, s.lastActiveDay, dayKey()))
   return (
     <div className="hearts-row">
-      <span title="Streak" className="streak-chip">🔥 {streak}</span>
-      <span title="Hearts">❤️ {hearts}</span>
+      <span title="Streak" className="streak-chip"><Flame size={20} strokeWidth={2} aria-hidden /> <span className="sr-only">Streak </span>{streak}</span>
+      <span title="Hearts" className="hearts-chip"><Heart size={20} strokeWidth={2} aria-hidden /> <span className="sr-only">Hearts </span>{hearts}</span>
     </div>
   )
 }

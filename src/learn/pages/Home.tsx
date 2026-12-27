@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { ArrowLeftRight, BookOpen } from 'lucide-react'
+import { Archive, ArrowLeftRight, BookOpen, Check, ChevronRight, Flame, Lightbulb, ListChecks, Map as MapIcon, Minus, PenLine, Plus, Snowflake, Sprout, Target, TrendingUp } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useActiveCourse, useLearn } from '../store'
 import { courseProgress, dayKey, stepsBeforeUnit, stepsThroughLesson, flatLessons, lessonsOn, liveStreak, nextStep } from '../lib/gamify'
-import { pickEmoji } from '../lib/emoji'
+import { iconFor } from '../lib/icons'
 import { plainText } from './RichText'
-import { Card, ProgressBar, Title } from '../components'
+import { ActionRow, Card, CourseTile, IconTile, ProgressBar, Title } from '../components'
 import { costText } from '../lib/cost'
 import { questProgress, questsFor, questKey, QUEST_BONUS_XP } from '../lib/quests'
 import { splitUnitTitle, titleCase } from '../lib/titleCase'
@@ -22,7 +22,7 @@ export default function Home() {
   if (!course) {
     return (
       <Card className="empty">
-        <div className="big-emoji">🌱</div>
+        <IconTile icon={Sprout} size="lg" />
         <h2>Nothing to Learn <em>Yet</em></h2>
         <p>Upload a PDF, type a topic or paste a link and Leap turns it into bite-sized lessons.</p>
         <Link to="/create" className="btn green">
@@ -64,7 +64,7 @@ export default function Home() {
               {costText(course.cost)}
             </span>
           ) : null}
-          <span className="course-emoji">{course.emoji}</span>
+          <CourseTile course={course} />
           <div>
             <h1><Title text={titleCase(course.title)} /></h1>
             {course.summary && <p className="muted">{course.summary}</p>}
@@ -80,7 +80,7 @@ export default function Home() {
         {step && (
           <div className="continue-row">
             <button className="btn green today-go" onClick={() => navigate(step.kind === 'lesson' ? `/lesson/${step.id}` : `/quiz/${course.units[step.unitIndex].id}`)}>
-              Continue Course
+              Continue course
             </button>
             <Link to="/courses" className="btn ghost switch-course" aria-label="Switch course" title="Switch course">
               <ArrowLeftRight size={22} strokeWidth={2.5} aria-hidden />
@@ -92,26 +92,26 @@ export default function Home() {
             <strong>Course Complete!</strong>
             <span className="muted small">You finished every lesson and quiz.</span>
             <button className="btn green wide" onClick={() => navigate(`/extend/${course.id}`)}>
-              Add more lessons
+              <Plus size={20} strokeWidth={2} aria-hidden /> Add more lessons
             </button>
             <Link to="/create/topic" className="btn ghost wide">
-              Find a new topic
+              <Lightbulb size={20} strokeWidth={2} aria-hidden /> Find a new topic
             </Link>
-            <div className="complete-actions">
-              <button className="btn blue" onClick={() => navigate('/practice')}>
-                Practise
-              </button>
-            </div>
+            <button className="btn ghost wide" onClick={() => navigate('/practice')}>
+              <Target size={20} strokeWidth={2} aria-hidden /> Practise
+            </button>
           </div>
         )}
       </Card>
 
       <Card className="streak-week">
         <div className="row-between small">
-          <span>
-            🔥 {streak} day streak{' '}
-            <span className="freeze-chip" title="Each freeze covers one missed day">
-              🧊 {freezes ?? 0}
+          <span className="with-icon">
+            <Flame size={20} strokeWidth={2} aria-hidden /> {streak} day streak
+            <span className="freeze-chip with-icon" title="Each freeze covers one missed day">
+              <Snowflake size={16} strokeWidth={2} aria-hidden />
+              <span className="sr-only">Streak freezes </span>
+              {freezes ?? 0}
             </span>
           </span>
           <span className="muted">Last 7 days</span>
@@ -120,7 +120,7 @@ export default function Home() {
           {days.map((d) => (
             <li key={d.k} className={`sw-day ${d.on ? 'on' : ''} ${d.today ? 'today' : ''}`}>
               <span className="sw-dot" aria-hidden>
-                {d.on ? '🔥' : ''}
+                {d.on && <Flame size={18} strokeWidth={2} />}
               </span>
               <span className="sw-label">{d.label}</span>
               <span className="sr-only">{d.on ? 'Learned' : 'No lesson'}</span>
@@ -129,7 +129,7 @@ export default function Home() {
         </ol>
         {weak?.length > 0 && cp.done > 0 && (
           <Link to="/practice" className="btn ghost wide weak-btn">
-            Practise {weak.length} weak {weak.length === 1 ? 'spot' : 'spots'}
+            <Target size={20} strokeWidth={2} aria-hidden /> Practise {weak.length} weak {weak.length === 1 ? 'spot' : 'spots'}
           </Link>
         )}
       </Card>
@@ -150,9 +150,7 @@ export default function Home() {
             const taken = (claimed ?? []).includes(questKey(day, q.id))
             return (
               <li key={q.id} className={`quest ${done ? 'done' : ''}`}>
-                <span className="quest-icon" aria-hidden>
-                  {q.icon}
-                </span>
+                <IconTile icon={q.icon} size="sm" />
                 <div className="quest-main">
                   <span>{q.label}</span>
                   <ProgressBar value={have / q.target} color={done ? 'green' : 'gold'} height={8} label={q.label} />
@@ -162,13 +160,13 @@ export default function Home() {
                     +{QUEST_BONUS_XP} XP
                   </button>
                 ) : (
-                  <span className="quest-count">{taken ? '✓' : `${have}/${q.target}`}</span>
+                  <span className="quest-count">{taken ? <Check size={20} strokeWidth={2.5} aria-label="Done" /> : `${have}/${q.target}`}</span>
                 )}
               </li>
             )
           })}
         </ul>
-        {allClaimed && <p className="tiny good">All quests done. Streak freeze earned 🧊</p>}
+        {allClaimed && <p className="tiny good with-icon"><Snowflake size={16} strokeWidth={2} aria-hidden /> All quests done. Streak freeze earned</p>}
       </Card>
 
       <h2 className="section-title">Your <em>Units</em></h2>
@@ -177,7 +175,7 @@ export default function Home() {
         const { label, name } = splitUnitTitle(unit.title)
         return (
           <Link key={unit.id} to="/path" className={`card unit-row ${done === unit.lessons.length ? 'complete' : ''}`}>
-            <span className="unit-row-emoji">{pickEmoji(unit.emoji, `${unit.title} ${unit.description}`, ui)}</span>
+            <IconTile icon={iconFor(name, unit.emoji, ui, unit.description)} />
             <div className="unit-row-main">
               <div className="unit-row-head">
                 {label ? <span className="unit-pill">{label}</span> : <span />}
@@ -192,16 +190,49 @@ export default function Home() {
           </Link>
         )
       })}
-      <Link to="/path" className="btn blue wide">
-        Open Lesson Path
+      <Link to="/path" className="btn blue wide open-path">
+        <MapIcon size={20} strokeWidth={2} aria-hidden /> Open lesson path
       </Link>
-      <button className="btn ghost wide delete-course" onClick={() => (setByUnit(true), setCatchUp(Math.min(course.units.length, Math.max(1, (nextStep(course, progress)?.unitIndex ?? 0) + 1))))}>
-        Set my progress
-      </button>
+      <h2 className="section-title">Manage <em>Course</em></h2>
+      <div className="action-list">
+        <button
+          className="action-row"
+          onClick={() => (setByUnit(true), setCatchUp(Math.min(course.units.length, Math.max(1, (nextStep(course, progress)?.unitIndex ?? 0) + 1))))}
+        >
+          <ActionRow icon={ListChecks} label="Set my progress" hint="Skip what you already know" />
+          <ChevronRight size={20} strokeWidth={2} aria-hidden />
+        </button>
+        {step && (
+          <Link to={`/extend/${course.id}`} className="action-row">
+            <ActionRow icon={TrendingUp} label="Add a harder level" hint="For when it feels too easy" />
+            <ChevronRight size={20} strokeWidth={2} aria-hidden />
+          </Link>
+        )}
+        <Link to="/courses" className="action-row">
+          <ActionRow icon={ArrowLeftRight} label="Change course" hint="Pick another one to learn" />
+          <ChevronRight size={20} strokeWidth={2} aria-hidden />
+        </Link>
+      </div>
+      <div className="quiet-actions">
+        <Link to={`/rewrite/${course.id}`} className="quiet-btn">
+          <PenLine size={18} strokeWidth={2} aria-hidden /> Rewrite course
+        </Link>
+        {!isArchived && (
+          <button
+            className="quiet-btn"
+            onClick={() => {
+              archiveCourse(course.id)
+              navigate('/courses')
+            }}
+          >
+            <Archive size={18} strokeWidth={2} aria-hidden /> Add to archive
+          </button>
+        )}
+      </div>
       {catchUp !== null && (
         <div className="modal-bg" onClick={() => setCatchUp(null)}>
           <div className="modal" role="dialog" aria-label="Set my progress" onClick={(e) => e.stopPropagation()}>
-            <div className="big-emoji">✅</div>
+            <IconTile icon={ListChecks} size="lg" />
             <h2>How Far Were <em>You?</em></h2>
             <p className="muted">
               {byUnit ? 'Pick the unit you are on. Everything before it is marked as done.' : 'Mark the first lessons as done.'} Anything already finished stays finished.
@@ -216,13 +247,13 @@ export default function Home() {
             </div>
             <div className="stepper">
               <button className="btn ghost" aria-label="One fewer" onClick={() => setCatchUp(Math.max(byUnit ? 1 : 0, catchUp - 1))}>
-                −
+                <Minus size={22} strokeWidth={2} aria-hidden />
               </button>
               <strong className="stepper-n">
                 {byUnit ? `Unit ${catchUp} of ${course.units.length}` : `${catchUp} of ${cp.total}`}
               </strong>
               <button className="btn ghost" aria-label="One more" onClick={() => setCatchUp(Math.min(byUnit ? course.units.length : cp.total, catchUp + 1))}>
-                +
+                <Plus size={22} strokeWidth={2} aria-hidden />
               </button>
             </div>
             <button
@@ -240,28 +271,6 @@ export default function Home() {
           </div>
         </div>
       )}
-      {step && (
-        <Link to={`/extend/${course.id}`} className="btn ghost wide delete-course">
-          Too easy? Add a harder level
-        </Link>
-      )}
-      <Link to={`/rewrite/${course.id}`} className="btn ghost wide delete-course">
-        Rewrite course
-      </Link>
-      {!isArchived && (
-        <button
-          className="btn ghost wide delete-course"
-          onClick={() => {
-            archiveCourse(course.id)
-            navigate('/courses')
-          }}
-        >
-          Add to archive
-        </button>
-      )}
-      <Link to="/courses" className="btn ghost wide delete-course">
-        Change Course
-      </Link>
       {showReview && (
         <Link to="/review" className="review-bar">
           Daily Review

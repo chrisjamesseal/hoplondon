@@ -1,8 +1,10 @@
+import { ChevronLeft, FileCheck, FileText, Lightbulb, Link2, type LucideIcon, MessageCircle, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IDEAS } from '../lib/ideas'
+import { iconFor } from '../lib/icons'
 import { useLearn } from '../store'
-import { Card, Title } from '../components'
+import { Card, CopyLabel, ErrorNote, IconTile, Title } from '../components'
 import { buildLanguageCourse, languageLabel, LANGUAGES } from '../lib/phrasebook'
 import { cleanTranscript, isYouTubeUrl, MAX_TRANSCRIPT_CHARS, normaliseUrl } from '../lib/extract'
 import { normalizeCourse } from '../lib/normalize'
@@ -11,11 +13,11 @@ import type { SourceKind } from '../types'
 
 type Tab = 'pdf' | 'topic' | 'link' | 'language'
 
-const TABS: { id: Tab; icon: string; label: string; hint: string }[] = [
-  { id: 'pdf', icon: '📄', label: 'Upload a PDF', hint: 'Notes, a textbook chapter, a report' },
-  { id: 'topic', icon: '💭', label: 'Type a Topic', hint: 'Anything you are curious about' },
-  { id: 'link', icon: '🔗', label: 'Paste a Link', hint: 'An article, blog post or wiki page' },
-  { id: 'language', icon: '🗣️', label: 'Travel Phrases', hint: 'Hello, thanks, directions and more' },
+const TABS: { id: Tab; icon: LucideIcon; label: string; hint: string }[] = [
+  { id: 'pdf', icon: FileText, label: 'Upload a PDF', hint: 'Notes, a textbook chapter, a report' },
+  { id: 'topic', icon: Lightbulb, label: 'Type a Topic', hint: 'Anything you are curious about' },
+  { id: 'link', icon: Link2, label: 'Paste a Link', hint: 'An article, blog post or wiki page' },
+  { id: 'language', icon: MessageCircle, label: 'Travel Phrases', hint: 'Hello, thanks, directions and more' },
 ]
 
 /** Prompts longer than this are too big to carry in a web address, so Claude opens empty and the copied prompt is pasted in */
@@ -144,7 +146,7 @@ export default function Create() {
         <div className="tabs">
           {TABS.map((t) => (
             <button key={t.id} className="tab" onClick={() => navigate(`/create/${t.id}`)}>
-              <span className="tab-icon">{t.icon}</span>
+              <IconTile icon={t.icon} />
               <span className="tab-text">
                 <span className="tab-label">{t.label}</span>
                 <span className="tab-hint">{t.hint}</span>
@@ -160,7 +162,7 @@ export default function Create() {
     <div className="create">
       <div className="cat-head">
         <Link to="/create" className="icon-btn cat-back" aria-label="Back to choices">
-          ‹
+          <ChevronLeft size={24} strokeWidth={2} aria-hidden />
         </Link>
         <h1><Title text={chosen.label} /></h1>
       </div>
@@ -190,7 +192,7 @@ export default function Create() {
                 if (f) setFile(f)
               }}
             />
-            <div className="big-emoji">{file ? '✅' : '📄'}</div>
+            <IconTile icon={file ? FileCheck : FileText} size="lg" />
             {file ? (
               <>
                 <strong>{file.name}</strong>
@@ -222,11 +224,14 @@ export default function Create() {
                 return (
                   <div key={r} className={`idea-row r${r}`}>
                     <div className="idea-track">
-                      {[...row, ...row].map((i, n) => (
-                        <span key={n} className="idea">
-                          <span>{i.emoji}</span> {i.topic}
-                        </span>
-                      ))}
+                      {[...row, ...row].map((i, n) => {
+                        const Icon = iconFor(i.topic, i.emoji)
+                        return (
+                          <span key={n} className="idea">
+                            <Icon size={18} strokeWidth={2} /> {i.topic}
+                          </span>
+                        )
+                      })}
                     </div>
                   </div>
                 )
@@ -241,7 +246,7 @@ export default function Create() {
             <div className="lang-grid" role="radiogroup" aria-label="Language">
               {LANGUAGES.map((l) => (
                 <button key={l.id} role="radio" aria-checked={langId === l.id} className={`lang-opt ${langId === l.id ? 'active' : ''}`} onClick={() => setLangId(l.id)}>
-                  <span className="lang-flag">{l.flag}</span>
+                  <span className="itile letters sm" aria-hidden>{l.id.toUpperCase()}</span>
                   <span>{l.name}</span>
                 </button>
               ))}
@@ -264,7 +269,8 @@ export default function Create() {
             {isVideo && (
               <div className="video-box">
                 <p className="video-note">
-                  ▶️ <strong>YouTube Video</strong>. Claude can't watch videos, so it needs the transcript to teach what's actually said.
+                  <Play size={20} strokeWidth={2} aria-hidden />
+                  <span><strong>YouTube Video</strong>. Claude can't watch videos, so it needs the transcript to teach what's actually said.</span>
                 </p>
                 <ol className="video-steps tiny muted">
                   <li>Open the video and expand the description.</li>
@@ -288,7 +294,7 @@ export default function Create() {
           </div>
         )}
 
-        {error && <div className="error">😬 {error}</div>}
+        {error && <ErrorNote>{error}</ErrorNote>}
 
         {tab === 'language' ? (
           <button className="btn green wide" disabled={!langId} onClick={startLanguage}>
@@ -315,7 +321,7 @@ export default function Create() {
                     Open in Claude
                   </a>
                   <button className="btn ghost" disabled={!promptReady} onClick={copyPrompt}>
-                    {copied === 'ok' ? '✓ Copied' : 'Copy prompt'}
+                    <CopyLabel done={copied === 'ok'} />
                   </button>
                 </div>
                 {prompt.length > MAX_LINK_PROMPT && copied !== 'manual' && (
@@ -356,7 +362,7 @@ export default function Create() {
                   onPaste={(e) => importCourse(e.clipboardData.getData('text'), true)}
                   onChange={(e) => (setPasted(e.target.value), setImportError(''))}
                 />
-                {importError && <div className="error">😬 {importError}</div>}
+                {importError && <ErrorNote>{importError}</ErrorNote>}
                 {pasted.trim() && (
                   <button className="btn green wide" onClick={() => importCourse(pasted)}>
                     Import course

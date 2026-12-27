@@ -1,3 +1,4 @@
+import { Archive, ArrowLeft, BookOpen, Check, ClipboardList, Dumbbell, FastForward, Flame, Globe, Heart, HeartCrack, Infinity as InfinityIcon, Lightbulb, type LucideIcon, Map as MapIcon, Medal, Pause, Plus, RotateCcw, Target, Timer, Trophy, X, Zap } from 'lucide-react'
 import { splitParagraphs } from '../lib/paragraphs'
 import { TypedParas } from './TypedText'
 import { buildDefiner } from '../lib/terms'
@@ -32,9 +33,9 @@ import { play, playCombo } from '../lib/sound'
 import { titleCase } from '../lib/titleCase'
 import { clearPause, loadPause, savePause } from '../lib/pause'
 import { Frog } from '../Frog'
-import { Confetti, CountUp, ProgressBar, Title } from '../components'
+import { Confetti, CountUp, IconTile, ProgressBar, Title } from '../components'
 import { markJustDone } from '../lib/justDone'
-import { pickEmoji } from '../lib/emoji'
+import { iconFor } from '../lib/icons'
 import { useKeyboardFit } from '../lib/keyboard'
 import { Cloze, clozeTiles, Match, Mcq, Order, SpeakButton, TrueFalse, Typed } from './Exercises'
 import { comboLabel, exSig, frogLine, frogVerdict, pickPractice } from '../lib/engage'
@@ -125,7 +126,7 @@ function correctText(ex: Exercise): string {
 interface Session {
   course?: Course
   title: string
-  emoji: string
+  icon: LucideIcon
   cards: TeachCard[]
   exercises: Exercise[]
   /** Progress key this session completes (lesson id or quiz key) */
@@ -151,7 +152,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
         course,
         key: lesson.id,
         title: titleCase(lesson.title),
-        emoji: pickEmoji(lesson.emoji, lesson.title),
+        icon: iconFor(lesson.title, lesson.emoji),
         cards: [...(lesson.why ? [{ text: lesson.why, why: true } as TeachCard] : []), ...lesson.teach.map((text): TeachCard => ({ text })), ...(lesson.phrases ?? []).map((phrase): TeachCard => ({ phrase }))],
         exercises: (() => {
           const unit = course.units.find((u) => u.lessons.some((l) => l.id === lesson.id)) ?? course.units[0]
@@ -170,7 +171,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
         unitIndex,
         key: mode === 'quiz' ? quizKey(unit.id) : undefined,
         title: titleCase(mode === 'quiz' ? `${unit.title} quiz` : `Jump to ${unit.title}`),
-        emoji: mode === 'quiz' ? '🏆' : '⏭️',
+        icon: mode === 'quiz' ? Trophy : FastForward,
         cards: [],
         exercises: mode === 'quiz' ? unitQuizExercises(course, unitIndex) : jumpTestExercises(course, unitIndex),
       }
@@ -183,14 +184,14 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
           .filter((l) => store.progress[l.id]?.completions)
           .flatMap((l) => exercisesFor(c, c.units.find((u) => u.lessons.some((x) => x.id === l.id)) ?? c.units[0], l.exercises)),
       )
-      return { course: activeCourse, title: 'Daily Review', emoji: '🎯', cards: [], exercises: pickPractice(pool.map((ex) => ({ ex })), new Set(store.weak ?? []), 5, shuffle).map((p) => p.ex) }
+      return { course: activeCourse, title: 'Daily Review', icon: Target, cards: [], exercises: pickPractice(pool.map((ex) => ({ ex })), new Set(store.weak ?? []), 5, shuffle).map((p) => p.ex) }
     }
     if (!activeCourse) return null
     const lessons = flatLessons(activeCourse)
     const done = lessons.filter((l) => store.progress[l.id]?.completions)
     const pool = (done.length ? done : lessons.slice(0, 1)).flatMap((l) => exercisesFor(activeCourse, activeCourse.units.find((u) => u.lessons.some((x) => x.id === l.id)) ?? activeCourse.units[0], l.exercises))
     const weak = new Set(store.weak ?? [])
-    return { course: activeCourse, title: weak.size ? 'Weak Spots' : 'Practice', emoji: '💪', cards: [], exercises: pickPractice(pool.map((ex) => ({ ex })), weak, 8, shuffle).map((p) => p.ex) }
+    return { course: activeCourse, title: weak.size ? 'Weak Spots' : 'Practice', icon: Dumbbell, cards: [], exercises: pickPractice(pool.map((ex) => ({ ex })), weak, 8, shuffle).map((p) => p.ex) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, lessonId, unitId])
 
@@ -272,7 +273,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
       const levelAfter = levelInfo(useLearn.getState().xp).level
       if (levelAfter > levelBefore) setLeveled(levelAfter)
       if (session?.key && mode !== 'practice') markJustDone(session.key)
-      setUnlocked(after.flatMap((st, i) => (st.level > before[i].level ? [`${st.a.icon} ${st.a.name} level ${st.level}`] : [])))
+      setUnlocked(after.flatMap((st, i) => (st.level > before[i].level ? [`${st.a.name} level ${st.level}`] : [])))
       setEarned({ ...result, xp })
       play(store.sound, 'complete')
       setPhase('done')
@@ -426,27 +427,27 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
       <div className="lesson done-screen">
         <Confetti />
         <div className="done-inner">
-          <div className="done-mascot">🏆</div>
+          <IconTile icon={Trophy} size="xl" />
           <h1>Course <em>Complete!</em></h1>
           <p className="muted">
-            You finished every lesson and quiz in {course.emoji} {titleCase(course.title)}.
+            You finished every lesson and quiz in {titleCase(course.title)}.
           </p>
           <div className="done-stats two">
             <div className="done-stat green">
               <span>Lessons</span>
-              <strong>📚 {lessons}</strong>
+              <strong className="with-icon"><BookOpen size={20} strokeWidth={2} aria-hidden /> {lessons}</strong>
             </div>
             <div className="done-stat blue">
               <span>Units</span>
-              <strong>🗺️ {course.units.length}</strong>
+              <strong className="with-icon"><MapIcon size={20} strokeWidth={2} aria-hidden /> {course.units.length}</strong>
             </div>
           </div>
           <p className="small muted">Archive it to keep your courses list tidy. You can bring it back any time.</p>
         </div>
         <footer className="check-bar">
           <div className="check-inner stack-buttons">
-            <button className="btn green" onClick={() => navigate(`/extend/${course.id}`)}>
-              Add more lessons
+            <button className="btn ghost" onClick={() => navigate(`/extend/${course.id}`)}>
+              <Plus size={20} strokeWidth={2} aria-hidden /> Add more lessons
             </button>
             <button className="btn ghost" onClick={() => navigate('/')}>
               Keep in my courses
@@ -459,7 +460,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
                 navigate('/courses')
               }}
             >
-              Add to archive
+              <Archive size={20} strokeWidth={2} aria-hidden /> Add to archive
             </button>
           </div>
         </footer>
@@ -472,7 +473,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
     return (
       <div className="lesson out-screen">
         <div className="done-inner">
-          <div className="done-mascot">{mode === 'quiz' ? '📝' : '⏭️'}</div>
+          <IconTile icon={mode === 'quiz' ? ClipboardList : FastForward} size="xl" />
           <h1>Not <em>Quite</em></h1>
           <p className="muted">
             You got {earned.correct} of {total}. You need {need} to pass{mode === 'jump' ? ' and jump ahead' : ''}.
@@ -507,7 +508,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
             ))}
           </svg>
           <h1><Title text={heading} /></h1>
-          {mode === 'practice' && <p className="muted">Hearts refilled ❤️ ×{MAX_HEARTS}</p>}
+          {mode === 'practice' && <p className="muted with-icon"><Heart size={20} strokeWidth={2} aria-hidden /> Hearts refilled to {MAX_HEARTS}</p>}
           {tested && (
             <p className="muted">
               {earned.correct} of {total} correct.{mode === 'jump' ? ' Earlier lessons are marked as done.' : ''}
@@ -516,18 +517,18 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
           <div className="done-stats">
             <div className="done-stat gold">
               <span>Total XP</span>
-              <strong>
-                ⚡ <CountUp value={earned.xp} />
+              <strong className="with-icon">
+                <Zap size={20} strokeWidth={2} aria-hidden /> <CountUp value={earned.xp} />
               </strong>
             </div>
             <div className="done-stat green">
               <span>{earned.accuracy >= 1 ? 'Perfect!' : 'Accuracy'}</span>
-              <strong>🎯 {Math.round(earned.accuracy * 100)}%</strong>
+              <strong className="with-icon"><Target size={20} strokeWidth={2} aria-hidden /> {Math.round(earned.accuracy * 100)}%</strong>
             </div>
             <div className="done-stat blue">
               <span>Time</span>
-              <strong>
-                ⏱ {Math.floor(earned.secs / 60)}:{String(earned.secs % 60).padStart(2, '0')}
+              <strong className="with-icon">
+                <Timer size={20} strokeWidth={2} aria-hidden /> {Math.floor(earned.secs / 60)}:{String(earned.secs % 60).padStart(2, '0')}
               </strong>
             </div>
           </div>
@@ -538,7 +539,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
             <div className="unlocked" role="status">
               {unlocked.map((u) => (
                 <span key={u} className="unlocked-chip">
-                  🏅 Unlocked: {u}
+                  <Medal size={20} strokeWidth={2} aria-hidden /> Unlocked: {u}
                 </span>
               ))}
             </div>
@@ -553,7 +554,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
           )}
           <p className="streak-line">
             <span className="flame" aria-hidden>
-              🔥
+              <Flame size={26} strokeWidth={2} />
             </span>{' '}
             <CountUp value={streak} from={Math.max(0, streak - 1)} /> day streak
           </p>
@@ -561,7 +562,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
             <div className="done-course">
               <div className="row-between small">
                 <span>
-                  {course.emoji} {titleCase(course.title)}
+                  {titleCase(course.title)}
                 </span>
                 <strong>{Math.round(cp.ratio * 100)}%</strong>
               </div>
@@ -587,7 +588,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
     return (
       <div className="lesson out-screen">
         <div className="done-inner">
-          <div className="done-mascot">💔</div>
+          <IconTile icon={HeartCrack} size="xl" />
           <h1>You Ran Out of <em>Hearts</em></h1>
           <p className="muted">
             Do a quick practice to refill them, or wait {mins} min for the next one.
@@ -612,10 +613,22 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
       <div className={`lesson ${typing ? 'typing' : ''}`}>
         <header className="lesson-top">
           <button className="icon-btn" onClick={quit} aria-label="Quit">
-            ✕
+            <X size={24} strokeWidth={2} aria-hidden />
           </button>
           <ProgressBar value={progressValue} label="Progress" />
-          <span className={`stat hearts ${usesHearts ? '' : 'muted'} ${heartHit ? 'hit' : ''}`}>{usesHearts ? `${heartHit ? '💔' : '❤️'} ${store.hearts}` : tested ? `${session.emoji}` : '♾️'}</span>
+          <span className={`stat hearts ${usesHearts ? '' : 'muted'} ${heartHit ? 'hit' : ''}`}>
+            {usesHearts ? (
+              <>
+                {heartHit ? <HeartCrack size={22} strokeWidth={2} aria-hidden /> : <Heart size={22} strokeWidth={2} aria-hidden />}
+                <span className="sr-only">Hearts left </span>
+                {store.hearts}
+              </>
+            ) : tested ? (
+              <session.icon size={22} strokeWidth={2} aria-hidden />
+            ) : (
+              <InfinityIcon size={24} strokeWidth={2} aria-hidden />
+            )}
+          </span>
         </header>
 
         <main className="lesson-body">
@@ -624,10 +637,13 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
           )}
           {phase === 'teach' && card && (
             <div className="teach">
-              <div className="teach-label">{card.why ? '🌍 Why It Matters' : '💡 Learn'} · {session.title}</div>
+              <div className="teach-label with-icon">
+                {card.why ? <Globe size={20} strokeWidth={2} aria-hidden /> : <Lightbulb size={20} strokeWidth={2} aria-hidden />}
+                <span>{card.why ? 'Why It Matters' : 'Learn'} · {session.title}</span>
+              </div>
               <div className="teach-body">
                 <div key={`art-${teachIdx}`} className="teach-art" aria-hidden>
-                  {session.emoji}
+                  <IconTile icon={session.icon} size="xl" />
                 </div>
                 <div key={teachIdx} className={`teach-card pop ${card.phrase ? 'phrase-card' : ''} ${card.why ? 'why-card' : ''}`}>
                   {card.phrase ? (
@@ -665,7 +681,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
             <div key={`${idx}-${item.key}`} className={`pop ${leaving ? 'leave' : ''}`}>
               {missed.has(item.key) && !result && !tested && (
                 <div className="q-num">
-                  <span className="retry-tag">↻ Previous mistake</span>
+                  <span className="retry-tag with-icon"><RotateCcw size={18} strokeWidth={2} aria-hidden /> Previous mistake</span>
                 </div>
               )}
               {item.ex.type === 'mcq' && (
@@ -702,7 +718,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
                   ruledOut={hintsOn ? ruledOutFor(item.tiles.map((_, i) => i).filter((i) => item.tiles[i] !== (item.ex as { answer: string }).answer && i !== choice), hints) : undefined}
                 />
               )}
-              {hintsOn && hints > 0 && !result && hintText(item.ex, hints) && <p className="hint-note">💡 {hintText(item.ex, hints)}</p>}
+              {hintsOn && hints > 0 && !result && hintText(item.ex, hints) && <p className="hint-note"><Lightbulb size={20} strokeWidth={2} aria-hidden /> <span>{hintText(item.ex, hints)}</span></p>}
               {item.ex.type === 'order' && (
                 <Order key={`${idx}-${item.key}`} ex={item.ex} onTap={() => play(store.sound, 'tap')} onCheck={grade} />
               )}
@@ -740,7 +756,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
               <>
                 <div className="teach-nav">
                   <button className="btn ghost" disabled={teachIdx === 0} onClick={() => goTeach(-1)}>
-                    ← Back
+                    <ArrowLeft size={20} strokeWidth={2} aria-hidden /> Back
                   </button>
                   <button className="btn ghost" onClick={() => setPhase('quiz')}>
                     Skip
@@ -753,7 +769,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
             ) : result ? (
               <>
                 <div className="feedback">
-                  <div className="feedback-icon">{result.correct ? '✓' : '✕'}</div>
+                  <div className="feedback-icon">{result.correct ? <Check size={26} strokeWidth={2.5} aria-hidden /> : <X size={26} strokeWidth={2.5} aria-hidden />}</div>
                   <div aria-live="polite">
                     <strong>
                       <span className={`frog ${result.correct ? 'happy' : 'sad'}`} aria-hidden>
@@ -762,7 +778,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
                       {result.correct ? PRAISE[(solved + idx) % PRAISE.length] : 'Not Quite'}
                     </strong>
                     <p className="frog-line">{frogLine(result.correct, solved + idx)}</p>
-                    {result.correct && comboLabel(combo) && <span className="combo-chip">🔥 {comboLabel(combo)}</span>}
+                    {result.correct && comboLabel(combo) && <span className="combo-chip with-icon"><Flame size={16} strokeWidth={2} aria-hidden /> {comboLabel(combo)}</span>}
                     {!result.correct && item && correctText(item.ex) && (
                       <p className="fb-answer">
                         <span className="fb-label">Correct answer</span>
@@ -805,7 +821,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
         {quitAsk && (
           <div className="modal-bg" onClick={() => setQuitAsk(false)}>
             <div className="modal" onClick={(e) => e.stopPropagation()}>
-              <div className="big-emoji">⏸️</div>
+              <IconTile icon={Pause} size="lg" />
               <h2>{tested ? 'End This Quiz?' : 'End This Lesson?'}</h2>
               <p className="muted">Your answers so far won't be saved.</p>
               <button className="btn blue wide" onClick={() => setQuitAsk(false)}>

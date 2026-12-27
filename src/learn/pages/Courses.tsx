@@ -1,8 +1,9 @@
+import { Archive, ChevronLeft, Library, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLearn } from '../store'
 import { courseProgress } from '../lib/gamify'
-import { Card, ProgressBar } from '../components'
+import { Card, CourseTile, IconTile, ProgressBar } from '../components'
 import type { Course } from '../types'
 import { titleCase } from '../lib/titleCase'
 import { categoryById, categoryOf } from '../lib/categorise'
@@ -33,7 +34,7 @@ export default function Courses() {
             navigate('/')
           }}
         >
-          <span className="course-emoji">{c.emoji}</span>
+          <CourseTile course={c} />
           <div className="grow">
             <div className="row-between">
               <strong>{titleCase(c.title)}</strong>
@@ -53,7 +54,7 @@ export default function Courses() {
             <div className="archive-confirm">
               <span className="small muted">Delete this course and all its progress?</span>
               <button className="btn red wide" onClick={() => (deleteCourse(c.id), setConfirmId(null))}>
-                Delete Course
+                Delete course
               </button>
               <button className="btn ghost wide" onClick={() => setConfirmId(null)}>
                 Cancel
@@ -61,7 +62,7 @@ export default function Courses() {
             </div>
           ) : (
             <button className="btn ghost wide danger-text archive-delete" onClick={() => setConfirmId(c.id)}>
-              Delete Course
+              Delete course
             </button>
           ))}
       </Card>
@@ -73,28 +74,28 @@ export default function Courses() {
       <div className="row-between">
         <div className="cat-head">
           <Link to="/courses" className="icon-btn cat-back" aria-label="Back to categories">
-            ‹
+            <ChevronLeft size={24} strokeWidth={2} aria-hidden />
           </Link>
           <h1>
-            {isArchive ? '📦 Archive' : category ? `${category.emoji} ${category.label}` : 'My Courses'}
+            {isArchive ? 'Archive' : category ? category.label : 'My Courses'}
           </h1>
         </div>
         {courses.length > 0 && !isArchive && (
           <Link to="/create" className="btn green small-btn">
-            + New
+            <Plus size={20} strokeWidth={2} aria-hidden /> New
           </Link>
         )}
       </div>
       {isArchive && shelf.length === 0 && (
         <Card className="empty">
-          <div className="big-emoji">📦</div>
+          <IconTile icon={Archive} size="lg" />
           <h2>Archive is <em>Empty</em></h2>
           <p className="muted">Courses you add to the archive show up here.</p>
         </Card>
       )}
       {!isArchive && live.length === 0 && (
         <Card className="empty">
-          <div className="big-emoji">📚</div>
+          <IconTile icon={Library} size="lg" />
           <h2>{shelf.length ? 'Nothing in Progress' : 'No Courses Yet'}</h2>
           <p className="muted">Make one from a PDF, a topic or a link and it will show up here.</p>
           <Link to="/create" className="btn green">

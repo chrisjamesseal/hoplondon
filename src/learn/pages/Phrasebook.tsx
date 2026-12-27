@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Volume2 } from 'lucide-react'
+import { ChevronLeft, Volume2 } from 'lucide-react'
 import { useActiveCourse, useLearn } from '../store'
 import { phrasebookEntries } from '../lib/learned'
 import { canSpeak, speak } from '../lib/speech'
@@ -29,12 +29,12 @@ export default function Phrasebook() {
     <div className="phrasebook">
       <div className="cat-head">
         <Link to="/" className="icon-btn cat-back" aria-label="Back to home">
-          ‹
+          <ChevronLeft size={24} strokeWidth={2} aria-hidden />
         </Link>
         <h1>Phrasebook</h1>
       </div>
       <p className="muted">
-        {course.emoji} {titleCase(course.title)}
+        {titleCase(course.title)}
       </p>
 
       <ul className="phrase-list">

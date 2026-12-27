@@ -1,7 +1,8 @@
+import { ChevronLeft, Medal } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLearn } from '../store'
 import { achievementStats, allAchievementStates } from '../lib/achievements'
-import { Card, ProgressBar } from '../components'
+import { Card, IconTile, ProgressBar } from '../components'
 
 export default function Achievements() {
   const s = useLearn()
@@ -14,13 +15,13 @@ export default function Achievements() {
     <div className="profile">
       <div className="cat-head">
         <Link to="/profile" className="icon-btn cat-back" aria-label="Back to profile">
-          ‹
+          <ChevronLeft size={24} strokeWidth={2} aria-hidden />
         </Link>
         <h1>Achievements</h1>
       </div>
       <Card>
         <div className="row-between small">
-          <span>🏅 Earned</span>
+          <span className="with-icon"><Medal size={20} strokeWidth={2} aria-hidden /> Earned</span>
           <strong>
             {earned.length}/{total}
           </strong>
@@ -34,7 +35,7 @@ export default function Achievements() {
           {aims.length === 0 && <p className="muted">Every level earned. Legend.</p>}
           {aims.map(({ a, value, level, next }) => (
             <div key={a.id} className="badge">
-              <span className="badge-icon">{a.icon}</span>
+              <IconTile icon={a.icon} />
               <div className="grow">
                 <div className="row-between">
                   <strong>{a.name}</strong>
@@ -62,7 +63,7 @@ export default function Achievements() {
           <div className="badges">
             {earned.map(({ st, target, level }) => (
               <div key={`${st.a.id}-${level}`} className="badge got">
-                <span className="badge-icon">{st.a.icon}</span>
+                <IconTile icon={st.a.icon} />
                 <div className="grow">
                   <div className="row-between">
                     <strong>{st.a.name}</strong>
