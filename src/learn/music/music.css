@@ -82,11 +82,13 @@ span.ms-poster { display: grid; place-items: center; padding: 8px; background: v
 .ms-toast div { pointer-events: auto; display: flex; align-items: center; gap: 20px; padding: 10px 10px 10px 20px; border-radius: 12px; background: var(--ink); color: var(--cream); border: 1px solid #45453f; }
 
 /* ---------- the keyboard picture ---------- */
-.kb-keys { position: relative; display: flex; height: 72px; }
+.kb-keys { position: relative; display: flex; height: 96px; }
 .mk { display: flex; flex-direction: column; align-items: center; border: 1.5px solid var(--ink); }
 .mk.white { flex: 1; min-width: 0; justify-content: flex-end; gap: 1px; padding-bottom: 4px; background: #fff; border-radius: 0 0 6px 6px; }
 .mk.white + .mk.white { margin-left: -1.5px; }
-.mk.black { position: absolute; top: 0; width: 8.4%; height: 41px; transform: translateX(-50%); justify-content: flex-end; padding-bottom: 4px; background: var(--ink); color: var(--cream); border-radius: 0 0 5px 5px; }
+.mk.black { position: absolute; top: 0; height: 52%; transform: translateX(-50%); justify-content: flex-end; padding-bottom: 4px; background: var(--ink); color: var(--cream); border-radius: 0 0 5px 5px; }
+/* A neighbouring key, only there to complete the black key pattern */
+.mk.edge { background: var(--panel); color: var(--soft); }
 .mk.play, .mk.next { background: var(--lilac); color: var(--ink); }
 .mk.done { background: var(--deep); color: var(--cream); }
 .mk.next { box-shadow: inset 0 0 0 1.5px var(--ink); }
@@ -183,6 +185,8 @@ button.kb-col.on span { color: var(--ink); }
   .mp-status { min-height: 0; }
   .mp-status p { margin-bottom: 8px; }
   .kb.large .kb-keys { height: 92px; }
+  .kb.large .mk.black { height: 48%; }
+  .kb.large .mk-num { font-size: 16px; }
 }
 
 .mp-finish { min-height: 100dvh; display: grid; place-items: center; padding: 40px 24px; background: var(--deep); color: var(--cream); text-align: center; }
@@ -205,7 +209,6 @@ button.kb-col.on span { color: var(--ink); }
 
 /* Learning a song a few bars at a time */
 .mp-title { flex: 1; min-width: 0; }
-.mp-title span { display: block; font-size: 14px; line-height: 1.3; color: var(--soft); }
 .mp-pips { display: flex; gap: 4px; }
 .mp-pips i { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 50%; }
 .mp-pips i.on { background: var(--deep); border-color: var(--deep); color: var(--cream); }
@@ -216,8 +219,6 @@ button.kb-col.on span { color: var(--ink); }
 .mp-parts button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid var(--stone); border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
 .mp-parts button:hover { background: var(--panel); }
 .mp-parts button[aria-current] { background: var(--lilac); border-color: var(--ink); }
-.mp-title span { white-space: nowrap; }
-@media (max-width: 360px) { .mp-pips i { width: 18px; height: 18px; } .mp-pips { gap: 2px; } .mp-top { gap: 6px; } }
 
 /* ---------- pianos and sync ---------- */
 .ms-sync { margin-top: 16px; padding: 20px; border-radius: 20px; background: var(--lilac); }
@@ -248,3 +249,12 @@ button.kb-col.on span { color: var(--ink); }
 .ms-say + .kb { margin-top: 16px; }
 .ms-say + .kb .kb-notes, .ms-say + .kb .mk-num { display: none; }
 .ms-say { font-size: clamp(28px, 8.4vw, 36px); }
+
+/* The song's full name, on two lines if it needs them */
+.mp-title h1 { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.2; text-wrap: balance; }
+.mp-top { padding-block: 6px; }
+.mp-run { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--soft); white-space: nowrap; }
+.mp-run .mp-count { font-size: inherit; }
+.mp-pips { margin-left: auto; }
+.mp-pips i { width: 20px; height: 20px; }
+@media (max-width: 360px) { .mp-run { font-size: 13px; column-gap: 8px; } .mp-pips { gap: 2px; } .mp-pips i { width: 18px; height: 18px; } }

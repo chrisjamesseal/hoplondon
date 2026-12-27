@@ -245,14 +245,17 @@ function Player({ id, song }: { id: string; song: Song }) {
         <Link to="/music" className="mp-back" aria-label="Back to songs"><ArrowLeft size={22} aria-hidden /></Link>
         <div className="mp-title">
           <h1>{song.title}</h1>
-          {run && <span>Bars {parts[run.part].from} to {parts[run.part].to}</span>}
+          {run && (
+            <div className="mp-run">
+              <span>Bars {parts[run.part].from} to {parts[run.part].to}</span>
+              <span className="mp-count">{(heardAt ?? at) + 1} of {steps.length}</span>
+              <span className="mp-pips" role="img" aria-label={`${run.clean} of ${CLEAN_RUNS} clean runs`}>
+                {Array.from({ length: CLEAN_RUNS }, (_, i) => <i key={i} className={i < run.clean ? 'on' : ''}>{i < run.clean && <Check size={14} strokeWidth={3} />}</i>)}
+              </span>
+            </div>
+          )}
         </div>
-        {run && (
-          <span className="mp-pips" role="img" aria-label={`${run.clean} of ${CLEAN_RUNS} clean runs`}>
-            {Array.from({ length: CLEAN_RUNS }, (_, i) => <i key={i} className={i < run.clean ? 'on' : ''}>{i < run.clean && <Check size={14} strokeWidth={3} />}</i>)}
-          </span>
-        )}
-        <span className="mp-count">{(heardAt ?? at) + 1} of {steps.length}</span>
+        {!run && <span className="mp-count">{(heardAt ?? at) + 1} of {steps.length}</span>}
       </header>
 
       <div className="mp-now">

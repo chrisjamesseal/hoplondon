@@ -10,12 +10,17 @@ const HAS_BLACK = [true, true, false, true, true, true, false] // C D E F G A B
 export function Keyboard({ kb, at, wrong, large, picked, onPick }: { kb: Kb; at?: number; wrong?: number | null; large?: boolean; picked?: number; onPick?: (i: number) => void }) {
   const played = kb.notes.filter(isPlayed)
   const step = 'CDEFGAB'.indexOf(kb.first.name[0])
+  // Eight keys from D, G or A cut a group of black keys in half, so one more key at the edge completes it.
+  // Every picture then shows a whole group of two and a whole group of three to find your place by
+  const lead = step === 1 || step === 4 ? 1 : 0
+  const trail = step === 5 ? 1 : 0
+  const width = 100 / (8 + lead + trail)
   const wrongKey = wrong == null ? null : [0, -12, 12].map((o) => keyFor(wrong + o, kb.first)).find(Boolean) ?? null
 
   const name = (i: number) => {
     if ((i === 0 && kb.first.midi === 60) || (i === 7 && kb.first.midi === 48)) return 'Mid C'
     if (i === 0 && kb.first.midi === 72) return 'High C'
-    return 'CDEFGAB'[(step + i) % 7]
+    return 'CDEFGAB'[(step + i + 7) % 7]
   }
 
   const draw = (key: Key) => {
@@ -23,7 +28,7 @@ export function Keyboard({ kb, at, wrong, large, picked, onPick }: { kb: Kb; at?
     const next = at === undefined ? undefined : uses.find((i) => i >= at)
     const state = !uses.length ? '' : at === undefined ? 'play' : next === undefined ? 'done' : next === at ? 'next' : 'later'
     return (
-      <span key={`${key.kind}${key.i}`} className={`mk ${key.kind} ${state} ${sameKey(key, wrongKey) ? 'wrong' : ''}`} style={key.kind === 'black' ? { left: `${(key.i + 1) * 12.5}%` } : undefined}>
+      <span key={`${key.kind}${key.i}`} className={`mk ${key.kind} ${state} ${sameKey(key, wrongKey) ? 'wrong' : ''} ${key.kind === 'white' && (key.i < 0 || key.i > 7) ? 'edge' : ''}`} style={key.kind === 'black' ? { left: `${(key.i + 1 + lead) * width}%`, width: `${width * 0.67}%` } : undefined}>
         {state === 'done' ? <Check size={large ? 20 : 14} strokeWidth={3} /> : uses.length > 0 && <span className="mk-num">{uses.map((i) => <b key={i}>{i + 1}</b>)}</span>}
         {key.kind === 'white' && <span className="mk-name">{name(key.i)}</span>}
       </span>
@@ -34,8 +39,8 @@ export function Keyboard({ kb, at, wrong, large, picked, onPick }: { kb: Kb; at?
   return (
     <div className={`kb ${large ? 'large' : ''}`}>
       <div className="kb-keys" aria-hidden>
-        {Array.from({ length: 8 }, (_, i) => draw({ kind: 'white', i }))}
-        {Array.from({ length: 7 }, (_, i) => HAS_BLACK[(step + i) % 7] && draw({ kind: 'black', i }))}
+        {Array.from({ length: 8 + lead + trail }, (_, n) => draw({ kind: 'white', i: n - lead }))}
+        {Array.from({ length: 7 + lead + trail }, (_, n) => n - lead).map((i) => HAS_BLACK[(step + i + 7) % 7] && draw({ kind: 'black', i }))}
       </div>
       <ol className="kb-notes" style={{ gridTemplateColumns: kb.notes.map((n) => `minmax(0, ${n.len >= 2 ? 1.5 : 1}fr)`).join(' ') }}>
         {kb.notes.map((n, i) => {
