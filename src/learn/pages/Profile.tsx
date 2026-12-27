@@ -38,7 +38,7 @@ function InstallCard() {
     <Card className="install-card">
       <div className="install-row">
         <span className="install-icon" aria-hidden>
-          <Frog size={42} />
+          <Frog size={52} />
         </span>
         <div className="grow">
           <h2>Add Leap to Your Home <em>Screen</em></h2>

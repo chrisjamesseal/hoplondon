@@ -5,15 +5,16 @@ import type { Course } from '../types'
 
 /** Goes up when the file's own layout changes. The two stores inside carry their own versions */
 const VERSION = 1
-const PARTS = 'leap-parts:'
-const VIEW = 'leap-courses-view'
+const PER_SONG = ['leap-parts:', 'leap-learn:']
+const SETTINGS = ['leap-courses-view', 'leap-auto-listen']
+const perSong = (k: string) => PER_SONG.some((p) => k.startsWith(p))
 
 type Part = { state: Record<string, unknown>; version?: number }
 
 /** Everything Leap has saved on this phone. Null while songs are still loading, so a backup is never half empty */
 export function makeBackup(): string | null {
   if (!useMusic.getState().ready) return null
-  const local = Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith(PARTS) || k === VIEW).map((k) => [k, localStorage.getItem(k)]))
+  const local = Object.fromEntries(Object.keys(localStorage).filter((k) => perSong(k) || SETTINGS.includes(k)).map((k) => [k, localStorage.getItem(k)]))
   return JSON.stringify({
     app: 'leap',
     version: VERSION,
@@ -68,7 +69,7 @@ export function restoreBackup(text: string): string {
   }
   if (mergedMusic) useMusic.setState(mergedMusic)
   for (const [k, v] of Object.entries(d.local ?? {})) {
-    if ((k === VIEW || (k.startsWith(PARTS) && localStorage.getItem(k) === null)) && typeof v === 'string') localStorage.setItem(k, v)
+    if ((SETTINGS.includes(k) || (perSong(k) && localStorage.getItem(k) === null)) && typeof v === 'string') localStorage.setItem(k, v)
   }
 
   const courses = (merged?.courses?.length ?? now.courses.length) - now.courses.length

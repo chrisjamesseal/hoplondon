@@ -1,41 +1,37 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Check, Ear, Mic, MicOff, Pause, RotateCcw, SkipForward, Square, Undo2 } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, Ear, Mic, MicOff, Pause, Play, RotateCcw, SkipForward, Square, Undo2 } from 'lucide-react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { listen, playTune, releaseAudio, type Mic as MicHandle } from './audio'
-import { hzToMidi } from './pitch'
 import { Keyboard } from './Keyboard'
 import { LIBRARY } from './library'
-import { isPlayed, noteLabel, parseSong, partsOf, pitchClassName, timeline, type Song } from './song'
+import { autoListen, courseOf, isClean, savedPlace, savePlace, trickyBit, type Place } from './course'
+import { isPlayed, noteLabel, parseSong, pitchClassName, timeline, type Song } from './song'
 import { musicHome } from './origin'
 import { useMusic, usePiano } from './store'
 
-/** Learning in parts: which one, how many clean runs it has had, and the furthest part reached */
-type Run = { part: number; clean: number; top: number }
-const CLEAN_RUNS = 3
-const runKey = (id: string) => `leap-parts:${id}`
-function savedRun(id: string, count: number): Run | null {
-  try {
-    const r = JSON.parse(localStorage.getItem(runKey(id)) ?? 'null') as Run | null
-    return r && r.part < count ? r : null
-  } catch {
-    return null
-  }
-}
-
+/** A few notes that went wrong, played on their own before the step carries on */
+type Drill = { from: number; to: number; clean: number; tries: number }
+type Mode = 'idle' | 'starting' | 'listening' | 'tune'
 type Step = { kb: number; n: number; midis: number[]; label: string }
 
-function Player({ id, song }: { id: string; song: Song }) {
+function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
   const all = useMemo(
     () => song.keyboards.flatMap((k, kb) => k.notes.filter(isPlayed).map((x, n): Step => ({ kb, n, midis: [x.tune, ...x.extra].map((p) => p.midi), label: noteLabel(x.tune, x.tune.midi === k.first.midi) }))),
     [song],
   )
-  const parts = useMemo(() => partsOf(song), [song])
-  const [run, setRun] = useState(() => savedRun(id, parts.length))
-  const [only, setOnly] = useState<number[] | null>(() => (run ? parts[run.part].kbs : null)) // keyboards to repeat
+  const course = useMemo(() => courseOf(song), [song])
+  const [place, setPlace] = useState<Place | null>(() => (full ? null : savedPlace(id, course.steps))) // null while playing the full song freely
+  const [drill, setDrill] = useState<Drill | null>(null)
+  const [only, setOnly] = useState<number[] | null>(null) // keyboards to repeat in free play
   const [cheer, setCheer] = useState('')
-  const steps = useMemo(() => (only ? all.filter((s) => only.includes(s.kb)) : all), [all, only])
+  const notesOf = (p: Place | null, d: Drill | null, some: number[] | null = null) => {
+    const kbs = p ? course.steps[p.step].kbs : some
+    const list = kbs ? all.filter((s) => kbs.includes(s.kb)) : all
+    return d ? list.slice(d.from, d.to) : list
+  }
+  const steps = useMemo(() => notesOf(place, drill, only), [all, place?.step, drill?.from, drill?.to, only])
   const [at, setAt] = useState(0)
-  const [mode, setMode] = useState<'idle' | 'starting' | 'listening' | 'tune'>('idle')
+  const [mode, showMode] = useState<Mode>('idle')
   const [wrong, setWrong] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [tricky, setTricky] = useState<number[]>([])
@@ -48,15 +44,23 @@ function Player({ id, song }: { id: string; song: Song }) {
   const tuning = useRef(0)
   const cents = useRef<number[]>([])
   const bars = useRef<HTMLSpanElement>(null)
-  const readout = useRef<HTMLParagraphElement>(null)
   const resume = useRef(false) // the microphone was on before Hear it, so it comes back afterwards
   const turn = useRef(0) // goes up on every start and stop, so a late microphone answer is dropped
-  const now = useRef({ at, steps, run })
-  now.current = { at, steps, run }
-  const slip = useRef(false) // a wrong, skipped or repeated note, so this run isn't a clean one
+  // Sound callbacks outlive the render that made them, so they read and write what is current here
+  const now = useRef({ at, steps, place, drill, mode })
+  now.current = { at, steps, place, drill, mode }
+  const setMode = (m: Mode) => {
+    now.current.mode = m
+    showMode(m)
+  }
+  const misses = useRef(new Map<number, number>()) // wrong, skipped or repeated notes in this run
+  const wasOn = useRef(false) // listening when the player left the app
 
   const done = learned || at >= steps.length
   const cur = steps[Math.min(heardAt ?? at, steps.length - 1)]
+  const lesson = place && course.steps[place.step]
+  const listening = lesson?.kind === 'listen'
+  const memory = lesson?.kind === 'learn' && place!.clean > 0 && !drill && mode !== 'tune'
 
   const stopAll = () => {
     turn.current++
@@ -68,39 +72,68 @@ function Player({ id, song }: { id: string; song: Song }) {
     setHeardAt(null)
     setMode('idle')
   }
-  const learn = (r: Run | null) => {
-    now.current.run = r
-    setRun(r)
-    const kbs = r && parts[r.part].kbs
-    now.current.steps = kbs ? all.filter((s) => kbs.includes(s.kb)) : all
-    setOnly(kbs)
-    slip.current = false
-    try {
-      if (r) localStorage.setItem(runKey(id), JSON.stringify(r))
-      else localStorage.removeItem(runKey(id))
-    } catch {
-      // Not remembered, still works
-    }
+  /** Moves to a place in the course. Null is free play */
+  const put = (p: Place | null, d: Drill | null = null) => {
+    now.current.place = p
+    now.current.drill = d
+    now.current.steps = notesOf(p, d)
+    setPlace(p)
+    setDrill(d)
+    setOnly(null)
+    misses.current = new Map()
+    if (p) savePlace(id, p)
   }
-  /** The end of a part: a clean run counts, and enough of them moves on to the next part */
-  const endRun = (r: Run) => {
-    const clean = r.clean + (slip.current ? 0 : 1)
-    const bars = (p: number) => `bars ${parts[p].from} to ${parts[p].to}`
-    if (clean < CLEAN_RUNS) {
-      setCheer(slip.current ? 'Nearly. Once more from the top.' : `Clean run, ${CLEAN_RUNS - clean} to go.`)
-      learn({ ...r, clean })
-    } else if (r.part + 1 < parts.length) {
-      setCheer(`Got it. Now ${bars(r.part + 1)}.`)
-      learn({ part: r.part + 1, clean: 0, top: Math.max(r.top, r.part + 1) })
-    } else {
+  /** Opens a step ready to play: a tune to hear, or the microphone */
+  const open = (p: Place, on: boolean) => {
+    const was = mic.current
+    put(p)
+    if (course.steps[p.step].kind === 'listen') {
       stopAll()
-      setLearned(true)
-      return learn(null)
+      go(0)
+      if (on) hear()
+      return
     }
     go(0)
+    if (on && !was) void start(true)
   }
-  const go = (i: number) => {
-    if (now.current.run && i >= now.current.steps.length) return endRun(now.current.run)
+  /** The end of a run: a clean one counts, and a slip brings up the tricky notes on their own */
+  const endRun = (p: Place): void => {
+    const d = now.current.drill
+    const notes = now.current.steps.length
+    const slips = misses.current.size
+    if (d) {
+      const clean = d.clean + (slips ? 0 : 1)
+      const over = clean >= 2 || d.tries >= 3
+      setCheer(over ? 'Now all of it.' : slips ? 'Once more.' : 'Good. Again.')
+      put(p, over ? null : { ...d, clean, tries: d.tries + 1 })
+      return go(0)
+    }
+    const step = course.steps[p.step]
+    if (!isClean(slips, notes)) {
+      const bit = trickyBit(misses.current, notes)
+      setCheer(bit ? 'Just the tricky bit.' : 'Nearly. Again.')
+      put(p, bit && { from: bit[0], to: bit[1], clean: 0, tries: 0 })
+      return go(0)
+    }
+    if (p.clean + 1 < step.goal) {
+      setCheer(step.kind === 'learn' && p.clean === 0 ? 'Good. Now from memory.' : 'Good. Again.')
+      put({ ...p, clean: p.clean + 1 })
+      return go(0)
+    }
+    finishStep(p)
+  }
+  const finishStep = (p: Place) => {
+    const done = [...new Set([...p.done, p.step])]
+    if (p.step + 1 >= course.steps.length) {
+      stopAll()
+      setLearned(true)
+      return put({ step: 0, clean: 0, done })
+    }
+    open({ step: p.step + 1, clean: 0, done }, true)
+    setCheer(course.steps[p.step].kind === 'listen' ? 'Your turn.' : 'Step done.')
+  }
+  const go = (i: number): void => {
+    if (now.current.place && i >= now.current.steps.length) return endRun(now.current.place)
     if (i > 0) setCheer('')
     now.current.at = i
     setAt(i)
@@ -108,18 +141,19 @@ function Player({ id, song }: { id: string; song: Song }) {
     if (mic.current) mic.current.detector.expect = now.current.steps[i] ? now.current.steps[i].midis[0] % 12 : null
     if (i >= now.current.steps.length) stopAll()
   }
+  const miss = (i = now.current.at) => misses.current.set(i, (misses.current.get(i) ?? 0) + 1)
   const mark = () => {
-    slip.current = true
+    miss()
     const kb = now.current.steps[now.current.at]?.kb
     if (kb !== undefined) setTricky((t) => (t.includes(kb) ? t : [...t, kb]))
   }
 
-  const start = async () => {
+  /** `quietly` is a start nobody pressed, so if the phone refuses, the Start button is enough */
+  const start = async (quietly = false) => {
     stopAll()
     const mine = ++turn.current
     setError('')
     setMode('starting')
-    let shownAt = 0
     try {
       const m = await listen(
         (h) => {
@@ -136,14 +170,10 @@ function Player({ id, song }: { id: string; song: Song }) {
             mark()
           }
         },
-        (rms, pitch) => {
+        (rms) => {
           // Loudness in decibels, so a quiet piano still moves the bars
           const db = 20 * Math.log10(rms + 1e-6)
           bars.current?.style.setProperty('--level', String(Math.min(1, Math.max(0, (db + 66) / 44))))
-          if (!readout.current?.offsetParent || Date.now() - shownAt < 150) return
-          shownAt = Date.now()
-          const m = pitch && Math.round(hzToMidi(pitch.hz))
-          readout.current.textContent = `${Math.round(db)} dB, ${m ? `${pitch!.hz.toFixed(1)} Hz, near ${pitchClassName(m)}${Math.floor(m / 12) - 1}, ${Math.round(pitch!.clarity * 100)}% clear` : 'no single pitch'}`
         },
         () => {
           setMode('idle')
@@ -153,41 +183,57 @@ function Player({ id, song }: { id: string; song: Song }) {
       if (mine !== turn.current) return m.stop()
       m.detector.piano = piano
       m.detector.tuning = tuning.current
-      m.detector.expect = steps[now.current.at].midis[0] % 12
+      m.detector.expect = now.current.steps[now.current.at].midis[0] % 12
       mic.current = m
       setMode('listening')
     } catch (e) {
       if (mine !== turn.current) return
       setMode('idle')
-      setError((e as Error).message)
+      if (!quietly || !/is paused/.test((e as Error).message)) setError((e as Error).message)
     }
   }
 
   const hear = () => {
-    if (mode === 'tune') return endTune()
-    const wasListening = mode === 'listening'
+    if (now.current.mode === 'tune') return endTune()
+    const wasListening = now.current.mode === 'listening'
     stopAll() // the microphone is off while the tune plays, so Leap can't hear itself
     resume.current = wasListening
     setWrong(null)
     setError('')
     const beat = 60 / song.tempo
-    const rest = timeline(song, only).slice(at)
+    const { steps: list, at } = now.current
+    const rest = timeline(song, [...new Set(list.map((s) => s.kb))]).filter((x) => list.some((s) => s.kb === x.kb && s.n === x.n)).slice(at)
     const notes = rest.map((x) => ({ midis: x.midis, at: (x.at - rest[0].at) * beat, len: x.len * beat }))
     setMode('tune')
     stopTune.current = playTune(notes, (i) => setHeardAt(at + i), (ok) => {
+      const p = now.current.place
+      if (ok && p && course.steps[p.step].kind === 'listen') {
+        stopAll()
+        return finishStep(p)
+      }
       endTune()
-      if (!ok) setError('The sound didn’t start. Press Hear it again.')
+      if (!ok) setError(p && course.steps[p.step].kind === 'listen' ? '' : 'The sound didn’t start. Press Hear it again.')
     })
   }
   const endTune = () => {
     const again = resume.current
     stopAll()
-    if (again) void start()
+    if (again) void start(true)
   }
 
   // Leaving the page or switching apps turns the microphone off
   useEffect(() => {
-    const hide = () => document.hidden && stopAll()
+    const hide = () => {
+      if (document.hidden) {
+        wasOn.current = !!mic.current
+        stopAll()
+      } else if (wasOn.current && autoListen()) void start(true)
+    }
+    // Opening a song is the tap that starts it, so there is no Start to forget
+    if (autoListen()) {
+      if (now.current.place) open(now.current.place, true)
+      else void start(true)
+    }
     document.addEventListener('visibilitychange', hide)
     return () => {
       document.removeEventListener('visibilitychange', hide)
@@ -208,15 +254,20 @@ function Player({ id, song }: { id: string; song: Song }) {
     }
   }, [mode])
 
-  const restart = (kbs: number[] | null, r: Run | null = null) => {
+  /** Starts again from the top: a course step, or free play with all or some of the keyboards */
+  const restart = (p: Place | null, kbs: number[] | null = null) => {
     stopAll()
-    learn(r)
-    if (kbs) setOnly(kbs)
     setLearned(false)
     setCheer('')
     setTricky([])
-    setAt(0)
-    setWrong(null)
+    setError('')
+    setHeardAt(null)
+    if (p) return open(p, autoListen())
+    put(null)
+    setOnly(kbs)
+    now.current.steps = notesOf(null, null, kbs)
+    go(0)
+    if (autoListen()) void start(true)
   }
 
   if (done) {
@@ -224,11 +275,11 @@ function Player({ id, song }: { id: string; song: Song }) {
       <div className="mp-finish">
         <div>
           <p className="eyebrow">{song.title}</p>
-          <h1>{learned ? <>You know <em>every part.</em></> : <>Lovely. <em>That’s all of it.</em></>}</h1>
-          <p>{learned ? 'Now try the whole song in one go.' : tricky.length ? `${steps.length} notes played. ${tricky.length} ${tricky.length === 1 ? 'part was' : 'parts were'} a bit tricky.` : `${steps.length} notes played, with nothing missed.`}</p>
+          <h1>{learned ? <>You know <em>the whole song.</em></> : <>Lovely. <em>That’s all of it.</em></>}</h1>
+          <p>{learned ? 'Every step is done. Play it whenever you like.' : tricky.length ? `${steps.length} notes played. ${tricky.length} ${tricky.length === 1 ? 'part was' : 'parts were'} a bit tricky.` : `${steps.length} notes played, with nothing missed.`}</p>
           <div className="ms-actions">
-            {!learned && tricky.length > 0 && <button className="btn big" onClick={() => restart([...tricky].sort((a, b) => a - b))}>Repeat the tricky parts</button>}
-            <button className={`btn big ${tricky.length && !learned ? 'ghost' : ''}`} onClick={() => restart(null)}>Play the whole song</button>
+            {!learned && tricky.length > 0 && <button className="btn big" onClick={() => restart(null, [...tricky].sort((a, b) => a - b))}>Repeat the tricky parts</button>}
+            <button className={`btn big ${tricky.length && !learned ? 'ghost' : ''}`} onClick={() => restart(null)}>Play the full song</button>
             <Link className="btn big ghost" to={musicHome().to} state={musicHome().state}>Back to {musicHome().label}</Link>
           </div>
         </div>
@@ -243,29 +294,27 @@ function Player({ id, song }: { id: string; song: Song }) {
     <div className="mp">
       <div className="mp-stick">
       <header className="mp-top">
-        <Link to={musicHome().to} state={musicHome().state} className="mp-back" aria-label={`Back to ${musicHome().label}`}><ArrowLeft size={22} aria-hidden /></Link>
+        <Link to={`/music/song/${id}`} className="mp-back" aria-label="Back to the song page"><ArrowLeft size={22} aria-hidden /></Link>
         <div className="mp-title">
           <h1>{song.title}</h1>
-          {run && (
-            <div className="mp-run">
-              <span>Bars {parts[run.part].from} to {parts[run.part].to}</span>
-              <span className="mp-count">{(heardAt ?? at) + 1} of {steps.length}</span>
-              <span className="mp-pips" role="img" aria-label={`${run.clean} of ${CLEAN_RUNS} clean runs`}>
-                {Array.from({ length: CLEAN_RUNS }, (_, i) => <i key={i} className={i < run.clean ? 'on' : ''}>{i < run.clean && <Check size={14} strokeWidth={3} />}</i>)}
-              </span>
-            </div>
-          )}
+          <p className="mp-where">{lesson ? <><strong>Step {place!.step + 1} of {course.steps.length}</strong> {lesson.title}</> : <>Note {Math.min((heardAt ?? at) + 1, steps.length)} of {steps.length}</>}</p>
         </div>
-        {!run && <span className="mp-count">{(heardAt ?? at) + 1} of {steps.length}</span>}
+        {place && (
+          <div className="mp-prog" role="progressbar" aria-label="Steps done" aria-valuemin={0} aria-valuemax={course.steps.length} aria-valuenow={place.done.length}>
+            <i style={{ width: `${(place.done.length / course.steps.length) * 100}%` }} />
+          </div>
+        )}
       </header>
 
       <div className="mp-now">
+        {lesson && <p className="mp-task">{task()}</p>}
         <div className="mp-status" aria-live="polite">
           {error ? <p>{error}</p>
             : wrong !== null ? <p>Heard <strong>{pitchClassName(wrong)}</strong>. Try <strong>{cur.label}</strong>, number {cur.n + 1}.</p>
-            : <p>{cheer && `${cheer} `}{mode === 'tune' ? 'Playing' : mode === 'idle' && at === 0 ? 'Press Start, then play' : 'Next'} <strong>{cur.label}</strong>{both && ', either octave'}</p>}
+            : listening && mode !== 'tune' ? <p>Press <strong>Play it</strong></p>
+            : <p>{cheer && `${cheer} `}{memory ? <>Play <strong>note {cur.n + 1}</strong></> : <>{mode === 'tune' ? 'Playing' : mode === 'idle' ? 'Press Start, then play' : cheer ? 'Play' : 'Next'} <strong>{cur.label}</strong>{both && ', either octave'}</>}</p>}
         </div>
-        <Keyboard large kb={song.keyboards[cur.kb]} at={cur.n} wrong={wrong} />
+        <Keyboard large kb={song.keyboards[cur.kb]} at={cur.n} wrong={wrong} hide={memory} />
       </div>
       </div>
 
@@ -281,81 +330,64 @@ function Player({ id, song }: { id: string; song: Song }) {
             }}>Match my piano</button>
           </div>
         )}
-        <section className="mp-how" aria-label="How to practise">
-          <div className="view-toggle" role="group" aria-label="How much to play">
-            <button type="button" className={run ? '' : 'on'} aria-pressed={!run} onClick={() => run && restart(null)}>Whole song</button>
-            <button type="button" className={run ? 'on' : ''} aria-pressed={!!run} onClick={() => run || restart(null, { part: 0, clean: 0, top: 0 })}>8 bars at a time</button>
-          </div>
-          {run && (
-            <>
-              <p>{CLEAN_RUNS} runs with no wrong notes{parts.length === 1 ? '' : ' to move on'}.</p>
-              {parts.length === 1 ? <p className="mp-one">Bars {parts[0].from} to {parts[0].to}</p> : (
-                <div className="mp-parts" role="group" aria-label="Choose bars">
-                  <span>Bars</span>
-                  {parts.map((p, i) => (
-                    <button key={i} type="button" aria-current={i === run.part || undefined} aria-label={`Bars ${p.from} to ${p.to}`} onClick={() => i !== run.part && restart(null, { part: i, clean: 0, top: run.top })}>
-                      {i < run.top && <Check size={16} strokeWidth={2.5} aria-label="Done" />}{p.from} to {p.to}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </section>
         {upNext.length > 0 && (
           <section className="mp-next" aria-label="Coming up">
-            <p className="eyebrow">Coming up</p>
             {upNext.map((k) => <Keyboard key={k} kb={song.keyboards[k]} at={-1} />)}
           </section>
         )}
-        <p className="mp-hint">Leap checks the note name only, not the octave or the timing. Sound stays on your phone.</p>
-        {mode === 'listening' && (
-          <details className="mp-heard">
-            <summary>What the microphone hears</summary>
-            <p ref={readout}>Play a key</p>
-          </details>
-        )}
-        <p className="mp-hint mp-piano">Listening for: {piano.name}. <Link to={`/music/pianos?back=${id}`}>Change or sync</Link></p>
       </main>
 
       <footer className="mp-bar">
         <div className="mp-tools">
-          <button onClick={() => { stopTuneOnly(); slip.current = true; go(at - 1) }} disabled={at === 0}><Undo2 size={20} aria-hidden /><span>Back</span></button>
-          <button onClick={() => { stopTuneOnly(); mark(); go(at + 1) }}><SkipForward size={20} aria-hidden /><span>Skip</span></button>
-          <button onClick={hear} aria-pressed={mode === 'tune'}>{mode === 'tune' ? <Square size={20} aria-hidden /> : <Ear size={20} aria-hidden />}<span>{mode === 'tune' ? 'Stop' : 'Hear it'}</span></button>
+          <button onClick={() => { stopTuneOnly(); miss(at - 1); go(at - 1) }} disabled={at === 0 || listening}><Undo2 size={20} aria-hidden /><span>Back</span></button>
+          <button onClick={() => { if (listening) { stopAll(); return finishStep(place!) } stopTuneOnly(); mark(); go(at + 1) }}><SkipForward size={20} aria-hidden /><span>Skip</span></button>
+          <button onClick={hear} aria-pressed={mode === 'tune'} disabled={listening}>{mode === 'tune' && !listening ? <Square size={20} aria-hidden /> : <Ear size={20} aria-hidden />}<span>{mode === 'tune' && !listening ? 'Stop' : 'Hear it'}</span></button>
         </div>
         <div className="mp-go">
-          <button className="btn ghost" onClick={() => { stopTuneOnly(); slip.current = false; go(0) }} disabled={at === 0}><RotateCcw size={20} aria-hidden /><span>Restart</span></button>
-          {mode === 'listening' ? (
+          <button className="btn ghost" onClick={() => { stopTuneOnly(); misses.current = new Map(); go(0) }} disabled={at === 0 || listening}><RotateCcw size={20} aria-hidden /><span>Restart</span></button>
+          {listening ? (
+            <button className={`btn big ${mode === 'tune' ? '' : 'pulse'}`} onClick={hear}>{mode === 'tune' ? <Square size={20} aria-hidden /> : <Play size={20} aria-hidden />}<span>{mode === 'tune' ? 'Stop' : 'Play it'}</span></button>
+          ) : mode === 'listening' ? (
             <button className="mp-listen" onClick={stopAll} aria-label="Listening. Pause">
               <span className="mp-wave" ref={bars} aria-hidden>{[0.45, 0.75, 1, 0.6, 0.9, 0.5].map((h, i) => <i key={i} style={{ '--h': h } as React.CSSProperties} />)}</span>
               <span>Listening</span>
               <Pause size={20} aria-hidden />
             </button>
           ) : mode === 'tune' && resume.current ? (
-            <button className="mp-listen" onClick={start}>
+            <button className="mp-listen" onClick={() => start()}>
               <MicOff size={20} aria-hidden />
               <span>Mic paused</span>
             </button>
           ) : (
-            <button className="btn big" onClick={start} disabled={mode === 'starting'}><Mic size={20} aria-hidden /><span>{mode === 'starting' ? 'Starting…' : at ? 'Carry on' : 'Start'}</span></button>
+            <button className={`btn big ${mode === 'idle' ? 'pulse' : ''}`} onClick={() => start()} disabled={mode === 'starting'}><Mic size={20} aria-hidden /><span>{mode === 'starting' ? 'Starting…' : at ? 'Carry on' : 'Start'}</span></button>
           )}
         </div>
       </footer>
     </div>
   )
 
+  /** What to do now, in a few words */
+  function task() {
+    if (listening) return 'Listen and watch the keys'
+    if (drill) return `Tricky bit: play it ${2 - drill.clean === 1 ? 'once' : 'twice'} more`
+    const round = lesson!.goal > 1 ? `Round ${place!.clean + 1} of ${lesson!.goal}: ` : ''
+    return round + (lesson!.kind === 'learn' ? (memory ? 'from memory' : 'follow the lilac key') : 'play it through')
+  }
+
   function stopTuneOnly() {
     if (mode === 'tune') endTune()
   }
 }
 
-export default function Practice() {
-  const { id } = useParams()
+/** A song from the library or from the player's own */
+export function useSong(id?: string) {
   const { songs, ready } = useMusic()
   const text = LIBRARY.find((l) => l.id === id)?.text ?? songs.find((s) => s.id === id)?.text
   const song = useMemo(() => (text ? parseSong(text).song : null), [text])
-  if (song?.keyboards.some((k) => k.notes.some(isPlayed))) return <Player key={id} id={id!} song={song} />
+  return { song: song?.keyboards.some((k) => k.notes.some(isPlayed)) ? song : null, ready }
+}
+
+export function Missing({ ready }: { ready: boolean }) {
   return (
     <div className="mp-finish">
       <div>
@@ -364,4 +396,11 @@ export default function Practice() {
       </div>
     </div>
   )
+}
+
+export default function Practice() {
+  const { id } = useParams()
+  const [params] = useSearchParams()
+  const { song, ready } = useSong(id)
+  return song ? <Player key={id} id={id!} song={song} full={params.has('full')} /> : <Missing ready={ready} />
 }

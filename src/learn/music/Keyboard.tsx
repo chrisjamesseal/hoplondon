@@ -6,8 +6,9 @@ const HAS_BLACK = [true, true, false, true, true, true, false] // C D E F G A B
 /**
  * The 8 key picture. Without `at` it is an overview with every key to play in lilac. With `at` (how many
  * notes on this keyboard are done) it shows the next key, the finished ones and the ones still to come.
+ * `hide` is for playing from memory: nothing ahead is shown, until a wrong key asks for a hint.
  */
-export function Keyboard({ kb, at, wrong, large, picked, onPick }: { kb: Kb; at?: number; wrong?: number | null; large?: boolean; picked?: number; onPick?: (i: number) => void }) {
+export function Keyboard({ kb, at, wrong, hide, large, picked, onPick }: { kb: Kb; at?: number; wrong?: number | null; hide?: boolean; large?: boolean; picked?: number; onPick?: (i: number) => void }) {
   const played = kb.notes.filter(isPlayed)
   const step = 'CDEFGAB'.indexOf(kb.first.name[0])
   // Eight keys from D, G or A cut a group of black keys in half, so one more key at the edge completes it.
@@ -26,10 +27,12 @@ export function Keyboard({ kb, at, wrong, large, picked, onPick }: { kb: Kb; at?
   const draw = (key: Key) => {
     const uses = played.flatMap((n, i) => ([n.tune, ...n.extra].some((p) => sameKey(keyFor(p.midi, kb.first), key)) ? [i] : []))
     const next = at === undefined ? undefined : uses.find((i) => i >= at)
-    const state = !uses.length ? '' : at === undefined ? 'play' : next === undefined ? 'done' : next === at ? 'next' : 'later'
+    const real = !uses.length ? '' : at === undefined ? 'play' : next === undefined ? 'done' : next === at ? 'next' : 'later'
+    const secret = hide && (real === 'later' || (real === 'next' && wrong == null))
+    const state = !secret ? real : uses.some((i) => i < at!) ? 'done' : ''
     return (
       <span key={`${key.kind}${key.i}`} className={`mk ${key.kind} ${state} ${sameKey(key, wrongKey) ? 'wrong' : ''} ${key.kind === 'white' && (key.i < 0 || key.i > 7) ? 'edge' : ''}`} style={key.kind === 'black' ? { left: `${(key.i + 1 + lead) * width}%`, width: `${width * 0.67}%` } : undefined}>
-        {state === 'done' ? <Check size={large ? 20 : 14} strokeWidth={3} /> : uses.length > 0 && <span className="mk-num">{uses.map((i) => <b key={i}>{i + 1}</b>)}</span>}
+        {state === 'done' ? <Check size={large ? 20 : 14} strokeWidth={3} /> : state && <span className="mk-num">{uses.map((i) => <b key={i}>{i + 1}</b>)}</span>}
         {key.kind === 'white' && <span className="mk-name">{name(key.i)}</span>}
       </span>
     )
@@ -46,11 +49,12 @@ export function Keyboard({ kb, at, wrong, large, picked, onPick }: { kb: Kb; at?
         {kb.notes.map((n, i) => {
           const order = isPlayed(n) ? num++ : -1
           const state = at === undefined || order < 0 ? '' : order < at ? 'done' : order === at ? 'next' : ''
+          const secret = hide && order >= at! && !(order === at && wrong != null)
           const body = (
             <>
               <span className="kb-line">
                 {order >= 0 && <span className="kb-order">{state === 'done' ? <Check size={12} strokeWidth={3} aria-label="Played" /> : order + 1}</span>}
-                <span className="kb-name">{n.rest ? 'Rest' : n.tied ? 'Hold' : n.tune!.name.replace(/\d$/, '')}</span>
+                <span className="kb-name">{secret ? '?' : n.rest ? 'Rest' : n.tied ? 'Hold' : n.tune!.name.replace(/\d$/, '')}</span>
               </span>
               <span className="kb-count">{n.rest ? '–' : countsFor(n)}</span>
             </>

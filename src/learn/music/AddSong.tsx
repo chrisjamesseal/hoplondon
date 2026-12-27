@@ -199,7 +199,7 @@ export default function AddSong() {
             onSave={(link) => {
               if (id) update(id, text, link)
               if (id) navigate(home.to, { replace: true, state: home.state })
-              else navigate(`/music/play/${add(text, link)}`, { replace: true })
+              else navigate(`/music/song/${add(text, link)}`, { replace: true })
             }}
           />
         ) : (

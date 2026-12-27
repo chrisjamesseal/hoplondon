@@ -149,7 +149,6 @@ button.kb-col.on span { color: var(--ink); }
 .mp-back { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink); border-radius: 8px; }
 .mp-back:hover { background: var(--panel); }
 .mp-top h1 { font-family: inherit; letter-spacing: 0; flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mp-count { font-size: 15px; color: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* The bar, the prompt and the keyboard you are on stay put while the next ones scroll under */
 .mp-stick { position: sticky; top: 0; z-index: 4; background: var(--cream); border-bottom: 2px solid var(--stone); }
 .mp-now { max-width: 760px; margin: 0 auto; padding: 12px 16px 8px; }
@@ -158,8 +157,6 @@ button.kb-col.on span { color: var(--ink); }
 .mp-status p { margin: 0 0 16px; text-wrap: balance; }
 .mp-status strong { font-weight: 700; }
 .mp-next { padding-top: 16px; display: grid; gap: 18px; }
-.mp-next .eyebrow { color: var(--soft); }
-.mp-hint { margin: 24px 0 0; font-size: 14px; color: var(--soft); text-align: center; text-wrap: pretty; }
 .mp-tune { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: var(--panel); }
 .mp-bar {
   position: sticky; bottom: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; background: var(--cream); border-top: 2px solid var(--stone);
@@ -200,9 +197,6 @@ button.kb-col.on span { color: var(--ink); }
 
 @media (max-width: 360px) { .ms-film { gap: 10px; padding-left: 14px; } .ms-poster { width: 76px; height: 114px; } .ms-film-actions { gap: 2px; } .ms-film-actions .btn { padding: 0 10px; } }
 
-.mp-heard { margin-top: 8px; font-size: 14px; color: var(--soft); text-align: center; }
-.mp-heard summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.mp-heard p { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 .ms-film { flex-wrap: wrap; }
 .ms-full { flex: 0 0 100%; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font-weight: 600; white-space: nowrap; text-underline-offset: 4px; }
@@ -216,14 +210,7 @@ button.kb-col.on span { color: var(--ink); }
 .ms-row:has(.ms-take) { gap: 8px; }
 .ms-row:has(.ms-take) .ms-open { padding-left: 4px; }
 
-/* Learning a song a few bars at a time */
 .mp-title { flex: 1; min-width: 0; }
-.mp-pips { display: flex; gap: 4px; }
-.mp-pips i { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 50%; }
-.mp-pips i.on { background: var(--deep); border-color: var(--deep); color: var(--cream); }
-.mp-how { padding-top: 16px; display: grid; gap: 12px; }
-.mp-how .view-toggle { margin: 0; }
-.mp-how p { margin: 0; font-size: 14px; color: var(--soft); text-wrap: pretty; }
 
 /* ---------- pianos and sync ---------- */
 .ms-sync { margin-top: 16px; padding: 20px; border-radius: 20px; background: var(--lilac); }
@@ -244,7 +231,6 @@ button.kb-col.on span { color: var(--ink); }
 .ms-facts svg { flex: none; margin: 2px 0; }
 .ms-say { min-height: 1.1em; }
 .mp-listen.as-status { flex: 1; padding: 0 16px; }
-.mp-hint.mp-piano { margin-top: 8px; }
 .mp-piano a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); white-space: nowrap; }
 .ms-sync .ms-actions { margin-top: 16px; }
 .ms-sync + .ms-list { margin-top: 12px !important; }
@@ -256,11 +242,6 @@ button.kb-col.on span { color: var(--ink); }
 /* The song's full name, on two lines if it needs them */
 .mp-title h1 { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.2; text-wrap: balance; }
 .mp-top { padding-block: 6px; }
-.mp-run { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--soft); white-space: nowrap; }
-.mp-run .mp-count { font-size: inherit; }
-.mp-pips { margin-left: auto; }
-.mp-pips i { width: 20px; height: 20px; }
-@media (max-width: 360px) { .mp-run { font-size: 13px; column-gap: 8px; } .mp-pips { gap: 2px; } .mp-pips i { width: 18px; height: 18px; } }
 .ms-quiet { text-wrap: pretty; }
 @media (max-width: 360px) { .ms-take { min-width: 44px; width: 44px; justify-content: center; padding: 0; } .ms-take span { display: none; } .ms-take svg { width: 20px; height: 20px; } }
 
@@ -285,14 +266,6 @@ button.kb-col.on span { color: var(--ink); }
 .ms .switch-row input:checked { background: var(--deep); }
 .ms p.ms-credit { font-size: 13px; color: var(--soft); }
 
-/* Which bars to learn: text tabs with a line under the current one, so they don't look like action buttons */
-.mp-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.mp-parts > span { color: var(--ink); }
-.mp-parts button { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 3px 0 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--soft); font: inherit; white-space: nowrap; cursor: pointer; }
-.mp-parts button:hover { color: var(--ink); }
-.mp-parts button[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
-.mp-how .mp-one { font-weight: 600; color: var(--ink); }
-
 /* Restart sits beside the main button, which keeps most of the row */
 .mp-go { display: flex; gap: 10px; }
 .mp-go > * { flex: 1; min-width: 0; }
@@ -300,3 +273,38 @@ button.kb-col.on span { color: var(--ink); }
 .mp-go > .btn.ghost:disabled { opacity: 0.35; }
 .mp-go .mp-listen { padding: 0 12px; }
 @media (max-width: 400px) { .mp-go .mp-listen { gap: 8px; font-size: 15px; } }
+
+/* Learning a song step by step */
+.mp-top { flex-wrap: wrap; row-gap: 4px; }
+.mp-top .mp-title { padding: 2px 0; }
+.mp-where { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--soft); }
+.mp-where strong { margin-right: 6px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.mp-prog { flex: 0 0 100%; height: 6px; margin: 0 0 4px 8px; width: calc(100% - 8px); flex-basis: calc(100% - 8px); border-radius: 3px; background: var(--stone); overflow: hidden; }
+.mp-prog i { display: block; height: 100%; border-radius: 3px; background: var(--deep); transition: width 0.3s; }
+.mp-task { margin: 0 0 2px; font-size: 15px; font-weight: 600; line-height: 20px; text-align: center; color: var(--deep); }
+.mp-task + .mp-status { min-height: 40px; }
+.mp-task + .mp-status p { margin-bottom: 12px; }
+.mp-steps { margin-top: 28px; }
+.mp-steps-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ms-song .mp-steps h2 { margin: 0; }
+.ms-song .mp-prog { width: 100%; margin: 8px 0 4px; }
+.ms-song > h1 { overflow-wrap: anywhere; text-wrap: balance; }
+.ms-song .view-toggle { margin: 16px 0; }
+.ms-song .mp-piano { margin: 8px 0; }
+.mp-steps details { border-bottom: 1px solid var(--stone); }
+.mp-steps summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; list-style: none; font-weight: 600; cursor: pointer; }
+.mp-steps summary::-webkit-details-marker { display: none; }
+.mp-tally { font-size: 14px; font-weight: 500; color: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mp-steps ol { list-style: none; margin: 0; padding: 0 0 12px; }
+.mp-steps li button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 6px 10px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.mp-steps li button:hover { background: var(--panel); }
+.mp-steps li button[aria-current] { background: var(--lilac); }
+.mp-mark { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--panel); font-size: 14px; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.mp-steps [aria-current] .mp-mark { background: var(--cream); }
+.mp-steps .mp-mark.ok { background: var(--deep); color: var(--cream); }
+.mp-step-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; font-weight: 600; }
+.mp-step-text span + span { font-size: 14px; font-weight: 500; color: var(--soft); }
+.mp-auto { margin-top: 24px; }
+.btn.pulse { animation: pulse 1.6s ease-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(3, 79, 69, 0.45); } 70%, 100% { box-shadow: 0 0 0 12px rgba(3, 79, 69, 0); } }
+@media (prefers-reduced-motion: reduce) { .btn.pulse { animation: none; } .mp-prog i { transition: none; } }

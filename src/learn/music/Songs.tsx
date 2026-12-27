@@ -30,7 +30,7 @@ function SongRow({ id, title, by, text, preview, action, arrow = true }: { id: s
       <button className={`ms-listen ${on ? 'on' : ''}`} onClick={() => preview.song(id, text)} aria-label={on ? `Stop ${title}` : `Listen to ${title}`}>
         {on ? <Square size={18} strokeWidth={2.25} aria-hidden /> : <Volume2 size={20} strokeWidth={2.25} aria-hidden />}
       </button>
-      <Link to={`/music/play/${id}`} className="ms-open">
+      <Link to={`/music/song/${id}`} className="ms-open">
         <span className="ms-row-text">
           <span className="ms-row-title">{title}</span>
           <span className="ms-row-meta">{by ? `${by} · ` : ''}{mins(text)}</span>
@@ -112,7 +112,7 @@ function FilmCard({ film, song, clip, preview, onHave }: { film: Film & { out: b
               {on ? <Square size={18} strokeWidth={2.25} aria-hidden /> : <Volume2 size={20} strokeWidth={2.25} aria-hidden />}
             </button>
           )}
-          {song ? <Link className="btn small-btn" to={`/music/play/${song.id}`}><Play size={16} aria-hidden /><span>Play it</span></Link>
+          {song ? <Link className="btn small-btn" to={`/music/song/${song.id}`}><Play size={16} aria-hidden /><span>Play it</span></Link>
             : <Link className="btn small-btn" to={`/music/add?film=${film.id}`} aria-label={`Add ${title}`}><Plus size={16} strokeWidth={2.5} aria-hidden /><span>Add</span></Link>}
           {song && <InLibrary title={title} onClick={onHave} />}
         </div>

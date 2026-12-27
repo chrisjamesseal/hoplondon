@@ -41,7 +41,7 @@ export default function Pianos() {
 
   return (
     <div className="ms ms-add">
-      <Link to={back ? `/music/play/${back}` : '/music'} className="mt"><ArrowLeft size={18} aria-hidden /><span>{back ? 'Back to the song' : 'Music'}</span></Link>
+      <Link to={back ? `/music/song/${back}` : '/music'} className="mt"><ArrowLeft size={18} aria-hidden /><span>{back ? 'Back to the song' : 'Music'}</span></Link>
       <h1>Your <em>piano</em></h1>
       <p className="lede">Pick the closest, or sync your own.</p>
       <Link className="btn wide" to={`/music/sync${keep}`}><AudioLines size={20} aria-hidden /><span>{pianos.length ? 'Sync another piano' : 'Sync my piano'}</span></Link>
