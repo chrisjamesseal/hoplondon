@@ -295,8 +295,12 @@ button.kb-col.on span { color: var(--ink); }
 .btn.pulse { animation: pulse 1.6s ease-out infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(3, 79, 69, 0.45); } 70%, 100% { box-shadow: 0 0 0 12px rgba(3, 79, 69, 0); } }
 @media (prefers-reduced-motion: reduce) { .btn.pulse { animation: none; } .mp-prog i { transition: none; } }
-/* Next to a poster on a phone there is room for three small buttons, so Play it takes its own row */
-@media (max-width: 480px) { .ms-film-actions { flex-wrap: wrap; } .ms-film-actions .ms-play { order: 1; flex: 1 0 100%; } }
+/* The buttons on a film card are all one size, so four fit beside the poster */
+.ms-film-actions > .ms-listen, .ms-film-actions > .btn { border-color: transparent; background-clip: border-box; }
+.ms-film-actions > .ms-listen.on { border-color: var(--cream); }
+.ms-play { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: var(--lilac); color: #1a1a1a; touch-action: manipulation; }
+.ms-play:hover { background: #dfc3f7; }
+@media (max-width: 360px) { .ms-film .ms-poster { width: 68px; height: 102px; } }
 /* What to do now: the round, then the instruction in a lilac pill */
 .mp-now { text-align: center; }
 .mp-now .mp-task { margin: 0 0 6px; font-size: 15px; font-weight: 600; line-height: 20px; color: var(--deep); }

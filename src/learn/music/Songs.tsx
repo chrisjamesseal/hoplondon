@@ -101,6 +101,8 @@ function FilmCard({ film, song, clip, preview, onHave }: { film: Film & { out: b
   const id = `film:${film.id}`
   const on = preview.playing === id
   const whole = film.date.length === 10
+  // Dates the player used to type in for their own films say nothing useful
+  const typed = whole && film.id.startsWith('film-')
   const when = new Date(`${film.date}T12:00`)
   const date = !whole ? film.date : new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(when)
   const recent = whole && film.out && Date.now() - when.getTime() < 42 * 864e5
@@ -109,7 +111,7 @@ function FilmCard({ film, song, clip, preview, onHave }: { film: Film & { out: b
       <div className="ms-film-text">
         <span className="ms-row-title">{title}</span>
         <span className="ms-row-meta">{film.film}</span>
-        {film.date && <span className="ms-badge">{recent ? 'In cinemas now' : film.out ? `Came out ${date}` : `In cinemas ${date}`}</span>}
+        {film.date && !typed && <span className="ms-badge">{recent ? 'In cinemas now' : film.out ? `Came out ${date}` : `In cinemas ${date}`}</span>}
         <div className="ms-film-actions">
           {(song || clip) && (
             <button className={`ms-listen ${on ? 'on' : ''}`} onClick={() => (song ? preview.song(id, song.text) : preview.clip(id, clip!))} aria-label={on ? `Stop ${title}` : `Listen to ${title}`}>
@@ -117,7 +119,7 @@ function FilmCard({ film, song, clip, preview, onHave }: { film: Film & { out: b
             </button>
           )}
           {film.spotify && <a className="ms-spot" href={`https://open.spotify.com/track/${film.spotify}`} target="_blank" rel="noreferrer" aria-label={`Open ${title} in Spotify`}><Spotify /></a>}
-          {song ? <Link className="btn small-btn ms-play" to={`/music/song/${song.id}`}><Play size={16} aria-hidden /><span>Play it</span></Link>
+          {song ? <Link className="ms-play" to={`/music/song/${song.id}`} aria-label={`Play ${title}`}><Play size={20} strokeWidth={2.25} aria-hidden /></Link>
             : <Link className="btn small-btn" to={`/music/add?film=${film.id}`} aria-label={`Add ${title}`}><Plus size={16} strokeWidth={2.5} aria-hidden /><span>Add</span></Link>}
           {song && <InLibrary title={title} onClick={onHave} />}
         </div>
