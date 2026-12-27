@@ -218,3 +218,33 @@ button.kb-col.on span { color: var(--ink); }
 .mp-parts button[aria-current] { background: var(--lilac); border-color: var(--ink); }
 .mp-title span { white-space: nowrap; }
 @media (max-width: 360px) { .mp-pips i { width: 18px; height: 18px; } .mp-pips { gap: 2px; } .mp-top { gap: 6px; } }
+
+/* ---------- pianos and sync ---------- */
+.ms-sync { margin-top: 16px; padding: 20px; border-radius: 20px; background: var(--lilac); }
+.ms-sync h2 { margin: 0 0 4px; }
+.ms-sync p { margin: 0; }
+.ms-sync .btn:not(.ghost) { background: var(--ink); color: var(--cream); }
+.ms-sync .btn:not(.ghost):hover { background: #33332e; }
+.ms-inst li.on { padding: 0; }
+.ms-inst li.on a { flex: 1; display: flex; align-items: center; gap: 14px; padding: 9px 18px; color: inherit; text-decoration: none; }
+.ms-inst li.on a .ms-inst-text { flex: 1; }
+.ms-inst li.on a:focus-visible { outline-offset: -4px; border-radius: 14px; }
+.ms-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.ms-dot { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--ink); border-radius: 50%; }
+.ms-pick.on .ms-dot { background: var(--deep); border-color: var(--deep); color: var(--cream); }
+.ms-add h2 { margin: 28px 0 4px; }
+.ms-facts { display: grid; gap: 12px; margin: 20px 0 24px !important; }
+.ms-facts li { display: flex; align-items: flex-start; gap: 12px; line-height: 24px; }
+.ms-facts svg { flex: none; margin: 2px 0; }
+.ms-say { min-height: 1.1em; }
+.ms-heard { min-height: 48px; margin: 12px 0; text-align: center; text-wrap: balance; }
+.mp-listen.as-status { flex: 1; padding: 0 16px; }
+.mp-hint.mp-piano { margin-top: 8px; }
+.mp-piano a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); white-space: nowrap; }
+.ms-sync .ms-actions { margin-top: 16px; }
+.ms-sync + .ms-list { margin-top: 12px !important; }
+.ms-add .lede + .btn { margin-top: 16px; }
+.ms-add .btn + .ms-quiet { margin-top: 12px; }
+.ms-say + .kb { margin-top: 16px; }
+.ms-say + .kb .kb-notes, .ms-say + .kb .mk-num { display: none; }
+.ms-say { font-size: clamp(28px, 8.4vw, 36px); }

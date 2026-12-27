@@ -1,9 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
-import { ChevronRight, Download, Drum, Ellipsis, EyeOff, Guitar, Music2, Pencil, Piano, Play, Plus, Square, Trash2, Upload, Volume2, Wind } from 'lucide-react'
+import { AudioLines, ChevronRight, Download, Drum, Ellipsis, EyeOff, Guitar, Music2, Pencil, Piano, Play, Plus, Square, Trash2, Upload, Volume2, Wind } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { FILMS, LIBRARY, filmsOn, seasonOn, type Film } from './library'
 import { parseSong } from './song'
-import { useMusic, type SavedSong } from './store'
+import { useMusic, usePiano, type SavedSong } from './store'
 import { usePreview } from './usePreview'
 
 const SOON = [
@@ -131,6 +131,7 @@ export default function Songs() {
   const file = useRef<HTMLInputElement>(null)
   const today = useMemo(() => new Date(), [])
   const preview = usePreview()
+  const piano = usePiano()
   const season = seasonOn(today)
   const suggested = LIBRARY.filter((l) => !hidden.includes(l.id))
   const seasonal = season.songs.flatMap((id) => suggested.filter((l) => l.id === id))
@@ -179,6 +180,16 @@ export default function Songs() {
 
       {tab === 'songs' ? (
         <>
+          {ready && !piano.synced && !hidden.includes('sync') && (
+            <section className="ms-sync" aria-labelledby="sync">
+              <h2 id="sync">Sync your <em>piano</em></h2>
+              <p>Play a few keys so Leap learns how yours sounds. It takes about a minute.</p>
+              <div className="ms-actions">
+                <Link className="btn" to="/music/sync"><AudioLines size={18} aria-hidden /><span>Sync piano</span></Link>
+                <button className="btn ghost" onClick={() => setHidden('sync', true)}>Not now</button>
+              </div>
+            </section>
+          )}
           {!ready ? <p className="ms-quiet">Loading your songs…</p> : songs.length ? (
             <ul className="ms-list">
               {songs.map((s, i) => (
@@ -191,7 +202,13 @@ export default function Songs() {
 
           <h2>Instruments</h2>
           <ul className="ms-inst">
-            <li className="on"><Piano size={22} aria-hidden /><span className="ms-inst-text"><span>Piano</span><span className="ms-badge">Ready to play</span></span></li>
+            <li className="on">
+              <Link to="/music/pianos">
+                <Piano size={22} aria-hidden />
+                <span className="ms-inst-text"><span>{piano.name}</span><span className="ms-badge">{piano.synced ? 'Synced' : 'Change or sync'}</span></span>
+                <ChevronRight size={20} aria-hidden />
+              </Link>
+            </li>
             {SOON.map(({ name, Icon }) => <li key={name}><Icon size={22} aria-hidden /><span className="ms-inst-text"><span>{name}</span><span className="ms-badge">Coming soon</span></span></li>)}
           </ul>
 

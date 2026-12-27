@@ -13,7 +13,7 @@ export function Keyboard({ kb, at, wrong, large, picked, onPick }: { kb: Kb; at?
   const wrongKey = wrong == null ? null : [0, -12, 12].map((o) => keyFor(wrong + o, kb.first)).find(Boolean) ?? null
 
   const name = (i: number) => {
-    if (i === 0 && kb.first.midi === 60) return 'Mid C'
+    if ((i === 0 && kb.first.midi === 60) || (i === 7 && kb.first.midi === 48)) return 'Mid C'
     if (i === 0 && kb.first.midi === 72) return 'High C'
     return 'CDEFGAB'[(step + i) % 7]
   }

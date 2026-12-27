@@ -32,7 +32,7 @@ async function running(ac: AudioContext): Promise<boolean> {
   return ac.state === 'running'
 }
 
-export type Mic = { detector: NoteDetector; stop: () => void }
+export type Mic = { detector: NoteDetector; sampleRate: number; stop: () => void }
 
 /** Listens until stopped. The sound is only looked at in memory, never recorded or sent. */
 export async function listen(onNote: (h: Heard) => void, onFrame: (rms: number, pitch: { hz: number; clarity: number } | null) => void, onEnd: () => void): Promise<Mic> {
@@ -61,9 +61,10 @@ export async function listen(onNote: (h: Heard) => void, onFrame: (rms: number, 
   src.connect(an)
   const buf = new Float32Array(an.fftSize)
   const detector = new NoteDetector()
+  const { sampleRate } = ac
   const timer = setInterval(() => {
     an.getFloatTimeDomainData(buf)
-    const h = detector.feed(buf, ac.sampleRate)
+    const h = detector.feed(buf, sampleRate)
     onFrame(rmsOf(buf), detector.pitch)
     if (h) onNote(h)
   }, 21)
@@ -77,7 +78,7 @@ export async function listen(onNote: (h: Heard) => void, onFrame: (rms: number, 
     stop()
     onEnd()
   }
-  return { detector, stop }
+  return { detector, sampleRate, stop }
 }
 
 export type TuneNote = { midis: number[]; at: number; len: number }

@@ -6,7 +6,7 @@ import { hzToMidi } from './pitch'
 import { Keyboard } from './Keyboard'
 import { LIBRARY } from './library'
 import { isPlayed, noteLabel, parseSong, partsOf, pitchClassName, timeline, type Song } from './song'
-import { useMusic } from './store'
+import { useMusic, usePiano } from './store'
 
 /** Learning in parts: which one, how many clean runs it has had, and the furthest part reached */
 type Run = { part: number; clean: number; top: number }
@@ -41,6 +41,7 @@ function Player({ id, song }: { id: string; song: Song }) {
   const [learned, setLearned] = useState(false)
   const [heardAt, setHeardAt] = useState<number | null>(null)
   const [offBy, setOffBy] = useState(0)
+  const piano = usePiano()
   const mic = useRef<MicHandle | null>(null)
   const stopTune = useRef<(() => void) | null>(null)
   const tuning = useRef(0)
@@ -149,6 +150,7 @@ function Player({ id, song }: { id: string; song: Song }) {
         },
       )
       if (mine !== turn.current) return m.stop()
+      m.detector.piano = piano
       m.detector.tuning = tuning.current
       m.detector.expect = steps[now.current.at].midis[0] % 12
       mic.current = m
@@ -306,6 +308,7 @@ function Player({ id, song }: { id: string; song: Song }) {
             <p ref={readout}>Play a key</p>
           </details>
         )}
+        <p className="mp-hint mp-piano">Listening for: {piano.name}. <Link to={`/music/pianos?back=${id}`}>Change or sync</Link></p>
       </main>
 
       <footer className="mp-bar">

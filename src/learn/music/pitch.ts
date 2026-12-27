@@ -1,3 +1,5 @@
+import { centsAt, PRESETS, type PianoSettings } from './piano'
+
 // Listening: finds one piano note at a time from microphone samples. Nothing is recorded or kept.
 
 /** YIN pitch detection. Returns the frequency and how clear it is (0 to 1), or null when there is no clear pitch. */
@@ -51,8 +53,6 @@ export const hzToMidi = (hz: number) => 69 + 12 * Math.log2(hz / 440)
 /** Size of the slice of sound looked at each time, about 85ms: long enough to tell two low keys apart */
 export const FRAME = 4096
 
-/** How much brighter the whole sound must get to count as a key press */
-const RISE = 0.3
 
 /** How strong each frequency is in a frame (a plain FFT with a Hann window). Bin k is k * sr / FRAME Hz. */
 export function spectrum(buf: Float32Array): Float32Array {
@@ -97,7 +97,8 @@ const midiToHz = (m: number) => 440 * 2 ** ((m - 69) / 12)
 export class NoteDetector {
   /** Pitch class the player is meant to play next */
   expect: number | null = null
-  /** How far the whole piano is out of tune, in cents */
+  /** The piano it listens to, and any cents to add to its tuning */
+  piano: PianoSettings = PRESETS[0]
   tuning = 0
   /** Sounds quieter than this are the room, not the piano. Follows the room as it changes. */
   gate = 0.002
@@ -121,7 +122,7 @@ export class NoteDetector {
     const level = rmsOf(buf.subarray(buf.length - 1024))
     // The microphone sends pure silence while it warms up, which says nothing about the room
     if (level > 1e-5) this.floor = Math.min(level, this.floor * 1.002)
-    this.gate = Math.min(0.004, Math.max(0.0005, this.floor * 2.5))
+    this.gate = Math.min(this.piano.softest, Math.max(0.0005, this.floor * 2.5))
     const low = this.levels.length ? Math.min(...this.levels) : 0
     this.levels = [...this.levels, level].slice(-4)
     const spec = spectrum(buf)
@@ -141,10 +142,11 @@ export class NoteDetector {
     // Give a press a third of a second to become clear
     if (!this.open || this.since < 2 || this.since > 16 || level < this.gate) return null
 
-    const exact = p ? hzToMidi(p.hz) - this.tuning / 100 : 0
+    const raw = p ? hzToMidi(p.hz) : 0
+    const exact = raw - this.off(Math.round(raw - this.tuning / 100))
     const midi = Math.round(exact)
     const cents = Math.round((exact - midi) * 100)
-    const clear = p !== null && Math.abs(cents) <= 42
+    const clear = p !== null && Math.abs(cents) <= this.piano.tolerance
     this.run = clear && this.cand === midi ? this.run + 1 : clear ? 1 : 0
     this.cand = clear ? midi : -1
     const right = this.expect === null || midi % 12 === this.expect
@@ -158,6 +160,19 @@ export class NoteDetector {
     return null
   }
 
+  /** What this key is out of tune by, in semitones */
+  private off(midi: number): number {
+    return (this.tuning + centsAt(this.piano, midi)) / 100
+  }
+
+  /** How strong the 3rd, 5th and 6th overtones of a key are right now, next to the key itself */
+  overtones(midi: number, sr: number): number[] {
+    const spec = this.specs.at(-1)
+    if (!spec) return [0, 0, 0]
+    const own = this.at(spec, sr, midi) || 1
+    return [19, 28, 31].map((h) => this.at(spec, sr, midi + h) / own)
+  }
+
   private name(midi: number, cents: number): Heard {
     this.open = false
     this.last = midi
@@ -166,7 +181,7 @@ export class NoteDetector {
 
   /** Strength of a frequency: the tallest bin within about a third of a semitone */
   private at(spec: Float32Array, sr: number, midi: number): number {
-    const k = (midiToHz(midi + this.tuning / 100) * FRAME) / sr
+    const k = (midiToHz(midi + this.off(midi)) * FRAME) / sr
     let top = 0
     for (let i = Math.max(1, Math.floor(k * 0.982)); i <= Math.min(spec.length - 1, Math.ceil(k * 1.018)); i++) top = Math.max(top, spec[i])
     return top
@@ -182,7 +197,7 @@ export class NoteDetector {
       up += Math.max(0, spec[k] - old[k])
       all += old[k]
     }
-    return up > all * RISE
+    return up > all * this.piano.rise
   }
 
   /** True when this note is louder than before the press, so it isn't an older note still ringing */
@@ -199,7 +214,7 @@ export class NoteDetector {
     if (top < this.gate * 0.3) return null
     /** Height of the peak that sits on this key, or 0 when the nearest peak belongs to the key next door */
     const peak = (m: number) => {
-      const mid = (midiToHz(m + this.tuning / 100) * FRAME) / sr
+      const mid = (midiToHz(m + this.off(m)) * FRAME) / sr
       let k = Math.round(mid)
       for (let i = Math.floor(mid * 0.97); i <= Math.ceil(mid * 1.03); i++) if (up[i] > up[k]) k = i
       const [l, c, r] = [up[k - 1], up[k], up[k + 1]]
@@ -211,7 +226,7 @@ export class NoteDetector {
       const own = peak(m)
       if (own < top * 0.2) continue
       // The 3rd, 5th and 6th overtones of a lower key land on other note names
-      if ([19, 28, 31].some((h) => peak(m - h) > own * 0.5)) continue
+      if ([19, 28, 31].some((h, i) => peak(m - h) * this.piano.overtones[i] > own)) continue
       if (heard !== null && heard % 12 !== this.expect && peak(heard) > own * 0.1 && [19, 28, 31, 34].some((h) => heard + h === m)) continue
       return m
     }

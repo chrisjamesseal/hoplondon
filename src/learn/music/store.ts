@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
 import type { Film } from './library'
+import { PRESETS, type Piano } from './piano'
 import { FIRST_SONG, parseSong, setTitle } from './song'
 
 export type SavedSong = { id: string; text: string; film?: string }
@@ -43,12 +44,20 @@ interface Music {
   films: Film[]
   /** Suggested songs and films the player doesn't want to see */
   hidden: string[]
+  /** Pianos the player synced, and the one Leap listens for now */
+  pianos: Piano[]
+  piano: string
   ready: boolean
   add: (text: string, film?: string) => string
   update: (id: string, text: string, film?: string) => void
   addFilm: (film: string, date: string) => string
   setHidden: (id: string, hide: boolean) => void
   rename: (id: string, title: string) => void
+  pickPiano: (id: string) => void
+  /** Adds a piano, or replaces the one with the same id, and switches to it */
+  savePiano: (piano: Piano) => void
+  renamePiano: (id: string, name: string) => void
+  removePiano: (id: string) => void
   remove: (id: string) => void
   insert: (song: SavedSong, at: number) => void
   restore: (songs: SavedSong[]) => number
@@ -60,6 +69,8 @@ export const useMusic = create<Music>()(
       songs: [{ id: 'first', text: FIRST_SONG }],
       films: [],
       hidden: [],
+      pianos: [],
+      piano: PRESETS[0].id,
       ready: false,
       add: (text, film) => {
         const id = crypto.randomUUID()
@@ -78,6 +89,13 @@ export const useMusic = create<Music>()(
         return id
       },
       setHidden: (id, hide) => set((s) => ({ hidden: hide ? [...s.hidden.filter((x) => x !== id), id] : s.hidden.filter((x) => x !== id) })),
+      pickPiano: (piano) => set({ piano }),
+      savePiano: (p) => {
+        set((s) => ({ piano: p.id, pianos: s.pianos.some((x) => x.id === p.id) ? s.pianos.map((x) => (x.id === p.id ? p : x)) : [...s.pianos, p] }))
+        void navigator.storage?.persist?.().catch(() => false)
+      },
+      renamePiano: (id, name) => set((s) => ({ pianos: s.pianos.map((x) => (x.id === id ? { ...x, name } : x)) })),
+      removePiano: (id) => set((s) => ({ pianos: s.pianos.filter((x) => x.id !== id), piano: s.piano === id ? PRESETS[0].id : s.piano })),
       rename: (id, title) => set((s) => ({ songs: s.songs.map((x) => (x.id === id ? { ...x, text: setTitle(x.text, title) } : x)) })),
       remove: (id) => set((s) => ({ songs: s.songs.filter((x) => x.id !== id) })),
       insert: (song, at) => set((s) => ({ songs: [...s.songs.slice(0, at), song, ...s.songs.slice(at)] })),
@@ -97,8 +115,10 @@ export const useMusic = create<Music>()(
         return version < 1 ? { songs: s.songs.map((x) => (x.id === 'first' ? { ...x, text: x.text.replace('D4 | C#5:1 E4:1 E#4:1', 'D4 | C#5+C#4:1 E4:1 E#4:1') } : x)) } : s
       },
       storage: createJSONStorage(() => idb),
-      partialize: (s) => ({ songs: s.songs, films: s.films, hidden: s.hidden }),
+      partialize: (s) => ({ songs: s.songs, films: s.films, hidden: s.hidden, pianos: s.pianos, piano: s.piano }),
       onRehydrateStorage: () => () => useMusic.setState({ ready: true }),
     },
   ),
 )
+
+export const usePiano = (): Piano => useMusic((s) => [...s.pianos, ...PRESETS].find((p) => p.id === s.piano) ?? PRESETS[0])

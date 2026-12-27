@@ -20,6 +20,8 @@ import ExtendCourse from './pages/ExtendCourse'
 import Songs from './music/Songs'
 import AddSong from './music/AddSong'
 import Practice from './music/Practice'
+import Pianos from './music/Pianos'
+import Sync from './music/Sync'
 import '@fontsource/eb-garamond/latin-400.css'
 import '@fontsource/eb-garamond/latin-400-italic.css'
 import './music/music.css'
@@ -129,6 +131,8 @@ export default function LearnApp() {
             <Route path="/courses" element={<CourseCategories />} />
             <Route path="/courses/:cat" element={<Courses />} />
             <Route path="/music" element={<Songs />} />
+            <Route path="/music/pianos" element={<Pianos />} />
+            <Route path="/music/sync" element={<Sync />} />
             <Route path="/music/add" element={<AddSong />} />
             <Route path="/music/edit/:id" element={<AddSong />} />
             <Route path="/profile" element={<Profile />} />

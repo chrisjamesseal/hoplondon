@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { learnPiano, type Piano, PRESETS } from './piano'
 import { FRAME, NoteDetector, yin, hzToMidi } from './pitch'
 
 const SR = 48000
@@ -94,5 +95,46 @@ describe('pitch', () => {
     let seed = 1
     for (let i = 0; i < noise.length; i++) (seed = (seed * 16807) % 2147483647, (noise[i] = 0.03 * (seed / 2147483647 - 0.5)))
     expect(run(noise)).toEqual([])
+  })
+})
+
+describe('synced piano', () => {
+  const read = (midi: number, cents: number) => ({ midi, cents, loud: 0.05, overtones: [0.2, 0.05, 0.05] })
+  it('allows for a piano that is well below pitch', () => {
+    const flat = (m: number) => join(silence(0.2), tone(m, 0.8, 0.2, -46), silence(0.2))
+    const det = (piano?: ReturnType<typeof learnPiano>['settings']) => {
+      const d = new NoteDetector()
+      if (piano) d.piano = piano
+      const sig = flat(69)
+      const heard: number[] = []
+      for (let s = 0; s + N <= sig.length; s += HOP) {
+        const h = d.feed(sig.subarray(s, s + N), SR)
+        if (h) heard.push(h.midi)
+      }
+      return heard
+    }
+    expect(det()).toEqual([])
+    expect(det(learnPiano([read(48, -44), read(60, -45), read(72, -47), read(84, -48)], 0.0004, 0.01).settings)).toEqual([69])
+  })
+  it('leaves out a key that was a slip, and says when the piano is too quiet or the room too loud', () => {
+    const r = learnPiano([read(48, -10), read(60, -12), read(64, 45), read(72, -11)], 0.0004, 0.01)
+    expect(r.tuning).toBe(-10)
+    expect(r.settings.keys.map((k) => k[0])).toEqual([48, 60, 72])
+    expect([r.quiet, r.noisy]).toEqual([false, false])
+    expect(learnPiano([{ ...read(60, 0), loud: 0.002 }], 0.0004, null).quiet).toBe(true)
+    expect(learnPiano([read(60, 0)], 0.01, null).noisy).toBe(true)
+  })
+  it('hears notes with every ready made piano', () => {
+    for (const p of PRESETS as Piano[]) {
+      const d = new NoteDetector()
+      d.piano = p
+      const sig = join(silence(0.2), tone(65, 0.8), silence(0.2))
+      const heard: number[] = []
+      for (let s = 0; s + N <= sig.length; s += HOP) {
+        const h = d.feed(sig.subarray(s, s + N), SR)
+        if (h) heard.push(h.midi)
+      }
+      expect(heard, p.name).toEqual([65])
+    }
   })
 })
