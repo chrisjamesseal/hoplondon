@@ -1,5 +1,5 @@
 import { Check, CircleAlert, type LucideIcon } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { flagOf } from './lib/flag'
 import { iconFor } from './lib/icons'
 import type { Course } from './types'
@@ -23,44 +23,6 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 export function Title({ text }: { text: string }) {
   const at = text.trim().lastIndexOf(' ')
   return at < 0 ? text : <>{text.slice(0, at)} <em>{text.slice(at + 1)}</em></>
-}
-
-export function Confetti() {
-  const colours = ['#eed8fe', '#ffffeb', '#f2c55c', '#cfe0d2']
-  return (
-    <div className="confetti" aria-hidden>
-      {Array.from({ length: 60 }, (_, i) => (
-        <i
-          key={i}
-          style={{
-            left: `${(i * 37) % 100}%`,
-            background: colours[i % colours.length],
-            animationDelay: `${(i % 12) * 0.08}s`,
-            animationDuration: `${2.2 + (i % 5) * 0.3}s`,
-            transform: `rotate(${i * 29}deg)`,
-          }}
-        />
-      ))}
-    </div>
-  )
-}
-
-/** A number that ticks up to its value, instantly when motion is reduced */
-export function CountUp({ value, from = 0, ms = 700 }: { value: number; from?: number; ms?: number }) {
-  const [shown, setShown] = useState(from)
-  useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || from === value) return setShown(value)
-    let raf = 0
-    const start = performance.now()
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / ms)
-      setShown(Math.round(from + (value - from) * (1 - Math.pow(1 - t, 3))))
-      if (t < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [value, from, ms])
-  return <b className="count-up">{shown}</b>
 }
 
 const TILE_ICON = { sm: 20, md: 24, lg: 34, xl: 46 }

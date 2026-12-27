@@ -95,7 +95,9 @@ If the course teaches a language
 - Repeat earlier phrases often in later lessons, in new combinations and new question types, so each phrase comes back many times. Some lessons can be pure review.
 - Wrong options must look like the right answer: same language, similar length and word count, same kind of phrase. Never put a one word answer next to a full sentence, or a question next to a greeting.
 - Include listening questions: an mcq whose "audio" is the foreign phrase to read aloud, with "prompt": "Listen. What does it mean?".
-- Use teach cards to explain grammar briefly where it helps, such as word order or formal and informal "you".
+- The phrases are the lesson. The app shows them first, as cards. Leave out "why" and "terms", and use 0 to 2 "teach" cards.
+- Every teach card must quote the foreign language and teach something an English speaker could not guess: grammar, word order, a sound, formal or informal "you", or a custom of that place. Give one short real example with its meaning. If there is nothing like that to say, use an empty "teach" list.
+- Never explain what an ordinary English phrase means or when to use it. "Use good night when you are heading to bed" teaches nothing.
 - "phrases" and "audio" are only for language courses; leave them out otherwise.
 
 Style

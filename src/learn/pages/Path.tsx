@@ -199,7 +199,7 @@ export default function Path() {
       })}
       {!next && (
         <div className="path-end">
-          <strong>Course Complete!</strong>
+          <strong>Course Complete</strong>
           <button className="btn green wide" onClick={() => navigate(`/extend/${course.id}`)}>
             Add more lessons
           </button>

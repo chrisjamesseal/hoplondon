@@ -18,6 +18,11 @@ function fromSentence(term: string, sentence: string): string | null {
   return rest.charAt(0).toUpperCase() + rest.slice(1) + '.'
 }
 
+/** A meaning is only worth a popup when the card doesn't already say it */
+export function addsTo(card: string, meaning: string | null): meaning is string {
+  return !!meaning && !norm(plain(card)).includes(norm(meaning))
+}
+
 /**
  * Works out what a key term means. The course's own definitions come first.
  * Courses made before definitions existed fall back on a sentence in the

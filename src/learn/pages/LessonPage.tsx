@@ -32,13 +32,12 @@ import { GATE_KEY } from '../lib/gate'
 import { play, playCombo } from '../lib/sound'
 import { titleCase } from '../lib/titleCase'
 import { clearPause, loadPause, savePause } from '../lib/pause'
-import { Frog } from '../Frog'
-import { Confetti, CountUp, IconTile, ProgressBar, Title } from '../components'
+import { IconTile, ProgressBar, Title } from '../components'
 import { markJustDone } from '../lib/justDone'
 import { iconFor } from '../lib/icons'
 import { useKeyboardFit } from '../lib/keyboard'
 import { Cloze, clozeTiles, Match, Mcq, Order, SpeakButton, TrueFalse, Typed } from './Exercises'
-import { comboLabel, exSig, frogLine, frogVerdict, pickPractice } from '../lib/engage'
+import { comboLabel, exSig, pickPractice } from '../lib/engage'
 import { achievementStats, allAchievementStates } from '../lib/achievements'
 import { buildGlossary, GlossContext, plainText, RichText } from './RichText'
 
@@ -58,7 +57,13 @@ interface Item {
 
 type Phase = 'teach' | 'quiz' | 'done' | 'failed' | 'course' | 'out'
 
-const PRAISE = ['Nice!', 'Great Job!', 'Correct!', 'You Got It!', 'Brilliant!', 'Spot On!']
+/** A language lesson opens on the phrases themselves. The ready made courses have nothing worth adding to them */
+function cardsFor(course: Course, lesson: Lesson): TeachCard[] {
+  const phrases = (lesson.phrases ?? []).map((phrase): TeachCard => ({ phrase }))
+  const teach = lesson.teach.map((text): TeachCard => ({ text }))
+  if (phrases.length) return course.source.kind === 'language' ? phrases : [...phrases, ...teach]
+  return [...(lesson.why ? [{ text: lesson.why, why: true }] : []), ...teach]
+}
 
 function findLesson(courses: Course[], id: string): { course: Course; lesson: Lesson } | null {
   for (const course of courses) {
@@ -153,7 +158,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
         key: lesson.id,
         title: titleCase(lesson.title),
         icon: iconFor(lesson.title, lesson.emoji),
-        cards: [...(lesson.why ? [{ text: lesson.why, why: true } as TeachCard] : []), ...lesson.teach.map((text): TeachCard => ({ text })), ...(lesson.phrases ?? []).map((phrase): TeachCard => ({ phrase }))],
+        cards: cardsFor(course, lesson),
         exercises: (() => {
           const unit = course.units.find((u) => u.lessons.some((l) => l.id === lesson.id)) ?? course.units[0]
           const eased = easeIntoTyping(course, unit, unit.lessons.findIndex((l) => l.id === lesson.id), exercisesFor(course, unit, lesson.exercises), lesson.id)
@@ -425,10 +430,9 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
     const lessons = flatLessons(course).length
     return (
       <div className="lesson done-screen">
-        <Confetti />
         <div className="done-inner">
           <IconTile icon={Trophy} size="xl" />
-          <h1>Course <em>Complete!</em></h1>
+          <h1>Course <em>Complete</em></h1>
           <p className="muted">
             You finished every lesson and quiz in {titleCase(course.title)}.
           </p>
@@ -494,19 +498,11 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
   if (phase === 'done') {
     const cp = course ? courseProgress(course, useLearn.getState().progress) : null
     const streak = liveStreak(store.streak, store.lastActiveDay, dayKey())
-    const heading = { lesson: 'Lesson Complete!', practice: review ? 'Review Complete!' : 'Practice Complete!', quiz: 'Quiz Passed!', jump: 'You Jumped Ahead!' }[mode]
+    const heading = { lesson: 'Lesson Complete', practice: review ? 'Review Complete' : 'Practice Complete', quiz: 'Quiz Passed', jump: 'You Jumped Ahead' }[mode]
     return (
       <div className="lesson done-screen">
-        <Confetti />
         <div className="done-inner">
-          <svg className="done-check" viewBox="0 0 120 120" role="img" aria-label="Complete">
-            <circle className="dc-ring" cx="60" cy="60" r="54" />
-            <circle className="dc-fill" cx="60" cy="60" r="46" />
-            <path className="dc-tick" d="M38 62 L54 78 L84 44" />
-            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-              <line key={i} className="dc-spark" x1="60" y1="2" x2="60" y2="12" transform={`rotate(${i * 45} 60 60)`} style={{ animationDelay: `${0.7 + (i % 2) * 0.08}s` }} />
-            ))}
-          </svg>
+          <IconTile icon={Check} size="lg" />
           <h1><Title text={heading} /></h1>
           {mode === 'practice' && <p className="muted with-icon"><Heart size={20} strokeWidth={2} aria-hidden /> Hearts refilled to {MAX_HEARTS}</p>}
           {tested && (
@@ -518,11 +514,11 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
             <div className="done-stat gold">
               <span>Total XP</span>
               <strong className="with-icon">
-                <Zap size={20} strokeWidth={2} aria-hidden /> <CountUp value={earned.xp} />
+                <Zap size={20} strokeWidth={2} aria-hidden /> {earned.xp}
               </strong>
             </div>
             <div className="done-stat green">
-              <span>{earned.accuracy >= 1 ? 'Perfect!' : 'Accuracy'}</span>
+              <span>Accuracy</span>
               <strong className="with-icon"><Target size={20} strokeWidth={2} aria-hidden /> {Math.round(earned.accuracy * 100)}%</strong>
             </div>
             <div className="done-stat blue">
@@ -532,9 +528,6 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
               </strong>
             </div>
           </div>
-          <p className="frog-verdict">
-            <Frog /> {frogVerdict(earned.accuracy)}
-          </p>
           {unlocked.length > 0 && (
             <div className="unlocked" role="status">
               {unlocked.map((u) => (
@@ -549,14 +542,14 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
               <span className="levelup-badge" aria-hidden>
                 {leveled}
               </span>
-              <strong>Level {leveled} reached!</strong>
+              <strong>Level {leveled} reached</strong>
             </div>
           )}
           <p className="streak-line">
             <span className="flame" aria-hidden>
               <Flame size={26} strokeWidth={2} />
             </span>{' '}
-            <CountUp value={streak} from={Math.max(0, streak - 1)} /> day streak
+            {streak} day streak
           </p>
           {cp && course && (
             <div className="done-course">
@@ -649,7 +642,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
                   {card.phrase ? (
                     <>
                       <div className="phrase-text">
-                        <RichText text={card.phrase.text} />
+                        <RichText text={card.phrase.text} hints={false} />
                       </div>
                       {card.phrase.say && <div className="phrase-say">{card.phrase.say}</div>}
                       <div className="phrase-meaning">{card.phrase.meaning}</div>
@@ -742,7 +735,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
                       setCombo(combo + 1)
                     }
                     if (mistakes) setCombo(0)
-                    setResult({ correct: true, note: mistakes ? `All matched, with ${mistakes} slip${mistakes > 1 ? 's' : ''}.` : 'Every pair first time!' })
+                    setResult({ correct: true, note: mistakes ? `All matched, with ${mistakes} slip${mistakes > 1 ? 's' : ''}.` : 'Every pair first time.' })
                   }}
                 />
               )}
@@ -772,12 +765,8 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
                   <div className="feedback-icon">{result.correct ? <Check size={26} strokeWidth={2.5} aria-hidden /> : <X size={26} strokeWidth={2.5} aria-hidden />}</div>
                   <div aria-live="polite">
                     <strong>
-                      <span className={`frog ${result.correct ? 'happy' : 'sad'}`} aria-hidden>
-                        <Frog />
-                      </span>{' '}
-                      {result.correct ? PRAISE[(solved + idx) % PRAISE.length] : 'Not Quite'}
+                      {result.correct ? 'Correct' : 'Not Quite'}
                     </strong>
-                    <p className="frog-line">{frogLine(result.correct, solved + idx)}</p>
                     {result.correct && comboLabel(combo) && <span className="combo-chip with-icon"><Flame size={16} strokeWidth={2} aria-hidden /> {comboLabel(combo)}</span>}
                     {!result.correct && item && correctText(item.ex) && (
                       <p className="fb-answer">

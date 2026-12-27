@@ -32,7 +32,7 @@ export default function Achievements() {
       <h2 className="section-title">To Aim <em>For</em></h2>
       <Card>
         <div className="badges">
-          {aims.length === 0 && <p className="muted">Every level earned. Legend.</p>}
+          {aims.length === 0 && <p className="muted">Every level earned.</p>}
           {aims.map(({ a, value, level, next }) => (
             <div key={a.id} className="badge">
               <IconTile icon={a.icon} />

@@ -192,7 +192,7 @@ interface UnitPlan {
   title: string
   emoji: string
   description: string
-  lessons: { title: string; emoji: string; idx: number[]; tip: string; style: Style; newPhrases?: boolean }[]
+  lessons: { title: string; emoji: string; idx: number[]; style: Style; newPhrases?: boolean }[]
 }
 
 const UNITS: UnitPlan[] = [
@@ -201,10 +201,10 @@ const UNITS: UnitPlan[] = [
     emoji: '🙂',
     description: 'Greet people and say thanks.',
     lessons: [
-      { title: 'Hello and goodbye', emoji: '👋', idx: [0, 1], tip: 'Say hello when you walk into a shop or café. Locals **notice** it.', style: 'intro', newPhrases: true },
-      { title: 'Please and thank you', emoji: '🙏', idx: [2, 3], tip: 'Politeness goes a long way. Use **please** and **thank you** every time you ask for something.', style: 'intro', newPhrases: true },
-      { title: 'Yes and no', emoji: '👍', idx: [4, 5], tip: 'Short answers help when someone asks you a question.', style: 'intro', newPhrases: true },
-      { title: 'Good night', emoji: '🌙', idx: [14, 1], tip: 'Use **good night** when you are heading to bed or leaving late in the evening.', style: 'intro', newPhrases: true },
+      { title: 'Hello and goodbye', emoji: '👋', idx: [0, 1], style: 'intro', newPhrases: true },
+      { title: 'Please and thank you', emoji: '🙏', idx: [2, 3], style: 'intro', newPhrases: true },
+      { title: 'Yes and no', emoji: '👍', idx: [4, 5], style: 'intro', newPhrases: true },
+      { title: 'Good night', emoji: '🌙', idx: [14, 1], style: 'intro', newPhrases: true },
     ],
   },
   {
@@ -212,10 +212,10 @@ const UNITS: UnitPlan[] = [
     emoji: '🧭',
     description: 'Ask for help, pay and find your way.',
     lessons: [
-      { title: 'Excuse me', emoji: '🙋', idx: [6, 7], tip: 'Start with **excuse me** to get attention, then ask if they speak English.', style: 'intro', newPhrases: true },
-      { title: 'Prices and toilets', emoji: '🚻', idx: [8, 9], tip: 'Point at what you want, then ask the **price**. Learn the toilet phrase before you need it.', style: 'intro', newPhrases: true },
-      { title: 'Lost and confused', emoji: '🧐', idx: [10, 12], tip: 'Saying you **do not understand** is not rude. Then ask where the station is.', style: 'intro', newPhrases: true },
-      { title: 'Paying and getting help', emoji: '🆘', idx: [11, 13], tip: 'Ask for **the bill** when you are ready to go. Keep the word for **help** for real emergencies.', style: 'intro', newPhrases: true },
+      { title: 'Excuse me', emoji: '🙋', idx: [6, 7], style: 'intro', newPhrases: true },
+      { title: 'Prices and toilets', emoji: '🚻', idx: [8, 9], style: 'intro', newPhrases: true },
+      { title: 'Lost and confused', emoji: '🧐', idx: [10, 12], style: 'intro', newPhrases: true },
+      { title: 'Paying and getting help', emoji: '🆘', idx: [11, 13], style: 'intro', newPhrases: true },
     ],
   },
   {
@@ -223,10 +223,10 @@ const UNITS: UnitPlan[] = [
     emoji: '👂',
     description: 'Recognise the basics when you hear them.',
     lessons: [
-      { title: 'Greetings by ear', emoji: '🎧', idx: [0, 2, 3], tip: 'People speak faster than you expect. Listen for the **first sound** of each phrase.', style: 'listen' },
-      { title: 'Answers by ear', emoji: '🔊', idx: [4, 5, 1], tip: 'Yes and no are short, so they are easy to miss. Replay them as often as you like.', style: 'listen' },
-      { title: 'Asking by ear', emoji: '🗣️', idx: [6, 7, 9], tip: 'Questions often rise at the end. Listen for the **tone** as well as the words.', style: 'listen' },
-      { title: 'Trouble by ear', emoji: '🚨', idx: [10, 13, 12], tip: 'In a stressful moment people talk quickly. Pick out the **key word** you know.', style: 'listen' },
+      { title: 'Greetings by ear', emoji: '🎧', idx: [0, 2, 3], style: 'listen' },
+      { title: 'Answers by ear', emoji: '🔊', idx: [4, 5, 1], style: 'listen' },
+      { title: 'Asking by ear', emoji: '🗣️', idx: [6, 7, 9], style: 'listen' },
+      { title: 'Trouble by ear', emoji: '🚨', idx: [10, 13, 12], style: 'listen' },
     ],
   },
   {
@@ -234,10 +234,10 @@ const UNITS: UnitPlan[] = [
     emoji: '🏙️',
     description: 'Pick the right phrase for the moment.',
     lessons: [
-      { title: 'In a café', emoji: '☕', idx: [0, 2, 3, 11], tip: 'A typical café visit: **hello**, order with **please**, then ask for **the bill** and say **thank you**.', style: 'situation' },
-      { title: 'At the market', emoji: '🛍️', idx: [8, 5, 1, 6], tip: 'Ask the price first. A polite **no** is fine if it is more than you want to pay.', style: 'situation' },
-      { title: 'Getting around', emoji: '🚆', idx: [6, 12, 9, 3], tip: 'Open with **excuse me**, ask your question, and finish with **thank you**.', style: 'situation' },
-      { title: 'When things go wrong', emoji: '🧯', idx: [10, 13, 7, 6], tip: 'Stay calm, say you **do not understand**, and ask if anyone speaks English.', style: 'situation' },
+      { title: 'In a café', emoji: '☕', idx: [0, 2, 3, 11], style: 'situation' },
+      { title: 'At the market', emoji: '🛍️', idx: [8, 5, 1, 6], style: 'situation' },
+      { title: 'Getting around', emoji: '🚆', idx: [6, 12, 9, 3], style: 'situation' },
+      { title: 'When things go wrong', emoji: '🧯', idx: [10, 13, 7, 6], style: 'situation' },
     ],
   },
   {
@@ -245,10 +245,10 @@ const UNITS: UnitPlan[] = [
     emoji: '🔀',
     description: 'All 15 phrases, in any order.',
     lessons: [
-      { title: 'First five', emoji: '🧩', idx: [0, 1, 2, 3, 4], tip: 'Mixed practice is harder than one phrase at a time, and that is why it sticks.', style: 'mix' },
-      { title: 'Next five', emoji: '🎯', idx: [5, 6, 7, 8, 9], tip: 'Say each answer out loud before you tap it. Speaking helps you remember.', style: 'mix' },
-      { title: 'Last five', emoji: '🔍', idx: [10, 11, 12, 13, 14], tip: 'These are the phrases you hope not to need, so make sure you really know them.', style: 'mix' },
-      { title: 'Everything', emoji: '🏁', idx: [9, 0, 7, 13, 8, 12], tip: 'One last round with everything you know. Take your time.', style: 'mix' },
+      { title: 'First five', emoji: '🧩', idx: [0, 1, 2, 3, 4], style: 'mix' },
+      { title: 'Next five', emoji: '🎯', idx: [5, 6, 7, 8, 9], style: 'mix' },
+      { title: 'Last five', emoji: '🔍', idx: [10, 11, 12, 13, 14], style: 'mix' },
+      { title: 'Everything', emoji: '🏁', idx: [9, 0, 7, 13, 8, 12], style: 'mix' },
     ],
   },
 ]
@@ -389,8 +389,7 @@ export function buildLanguageCourse(lang: Language): Course {
       lessons: u.lessons.map((l) => ({
         title: l.title,
         emoji: l.emoji,
-        teach: [l.tip],
-        // New phrases are taught once; review lessons recap them as cards before the questions
+        // The phrases are the lesson, so there are no teaching cards. New phrases are taught once; review lessons recap them as cards before the questions
         phrases: l.idx.map(phrase),
         exercises: exercisesFor(l.idx, l.style),
       })),

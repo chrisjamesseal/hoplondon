@@ -275,7 +275,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
       <div className="mp-finish">
         <div>
           <p className="eyebrow">{song.title}</p>
-          <h1>{learned ? <>You know <em>the whole song.</em></> : <>Lovely. <em>That’s all of it.</em></>}</h1>
+          <h1>{learned ? <>You know <em>the whole song.</em></> : <>Song <em>Complete</em></>}</h1>
           <p>{learned ? 'Every step is done. Play it whenever you like.' : tricky.length ? `${steps.length} notes played. ${tricky.length} ${tricky.length === 1 ? 'part was' : 'parts were'} a bit tricky.` : `${steps.length} notes played, with nothing missed.`}</p>
           <div className="ms-actions">
             {!learned && tricky.length > 0 && <button className="btn big" onClick={() => restart(null, [...tricky].sort((a, b) => a - b))}>Repeat the tricky parts</button>}

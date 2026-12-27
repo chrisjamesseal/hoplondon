@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { addsTo } from '../lib/terms'
 
 interface Ch {
   c: string
@@ -66,8 +67,8 @@ function TermHint({ meaning, children }: { meaning: string; children: ReactNode 
 }
 
 /**
- * Teaching text that types itself out one letter at a time. Key terms become
- * tappable once typed. `onDone` fires when the last letter is in, and `instant`
+ * Teaching text that types itself out one letter at a time. Key terms
+ * become tappable once typed, when tapping says more than the card does. `onDone` fires when the last letter is in, and `instant`
  * shows everything straight away (a card the learner has already read).
  */
 export function TypedParas({
@@ -136,10 +137,11 @@ export function TypedParas({
               if (!r.em) return <span key={ri}>{kids}</span>
               const term = chars.slice(r.from, r.to).map((c) => c.c).join('')
               const typed = shown >= r.to
-              const meaning = define?.(term) ?? paras[pi].replace(/\*\*/g, '')
+              const meaning = define?.(term) ?? null
+              const tap = addsTo(paras.join(' '), meaning)
               return (
-                <strong key={ri} className="em">
-                  {typed ? <TermHint meaning={meaning}>{kids}</TermHint> : kids}
+                <strong key={ri} className={tap ? 'em' : undefined}>
+                  {typed && tap ? <TermHint meaning={meaning}>{kids}</TermHint> : kids}
                 </strong>
               )
             })}

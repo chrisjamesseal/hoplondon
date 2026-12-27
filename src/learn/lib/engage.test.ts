@@ -8,7 +8,6 @@ describe('engage', () => {
   it('combo shows from three in a row', () => {
     expect(comboLabel(2)).toBeNull()
     expect(comboLabel(3)).toBe('3 in a row')
-    expect(comboLabel(7)).toContain('On fire')
   })
   it('signature ignores the shape the question was shown in', () => {
     expect(exSig({ type: 'cloze', sentence: 'A ___ b', answer: 'x', distractors: ['y'] })).toBe(exSig({ type: 'type', prompt: 'A ___ b', answer: 'x' }))

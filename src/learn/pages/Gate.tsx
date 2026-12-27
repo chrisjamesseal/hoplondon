@@ -27,7 +27,7 @@ export default function Gate() {
     return (
       <Card className="empty">
         <IconTile icon={PartyPopper} size="lg" />
-        <h2>Goal <em>Smashed</em></h2>
+        <h2>Goal <em>Reached</em></h2>
         <p className="muted">
           You did {done} {done === 1 ? 'lesson' : 'lessons'} today. {target ? `${name} is yours.` : 'Enjoy your break.'}
         </p>

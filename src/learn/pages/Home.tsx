@@ -89,7 +89,7 @@ export default function Home() {
         )}
         {step ? null : (
           <div className="complete-box">
-            <strong>Course Complete!</strong>
+            <strong>Course Complete</strong>
             <span className="muted small">You finished every lesson and quiz.</span>
             <button className="btn green wide" onClick={() => navigate(`/extend/${course.id}`)}>
               <Plus size={20} strokeWidth={2} aria-hidden /> Add more lessons
