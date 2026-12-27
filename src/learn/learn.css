@@ -1094,8 +1094,8 @@ body:has(.out-screen) { background: var(--ink); }
 .frog-mark { display: inline-block; vertical-align: -0.24em; flex: none; }
 .frog-verdict { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .logo { display: flex; align-items: center; gap: 0; }
-.logo .frog-mark { margin-right: 8px; }
-.install-icon { color: var(--ink); background: var(--lilac); }
+.logo .frog-mark { box-sizing: border-box; width: 40px; height: 40px; padding: 7px; margin-right: 10px; border-radius: 10px; color: var(--cream); background: var(--deep); }
+.install-icon { color: var(--cream); background: var(--deep); }
 
 /* A solid strip under the status bar. Safari takes its colour from here and leaves out its own fade over the page */
 .top-strip { position: fixed; z-index: 45; top: 0; left: 0; right: 0; height: max(6px, env(safe-area-inset-top, 0px)); background: var(--cream); }
