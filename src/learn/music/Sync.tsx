@@ -7,18 +7,19 @@ import { learnPiano, median, PRESETS, type Reading, type SyncResult } from './pi
 import { hzToMidi } from './pitch'
 import { pitchClassName, pitchFrom } from './song'
 import { useMusic } from './store'
+import { WholePiano } from './WholePiano'
 
 /** The keys to play, and the C each picture starts on. The last one is played softly. */
 const KEYS = [
-  { midi: 60, from: 60, say: 'Play middle C' },
-  { midi: 64, from: 60, say: 'Now E' },
-  { midi: 67, from: 60, say: 'Now G' },
-  { midi: 72, from: 60, say: 'Now the next C up' },
-  { midi: 79, from: 72, say: 'Now the G above that' },
-  { midi: 84, from: 72, say: 'Now the high C' },
-  { midi: 55, from: 48, say: 'Now the G below middle C' },
-  { midi: 48, from: 48, say: 'Now the C below middle C' },
-  { midi: 60, from: 60, say: 'Middle C again, very softly', soft: true },
+  { midi: 60, from: 60, say: 'Play middle C', where: 'It’s the C nearest the centre of your piano, often in line with the maker’s name. Find the 2 black keys in the middle. Middle C is the white key just to their left.' },
+  { midi: 64, from: 60, say: 'Now E', where: 'The white key just right of those same 2 black keys.' },
+  { midi: 67, from: 60, say: 'Now G', where: 'Go right to the next 3 black keys. G is the white key between the first and second.' },
+  { midi: 72, from: 60, say: 'Now the next C up', where: 'Carry on right to the next 2 black keys. C is the white key just to their left.' },
+  { midi: 79, from: 72, say: 'Now the G above that', where: 'Go right to the next 3 black keys. G is the white key between the first and second.' },
+  { midi: 84, from: 72, say: 'Now the high C', where: 'Carry on right to the next 2 black keys. This C is just to their left, two Cs above middle C.' },
+  { midi: 55, from: 48, say: 'Now the G below middle C', where: 'Start at middle C and go left to the nearest 3 black keys. G is the white key between the first and second.' },
+  { midi: 48, from: 48, say: 'Now the C below middle C', where: 'Carry on left to the next 2 black keys. C is the white key just to their left.' },
+  { midi: 60, from: 60, say: 'Middle C again, very softly', where: 'The same middle C you started with, just left of the 2 black keys in the middle.', soft: true },
 ]
 const FRAMES = 14 // how long each key is measured for, about a third of a second
 
@@ -184,9 +185,14 @@ export default function Sync() {
         <>
           <p className="eyebrow">Key {at + 1} of {KEYS.length}</p>
           <h1 className="ms-say" aria-live="polite">{key.say}</h1>
-          <Keyboard large kb={{ first, notes: [{ rest: false, tied: false, len: 1, tune: pitchFrom(key.midi), extra: [], bar: 0, start: 0 }] }} at={0} />
           <p className="ms-heard" role="status">{note || 'One key at a time. Hold it until the next one shows.'}</p>
-          <div className="ms-actions">
+          <Keyboard large kb={{ first, notes: [{ rest: false, tied: false, len: 1, tune: pitchFrom(key.midi), extra: [], bar: 0, start: 0 }] }} at={0} />
+          <div className="ms-where">
+            <h2>Where it is on your piano</h2>
+            <p>{key.where}</p>
+            <WholePiano midi={key.midi} from={key.from} />
+          </div>
+          <div className="ms-live">
             <span className="mp-listen as-status"><span className="mp-wave" ref={bars} aria-hidden>{[0.45, 0.75, 1, 0.6, 0.9, 0.5].map((h, i) => <i key={i} style={{ '--h': h } as React.CSSProperties} />)}</span><span>Listening</span></span>
             <button className="btn ghost" onClick={next}><SkipForward size={18} aria-hidden /><span>Skip key</span></button>
           </div>

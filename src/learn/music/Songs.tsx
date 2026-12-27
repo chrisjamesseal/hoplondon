@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { AudioLines, Check, ChevronRight, Drum, ExternalLink, Ellipsis, EyeOff, Guitar, Music2, Pencil, Piano, Play, Plus, Square, Trash2, Volume2, Wind } from 'lucide-react'
+import { AudioLines, Check, ChevronRight, Drum, ExternalLink, Ellipsis, EyeOff, Guitar, Music2, Pencil, Piano, Play, Plus, Square, Trash2, Volume2 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Backup } from '../Backup'
 import { FILMS, LIBRARY, filmsOn, seasonOn, type Film, type LibrarySong } from './library'
@@ -9,8 +9,6 @@ import { useAppleTracks, usePreview } from './usePreview'
 
 const SOON = [
   { name: 'Guitar', Icon: Guitar },
-  { name: 'Violin', Icon: Music2 },
-  { name: 'Flute', Icon: Wind },
   { name: 'Drums', Icon: Drum },
 ]
 
@@ -166,7 +164,7 @@ export default function Songs() {
       <li key={l.id}>
         <SongRow {...l} id={mine?.id ?? l.id} title={mine ? parseSong(mine.text).song.title : l.title} text={mine?.text ?? l.text} preview={preview} badge={mine ? <InLibrary /> : null} action={
           <>
-            {ready && !mine && <button className="ms-add" onClick={addIt} aria-label={`Add ${l.title} to your library`}><Plus size={16} strokeWidth={2.5} aria-hidden /><span>Add</span></button>}
+            {ready && !mine && <button className="ms-take" onClick={addIt} aria-label={`Add ${l.title} to your library`}><Plus size={16} strokeWidth={2.5} aria-hidden /><span>Add</span></button>}
             {hideButton(l.id, l.title)}
           </>
         } />
