@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, Check, Play } from 'lucide-react'
+import { ArrowLeft, Check, Piano, Play } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AUTO, autoListen, courseOf, savedPlace, savePlace } from './course'
 import { Missing, useSong } from './Practice'
@@ -74,7 +74,11 @@ function Start({ id, song }: { id: string; song: Song }) {
         }} aria-describedby="auto-hint" />
         <span id="auto-hint" className="switch-hint">The mic starts with the song.</span>
       </label>
-      <p className="mp-piano">Piano: {piano.name}. <Link to={`/music/pianos?back=${id}`}>Change or sync</Link></p>
+      <div className="mp-piano">
+        <span className="mp-piano-icon"><Piano size={24} aria-hidden /></span>
+        <p><span>Piano</span><strong>{piano.name}</strong></p>
+        <Link to={`/music/pianos?back=${id}`} className="btn ghost">Change or sync</Link>
+      </div>
       <p className="ms-credit">Leap checks the note name only, not the octave or the timing. Sound stays on your phone.</p>
     </div>
   )
