@@ -1,4 +1,4 @@
-import { House, Library, Map as MapIcon, Sparkles, UserRound } from 'lucide-react'
+import { House, Library, Map as MapIcon, Music, Sparkles, UserRound } from 'lucide-react'
 import { useEffect } from 'react'
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useLearn } from './store'
@@ -16,12 +16,19 @@ import RewriteCourse from './pages/RewriteCourse'
 import Gate from './pages/Gate'
 import Achievements from './pages/Achievements'
 import ExtendCourse from './pages/ExtendCourse'
+import Songs from './music/Songs'
+import AddSong from './music/AddSong'
+import Practice from './music/Practice'
+import '@fontsource/eb-garamond/latin-400.css'
+import '@fontsource/eb-garamond/latin-400-italic.css'
+import './music/music.css'
 
 const NAV = [
   { to: '/', label: 'Home', Icon: House },
   { to: '/path', label: 'Path', Icon: MapIcon },
   { to: '/create', label: 'New course', Icon: Sparkles },
   { to: '/courses', label: 'Courses', Icon: Library },
+  { to: '/music', label: 'Music', Icon: Music },
   { to: '/profile', label: 'Profile', Icon: UserRound },
 ]
 
@@ -82,8 +89,17 @@ export default function LearnApp() {
     )
   }
 
+  if (pathname.startsWith('/music/play/')) {
+    return (
+      <Routes>
+        <Route path="/music/play/:id" element={<Practice />} />
+      </Routes>
+    )
+  }
+
+  const inMusic = pathname.startsWith('/music')
   return (
-    <div className="shell">
+    <div className={`shell${inMusic ? ' music' : ''}`}>
       <nav className="side">
         <div className="logo">
           leap<span>.</span>
@@ -99,7 +115,7 @@ export default function LearnApp() {
       </nav>
       <div className="content">
         <main className="page">
-          {!/^\/(courses|profile|create|$)/.test(pathname) && <HeartsRow />}
+          {!/^\/(courses|profile|create|music|$)/.test(pathname) && <HeartsRow />}
           <div key={pathname} className="route-fade">
           <Routes>
             <Route path="/" element={<Home />} />
@@ -109,6 +125,9 @@ export default function LearnApp() {
             <Route path="/create/:method" element={<Create />} />
             <Route path="/courses" element={<CourseCategories />} />
             <Route path="/courses/:cat" element={<Courses />} />
+            <Route path="/music" element={<Songs />} />
+            <Route path="/music/add" element={<AddSong />} />
+            <Route path="/music/edit/:id" element={<AddSong />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/gate/:app" element={<Gate />} />
             <Route path="/profile/achievements" element={<Achievements />} />

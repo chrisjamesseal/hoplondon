@@ -1,0 +1,69 @@
+import { create } from 'zustand'
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
+import { FIRST_SONG, parseSong, setTitle } from './song'
+
+export type SavedSong = { id: string; text: string; film?: string }
+
+const db = () =>
+  new Promise<IDBDatabase>((ok, no) => {
+    const r = indexedDB.open('leap-music', 1)
+    r.onupgradeneeded = () => r.result.createObjectStore('kv')
+    r.onsuccess = () => ok(r.result)
+    r.onerror = () => no(r.error)
+  })
+const run = async <T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>) => {
+  const d = await db()
+  return new Promise<T>((ok, no) => {
+    const r = fn(d.transaction('kv', mode).objectStore('kv'))
+    r.onsuccess = () => ok(r.result)
+    r.onerror = () => no(r.error)
+  }).finally(() => d.close())
+}
+const idb: StateStorage = {
+  getItem: async (k) => (await run<string | undefined>('readonly', (s) => s.get(k))) ?? null,
+  setItem: async (k, v) => void (await run('readwrite', (s) => s.put(v, k))),
+  removeItem: async (k) => void (await run('readwrite', (s) => s.delete(k))),
+}
+
+interface Music {
+  songs: SavedSong[]
+  ready: boolean
+  add: (text: string, film?: string) => string
+  update: (id: string, text: string) => void
+  rename: (id: string, title: string) => void
+  remove: (id: string) => void
+  insert: (song: SavedSong, at: number) => void
+  restore: (songs: SavedSong[]) => number
+}
+
+export const useMusic = create<Music>()(
+  persist(
+    (set, get) => ({
+      songs: [{ id: 'first', text: FIRST_SONG }],
+      ready: false,
+      add: (text, film) => {
+        const id = crypto.randomUUID()
+        set((s) => ({ songs: [{ id, text, film }, ...s.songs] }))
+        // Safari can clear saved data, so ask it not to
+        void navigator.storage?.persist?.().catch(() => false)
+        return id
+      },
+      update: (id, text) => set((s) => ({ songs: s.songs.map((x) => (x.id === id ? { ...x, text } : x)) })),
+      rename: (id, title) => set((s) => ({ songs: s.songs.map((x) => (x.id === id ? { ...x, text: setTitle(x.text, title) } : x)) })),
+      remove: (id) => set((s) => ({ songs: s.songs.filter((x) => x.id !== id) })),
+      insert: (song, at) => set((s) => ({ songs: [...s.songs.slice(0, at), song, ...s.songs.slice(at)] })),
+      restore: (songs) => {
+        const have = new Set(get().songs.map((s) => s.id))
+        const fresh = songs.filter((s) => typeof s?.id === 'string' && typeof s.text === 'string' && !have.has(s.id) && parseSong(s.text).song.keyboards.length > 0)
+        set((s) => ({ songs: [...s.songs, ...fresh.map(({ id, text, film }) => ({ id, text, film }))] }))
+        return fresh.length
+      },
+    }),
+    {
+      name: 'songs',
+      storage: createJSONStorage(() => idb),
+      partialize: (s) => ({ songs: s.songs }),
+      onRehydrateStorage: () => () => useMusic.setState({ ready: true }),
+    },
+  ),
+)

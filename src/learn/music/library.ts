@@ -1,0 +1,73 @@
+import { songText } from './build'
+
+// Songs that come with the app. All are old enough to be out of copyright. A note with no length lasts 1 beat.
+
+export type LibrarySong = { id: string; title: string; by: string; text: string }
+
+const song = (id: string, title: string, by: string, time: string, tempo: number, notes: string): LibrarySong => ({ id, title, by, text: songText(title, time, tempo, notes) })
+
+const JINGLE = 'E4 E4 E4:2 / E4 E4 E4:2 / E4 G4 C4:1.5 D4:0.5 / E4:4 / F4 F4 F4:1.5 F4:0.5 / F4 E4 E4 E4:0.5 E4:0.5 /'
+const MOUNTAIN =
+  'A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 C5:0.5 E5 / D#5:0.5 B4:0.5 D#5 D5:0.5 Bb4:0.5 D5 / A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 C5:0.5 E5:0.5 A5:0.5 / G5:0.5 E5:0.5 C5:0.5 E5:0.5 G5:2 /'
+
+export const LIBRARY: LibrarySong[] = [
+  song('ode-to-joy', 'Ode to Joy', 'Beethoven', '4/4', 100,
+    'B4 B4 C5 D5 / D5 C5 B4 A4 / G4 G4 A4 B4 / B4:1.5 A4:0.5 A4:2 / B4 B4 C5 D5 / D5 C5 B4 A4 / G4 G4 A4 B4 / A4:1.5 G4:0.5 G4:2 / A4 A4 B4 G4 / A4 B4:0.5 C5:0.5 B4 G4 / A4 B4:0.5 C5:0.5 B4 A4 / G4 A4 D4:2 / B4 B4 C5 D5 / D5 C5 B4 A4 / G4 G4 A4 B4 / A4:1.5 G4:0.5 G4:2 /'),
+  song('fur-elise', 'Für Elise (opening)', 'Beethoven', '3/4', 110,
+    'E5:0.5 D#5:0.5 / E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 / A4 R:0.5 C4:0.5 E4:0.5 A4:0.5 / B4 R:0.5 E4:0.5 G#4:0.5 B4:0.5 / C5 R:0.5 E4:0.5 E5:0.5 D#5:0.5 / E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 / A4 R:0.5 C4:0.5 E4:0.5 A4:0.5 / B4 R:0.5 E4:0.5 C5:0.5 B4:0.5 / A4:2 /'),
+  song('happy-birthday', 'Happy Birthday', 'Traditional', '3/4', 100,
+    'C4:0.5 C4:0.5 / D4 C4 F4 / E4:2 C4:0.5 C4:0.5 / D4 C4 G4 / F4:2 C4:0.5 C4:0.5 / C5 A4 F4 / E4 D4 Bb4:0.5 Bb4:0.5 / A4 F4 G4 / F4:2 /'),
+  song('greensleeves', 'Greensleeves', 'Traditional', '3/4', 110,
+    'A4 / C5:2 D5 / E5:1.5 F5:0.5 E5 / D5:2 B4 / G4:1.5 A4:0.5 B4 / C5:2 A4 / A4:1.5 G#4:0.5 A4 / B4:2 G#4 / E4:2 A4 / C5:2 D5 / E5:1.5 F5:0.5 E5 / D5:2 B4 / G4:1.5 A4:0.5 B4 / C5:1.5 B4:0.5 A4 / G#4:1.5 F#4:0.5 G#4 / A4:3 / ~A4:3 / G5:3 / G5:1.5 F#5:0.5 E5 / D5:2 B4 / G4:1.5 A4:0.5 B4 / C5:2 A4 / A4:1.5 G#4:0.5 A4 / B4:2 G#4 / E4:3 / G5:3 / G5:1.5 F#5:0.5 E5 / D5:2 B4 / G4:1.5 A4:0.5 B4 / C5:1.5 B4:0.5 A4 / G#4:1.5 F#4:0.5 G#4 / A4:3 / ~A4:2 /'),
+  song('amazing-grace', 'Amazing Grace', 'Traditional', '3/4', 90,
+    'D4 / G4:2 B4:0.5 G4:0.5 / B4:2 A4 / G4:2 E4 / D4:2 D4 / G4:2 B4:0.5 G4:0.5 / B4:2 A4 / D5:3 / ~D5:2 B4 / D5:2 B4:0.5 G4:0.5 / B4:2 A4 / G4:2 E4 / D4:2 D4 / G4:2 B4:0.5 G4:0.5 / B4:2 A4 / G4:3 / ~G4:2 /'),
+  song('mountain-king', 'In the Hall of the Mountain King', 'Grieg', '4/4', 110, `${MOUNTAIN} ${MOUNTAIN}`),
+  song('spring', 'Spring (opening)', 'Vivaldi', '4/4', 100,
+    'C4 / E4 E4 E4 D4:0.5 C4:0.5 / G4:3 G4:0.5 F4:0.5 / E4 E4 E4 D4:0.5 C4:0.5 / G4:3 G4:0.5 F4:0.5 / E4 F4:0.5 G4:0.5 F4 E4 / D4:3 /'),
+  song('auld-lang-syne', 'Auld Lang Syne', 'Traditional', '4/4', 90,
+    'C4 / F4:1.5 F4:0.5 F4 A4 / G4:1.5 F4:0.5 G4 A4 / F4:1.5 F4:0.5 A4 C5 / D5:3 D5 / C5:1.5 A4:0.5 A4 F4 / G4:1.5 F4:0.5 G4 A4 / F4:1.5 D4:0.5 D4 C4 / F4:3 D5 / C5:1.5 A4:0.5 A4 F4 / G4:1.5 F4:0.5 G4 D5 / C5:1.5 A4:0.5 A4 C5 / D5:3 D5 / C5:1.5 A4:0.5 A4 F4 / G4:1.5 F4:0.5 G4 A4 / F4:1.5 D4:0.5 D4 C4 / F4:3 /'),
+  song('jingle-bells', 'Jingle Bells', 'Pierpont', '4/4', 120, `${JINGLE} E4 D4 D4 E4 / D4:2 G4:2 / ${JINGLE} G4 G4 F4 D4 / C4:4 /`),
+  song('silent-night', 'Silent Night', 'Gruber', '3/4', 80,
+    'G4:1.5 A4:0.5 G4 / E4:3 / G4:1.5 A4:0.5 G4 / E4:3 / D5:2 D5 / B4:3 / C5:2 C5 / G4:3 / A4:2 A4 / C5:1.5 B4:0.5 A4 / G4:1.5 A4:0.5 G4 / E4:3 / A4:2 A4 / C5:1.5 B4:0.5 A4 / G4:1.5 A4:0.5 G4 / E4:3 / D5:2 D5 / F5:1.5 D5:0.5 B4 / C5:3 / E5:3 / C5:1.5 G4:0.5 E4 / G4:1.5 F4:0.5 D4 / C4:3 /'),
+  song('we-wish-you', 'We Wish You a Merry Christmas', 'Traditional', '3/4', 120,
+    'D4 / G4 G4:0.5 A4:0.5 G4:0.5 F#4:0.5 / E4 E4 E4 / A4 A4:0.5 B4:0.5 A4:0.5 G4:0.5 / F#4 D4 D4 / B4 B4:0.5 C5:0.5 B4:0.5 A4:0.5 / G4 E4 D4:0.5 D4:0.5 / E4 A4 F#4 / G4:2 D4 / G4 G4 G4 / F#4:2 F#4 / G4 F#4 E4 / D4:2 A4 / B4 A4 G4 / D5 D4 D4:0.5 D4:0.5 / E4 A4 F#4 / G4:2 /'),
+]
+
+export type Season = { id: string; label: string; lead: string; accent: string; from: string; to: string; songs: string[] }
+
+// Month and day, so they come round every year. Together they cover the whole year.
+export const SEASONS: Season[] = [
+  { id: 'new-year', label: 'New Year and Burns Night', lead: 'Ring in', accent: 'the new year.', from: '12-27', to: '01-25', songs: ['auld-lang-syne', 'ode-to-joy'] },
+  { id: 'valentines', label: 'Valentine’s Day', lead: 'Play one', accent: 'for someone.', from: '01-26', to: '02-14', songs: ['greensleeves', 'fur-elise'] },
+  { id: 'spring', label: 'Spring', lead: 'Songs for', accent: 'lighter days.', from: '02-15', to: '05-31', songs: ['spring', 'amazing-grace'] },
+  { id: 'summer', label: 'Summer', lead: 'Windows open,', accent: 'piano on.', from: '06-01', to: '09-20', songs: ['ode-to-joy', 'greensleeves'] },
+  { id: 'halloween', label: 'Halloween', lead: 'Something', accent: 'a bit spooky.', from: '09-21', to: '10-31', songs: ['mountain-king', 'fur-elise'] },
+  { id: 'christmas', label: 'Christmas', lead: 'Carols,', accent: 'note by note.', from: '11-01', to: '12-26', songs: ['jingle-bells', 'silent-night', 'we-wish-you'] },
+]
+
+export type Film = { id: string; film: string; date: string; theme: string }
+
+// Film themes are in copyright, so the app points to the tune and the player adds their own sheet music.
+export const FILMS: Film[] = [
+  { id: 'sonic-4', film: 'Sonic the Hedgehog 4', date: '2027-03-19', theme: 'Green Hill Zone' },
+  { id: 'zelda', film: 'The Legend of Zelda', date: '2027-05-07', theme: 'The Legend of Zelda main theme' },
+  { id: 'star-wars-starfighter', film: 'Star Wars: Starfighter', date: '2027-05-28', theme: 'Star Wars main theme' },
+  { id: 'httyd-2', film: 'How to Train Your Dragon 2', date: '2027-06-11', theme: 'Test Drive' },
+  { id: 'shrek-5', film: 'Shrek 5', date: '2027-06-30', theme: 'Fairytale' },
+  { id: 'frozen-3', film: 'Frozen 3', date: '2027-11-26', theme: 'Let It Go' },
+]
+
+const two = (n: number) => String(n).padStart(2, '0')
+
+export function seasonOn(d: Date): Season {
+  const k = `${two(d.getMonth() + 1)}-${two(d.getDate())}`
+  return SEASONS.find((s) => (s.from <= s.to ? k >= s.from && k <= s.to : k >= s.from || k <= s.to))!
+}
+
+/** The next three films, counting any that came out in the last six weeks */
+export function filmsOn(d: Date): (Film & { out: boolean })[] {
+  const day = (x: Date) => `${x.getFullYear()}-${two(x.getMonth() + 1)}-${two(x.getDate())}`
+  const since = new Date(d)
+  since.setDate(since.getDate() - 42)
+  return FILMS.filter((f) => f.date >= day(since)).slice(0, 3).map((f) => ({ ...f, out: f.date <= day(d) }))
+}

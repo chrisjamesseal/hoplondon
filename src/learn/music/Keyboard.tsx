@@ -1,0 +1,68 @@
+import { Check } from 'lucide-react'
+import { countsFor, isPlayed, keyFor, sameKey, type Key, type Keyboard as Kb } from './song'
+
+const HAS_BLACK = [true, true, false, true, true, true, false] // C D E F G A B
+
+/**
+ * The 8 key picture. Without `at` it is an overview with every key to play in lilac. With `at` (how many
+ * notes on this keyboard are done) it shows the next key, the finished ones and the ones still to come.
+ */
+export function Keyboard({ kb, at, wrong, large, picked, onPick }: { kb: Kb; at?: number; wrong?: number | null; large?: boolean; picked?: number; onPick?: (i: number) => void }) {
+  const played = kb.notes.filter(isPlayed)
+  const step = 'CDEFGAB'.indexOf(kb.first.name[0])
+  const wrongKey = wrong == null ? null : [0, -12, 12].map((o) => keyFor(wrong + o, kb.first)).find(Boolean) ?? null
+
+  const name = (i: number) => {
+    if (i === 0 && kb.first.midi === 60) return 'Mid C'
+    if (i === 0 && kb.first.midi === 72) return 'High C'
+    return 'CDEFGAB'[(step + i) % 7]
+  }
+
+  const draw = (key: Key) => {
+    const uses = played.flatMap((n, i) => ([n.tune, ...n.extra].some((p) => sameKey(keyFor(p.midi, kb.first), key)) ? [i] : []))
+    const next = at === undefined ? undefined : uses.find((i) => i >= at)
+    const state = !uses.length ? '' : at === undefined ? 'play' : next === undefined ? 'done' : next === at ? 'next' : 'later'
+    return (
+      <span key={`${key.kind}${key.i}`} className={`mk ${key.kind} ${state} ${sameKey(key, wrongKey) ? 'wrong' : ''}`} style={key.kind === 'black' ? { left: `${(key.i + 1) * 12.5}%` } : undefined}>
+        {state === 'done' ? <Check size={large ? 20 : 14} strokeWidth={3} /> : uses.length > 0 && <span className="mk-num">{uses.map((i) => <b key={i}>{i + 1}</b>)}</span>}
+        {key.kind === 'white' && <span className="mk-name">{name(key.i)}</span>}
+      </span>
+    )
+  }
+
+  let num = 0
+  return (
+    <div className={`kb ${large ? 'large' : ''}`}>
+      <div className="kb-keys" aria-hidden>
+        {Array.from({ length: 8 }, (_, i) => draw({ kind: 'white', i }))}
+        {Array.from({ length: 7 }, (_, i) => HAS_BLACK[(step + i) % 7] && draw({ kind: 'black', i }))}
+      </div>
+      <ol className="kb-notes" style={{ gridTemplateColumns: kb.notes.map((n) => `minmax(0, ${n.len >= 2 ? 1.5 : 1}fr)`).join(' ') }}>
+        {kb.notes.map((n, i) => {
+          const order = isPlayed(n) ? num++ : -1
+          const state = at === undefined || order < 0 ? '' : order < at ? 'done' : order === at ? 'next' : ''
+          const body = (
+            <>
+              <span className="kb-line">
+                {order >= 0 && <span className="kb-order">{order + 1}</span>}
+                <span className="kb-name">{n.rest ? 'Rest' : n.tied ? 'Hold' : n.tune!.name.replace(/\d$/, '')}</span>
+              </span>
+              <span className="kb-count">{n.rest ? '–' : countsFor(n)}</span>
+            </>
+          )
+          return (
+            <li key={i} className={state} aria-current={state === 'next' ? 'step' : undefined}>
+              {onPick ? (
+                <button type="button" className={`kb-col ${picked === i ? 'on' : ''}`} aria-pressed={picked === i} onClick={() => onPick(i)}>
+                  {body}
+                </button>
+              ) : (
+                <span className="kb-col">{body}</span>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}
