@@ -1,34 +1,22 @@
-import { isPlayed, partsOf, type Song } from './song'
+import { isPlayed, type Song } from './song'
 
-/**
- * One step on the way to knowing a song.
- * listen: hear a part. learn: one keyboard, with help and then from memory. join: two keyboards in a row.
- * part: a whole part. song: all of it.
- */
-export type CourseStep = { kind: 'listen' | 'learn' | 'join' | 'part' | 'song'; kbs: number[]; part: number; title: string; goal: number; note?: string }
+/** One step on the way to knowing a song: hear it, learn a part with help and then from memory, play it all */
+export type CourseStep = { kind: 'listen' | 'learn' | 'song'; kbs: number[]; title: string; goal: number }
 
-/** Builds the course from the song's own keyboards, part by part (a part is about 8 bars) */
-export function courseOf(song: Song): { parts: ReturnType<typeof partsOf>; steps: CourseStep[] } {
-  const parts = partsOf(song)
-  const all = parts.flatMap((p) => p.kbs)
-  const num = (kb: number) => all.indexOf(kb) + 1
-  const seen = new Map<string, number>()
-  const steps = parts.flatMap(({ kbs, from, to }, part): CourseStep[] => {
-    const bars = `Bars ${from} to ${to}`
-    const out: CourseStep[] = [{ kind: 'listen', kbs, part, title: `Listen to ${bars}`, goal: 1 }]
-    kbs.forEach((kb, i) => {
-      // Tunes repeat themselves, so the same notes are only learned once
-      const same = song.keyboards[kb].notes.filter(isPlayed).map((n) => `${n.tune.midi}:${n.len}`).join()
-      const twin = seen.get(same)
-      if (twin === undefined) out.push({ kind: 'learn', kbs: [kb], part, title: `Keyboard ${num(kb)}`, goal: 3 })
-      if (twin === undefined) seen.set(same, num(kb))
-      if (i > 0 && kbs.length > 2) out.push({ kind: 'join', kbs: [kbs[i - 1], kb], part, title: `Keyboards ${num(kbs[i - 1])} and ${num(kb)}`, goal: 1, note: twin === undefined ? undefined : `${num(kb)} Is the Same as ${twin}` })
-    })
-    if (kbs.length > 1) out.push({ kind: 'part', kbs, part, title: parts.length > 1 ? `All of ${bars}` : 'The Full Song', goal: 2 })
-    return out
+/** Builds the course from the song's own keyboards. Each one is a part to learn */
+export function courseOf(song: Song): CourseStep[] {
+  const all = song.keyboards.flatMap((k, kb) => (k.notes.some(isPlayed) ? [kb] : []))
+  const seen = new Set<string>()
+  // Tunes repeat themselves, so the same notes are only learned once
+  const parts = all.filter((kb) => {
+    const same = song.keyboards[kb].notes.filter(isPlayed).map((n) => `${n.tune.midi}:${n.len}`).join()
+    return !seen.has(same) && seen.add(same)
   })
-  if (parts.length > 1) steps.push({ kind: 'song', kbs: all, part: parts.length - 1, title: 'The Full Song', goal: 1 })
-  return { parts, steps }
+  return [
+    { kind: 'listen', kbs: all, title: 'Listen to the Song', goal: 1 },
+    ...parts.map((kb, i): CourseStep => ({ kind: 'learn', kbs: [kb], title: `Part ${i + 1}`, goal: 3 })),
+    ...(all.length > 1 ? [{ kind: 'song', kbs: all, title: 'Play the Full Song', goal: 1 } as const] : []),
+  ]
 }
 
 /** A long run can have the odd slip and still count, because the microphone isn't perfect */
@@ -48,20 +36,18 @@ const key = (id: string) => `leap-learn:${id}`
 
 export function savedPlace(id: string, steps: CourseStep[]): Place {
   try {
-    const p = JSON.parse(localStorage.getItem(key(id)) ?? 'null') as Place | null
-    if (p && Number.isInteger(p.step) && p.step < steps.length && Array.isArray(p.done)) return { step: p.step, clean: p.clean || 0, done: p.done.filter((d) => d < steps.length) }
-    // The older 8 bars at a time mode only knew which part it was on
-    const old = JSON.parse(localStorage.getItem(`leap-parts:${id}`) ?? 'null') as { part: number } | null
-    const step = Math.max(0, steps.findIndex((s) => s.part === (old?.part ?? 0)))
-    return { step, clean: 0, done: Array.from({ length: step }, (_, i) => i) }
+    const p = JSON.parse(localStorage.getItem(key(id)) ?? 'null') as (Place & { v?: number }) | null
+    // Places saved before version 2 counted different steps
+    if (p?.v === 2 && p.step < steps.length) return { step: p.step, clean: p.clean, done: p.done.filter((d) => d < steps.length) }
   } catch {
-    return { step: 0, clean: 0, done: [] }
+    // Starts from the first step
   }
+  return { step: 0, clean: 0, done: [] }
 }
 
 export function savePlace(id: string, p: Place) {
   try {
-    localStorage.setItem(key(id), JSON.stringify(p))
+    localStorage.setItem(key(id), JSON.stringify({ ...p, v: 2 }))
   } catch {
     // Not remembered, still works
   }

@@ -7,17 +7,17 @@ describe('course', () => {
   it('starts by listening, covers every keyboard and ends with everything', () => {
     for (const text of [FIRST_SONG, ...LIBRARY.map((l) => l.text)]) {
       const { song } = parseSong(text)
-      const { steps, parts } = courseOf(song)
+      const steps = courseOf(song)
       const played = song.keyboards.flatMap((k, i) => (k.notes.some(isPlayed) ? [i] : []))
       expect(steps[0].kind).toBe('listen')
-      expect(new Set(steps.filter((s) => s.kind !== 'listen').flatMap((s) => s.kbs)).size).toBe(played.length)
-      if (played.length > 1) expect(steps.at(-1)!.kbs).toEqual(played)
-      expect(steps.filter((s) => s.kind === 'listen')).toHaveLength(parts.length)
+      expect(steps[0].kbs).toEqual(played)
+      expect(steps.filter((s) => s.kind === 'listen')).toHaveLength(1)
+      expect(steps.at(-1)!.kbs).toEqual(played)
     }
   })
   it('learns a repeated phrase once', () => {
     const { song } = parseSong(LIBRARY.find((l) => l.id === 'mountain-king')!.text)
-    expect(courseOf(song).steps.filter((s) => s.kind === 'learn').length).toBeLessThan(song.keyboards.length)
+    expect(courseOf(song).filter((s) => s.kind === 'learn').length).toBeLessThan(song.keyboards.length)
   })
   it('forgives one slip in a long run only', () => {
     expect([isClean(0, 5), isClean(1, 5), isClean(1, 14), isClean(2, 14)]).toEqual([true, false, true, false])

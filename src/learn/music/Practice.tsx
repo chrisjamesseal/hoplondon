@@ -21,12 +21,12 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
     [song],
   )
   const course = useMemo(() => courseOf(song), [song])
-  const [place, setPlace] = useState<Place | null>(() => (full ? null : savedPlace(id, course.steps))) // null while playing the full song freely
+  const [place, setPlace] = useState<Place | null>(() => (full ? null : savedPlace(id, course))) // null while playing the full song freely
   const [drill, setDrill] = useState<Drill | null>(null)
   const [only, setOnly] = useState<number[] | null>(null) // keyboards to repeat in free play
   const [cheer, setCheer] = useState('')
   const notesOf = (p: Place | null, d: Drill | null, some: number[] | null = null) => {
-    const kbs = p ? course.steps[p.step].kbs : some
+    const kbs = p ? course[p.step].kbs : some
     const list = kbs ? all.filter((s) => kbs.includes(s.kb)) : all
     return d ? list.slice(d.from, d.to) : list
   }
@@ -59,7 +59,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
 
   const done = learned || at >= steps.length
   const cur = steps[Math.min(heardAt ?? at, steps.length - 1)]
-  const lesson = place && course.steps[place.step]
+  const lesson = place && course[place.step]
   const listening = lesson?.kind === 'listen'
   const memory = lesson?.kind === 'learn' && place!.clean > 0 && !drill && mode !== 'tune'
 
@@ -88,7 +88,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
   const open = (p: Place, on: boolean) => {
     const was = mic.current
     put(p)
-    if (course.steps[p.step].kind === 'listen') {
+    if (course[p.step].kind === 'listen') {
       stopAll()
       go(0)
       if (on) hear()
@@ -109,7 +109,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
       put(p, over ? null : { ...d, clean, tries: d.tries + 1 })
       return go(0)
     }
-    const step = course.steps[p.step]
+    const step = course[p.step]
     if (!isClean(slips, notes)) {
       const bit = trickyBit(misses.current, notes)
       setCheer(bit ? 'Just the Tricky Bit' : 'Nearly, Go Again')
@@ -125,13 +125,13 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
   }
   const finishStep = (p: Place) => {
     const done = [...new Set([...p.done, p.step])]
-    if (p.step + 1 >= course.steps.length) {
+    if (p.step + 1 >= course.length) {
       stopAll()
       setLearned(true)
       return put({ step: 0, clean: 0, done })
     }
     open({ step: p.step + 1, clean: 0, done }, true)
-    setCheer(course.steps[p.step].kind === 'listen' ? 'Your Turn' : 'Step Done')
+    setCheer(course[p.step].kind === 'listen' ? 'Your Turn' : 'Step Done')
   }
   const go = (i: number): void => {
     if (now.current.place && i >= now.current.steps.length) return endRun(now.current.place)
@@ -220,12 +220,12 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
     setMode('tune')
     stopTune.current = playTune(notes, (i) => setHeardAt(at + i), (ok) => {
       const p = now.current.place
-      if (ok && p && course.steps[p.step].kind === 'listen') {
+      if (ok && p && course[p.step].kind === 'listen') {
         stopAll()
         return finishStep(p)
       }
       endTune()
-      if (!ok) setError(p && course.steps[p.step].kind === 'listen' ? '' : 'The sound didn’t start. Press Hear it again.')
+      if (!ok) setError(p && course[p.step].kind === 'listen' ? '' : 'The sound didn’t start. Press Hear it again.')
     })
   }
   const endTune = () => {
@@ -309,11 +309,11 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
         <Link to={`/music/song/${id}`} className="mp-back" aria-label="Back to the song page"><ArrowLeft size={22} aria-hidden /></Link>
         <div className="mp-title">
           <h1>{song.title}</h1>
-          <p className="mp-where">{lesson ? <><strong>Step {place!.step + 1} of {course.steps.length}</strong> {lesson.title}</> : <>Note {Math.min((heardAt ?? at) + 1, steps.length)} of {steps.length}</>}</p>
+          <p className="mp-where">{lesson ? <><strong>Step {place!.step + 1} of {course.length}</strong> {lesson.title}</> : <>Note {Math.min((heardAt ?? at) + 1, steps.length)} of {steps.length}</>}</p>
         </div>
         {place && (
-          <div className="mp-prog" role="progressbar" aria-label="Steps done" aria-valuemin={0} aria-valuemax={course.steps.length} aria-valuenow={place.done.length}>
-            <i style={{ width: `${(place.done.length / course.steps.length) * 100}%` }} />
+          <div className="mp-prog" role="progressbar" aria-label="Steps done" aria-valuemin={0} aria-valuemax={course.length} aria-valuenow={place.done.length}>
+            <i style={{ width: `${(place.done.length / course.length) * 100}%` }} />
           </div>
         )}
       </header>
