@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
-import { Download, Guitar, Music2, Pencil, Piano, Play, Plus, Trash2, Upload, Wind, Drum } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { LIBRARY, filmsOn, seasonOn } from './library'
-import { parseSong, songStats } from './song'
+import { ChevronRight, Download, Drum, Ellipsis, EyeOff, Guitar, Music2, Pencil, Piano, Play, Plus, Square, Trash2, Upload, Volume2, Wind } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { FILMS, LIBRARY, filmsOn, seasonOn, type Film } from './library'
+import { parseSong } from './song'
 import { useMusic, type SavedSong } from './store'
+import { useAppleTracks, usePreview } from './usePreview'
 
 const SOON = [
   { name: 'Guitar', Icon: Guitar },
@@ -16,74 +17,139 @@ const mins = (text: string) => {
   const { song } = parseSong(text)
   const beats = song.keyboards.reduce((n, k) => n + k.notes.reduce((m, x) => m + x.len, 0), 0)
   const secs = Math.round((beats * 60) / song.tempo)
-  return `${songStats(song).notes} notes · ${secs < 60 ? `${secs} sec` : `${Math.floor(secs / 60)} min ${secs % 60} sec`}`
+  return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
 }
 
-function SongRow({ id, title, by, text }: { id: string; title: string; by?: string; text: string }) {
+type Preview = ReturnType<typeof usePreview>
+
+/** Listen on the left, tap the name to play it yourself, one more action on the right */
+function SongRow({ id, title, by, text, preview, action }: { id: string; title: string; by?: string; text: string; preview: Preview; action: React.ReactNode }) {
+  const on = preview.playing === id
   return (
-    <Link to={`/music/play/${id}`} className="ms-row">
-      <span className="ms-row-text">
-        <span className="ms-row-title">{title}</span>
-        <span className="ms-row-meta">{by ? `${by} · ` : ''}{mins(text)}</span>
-      </span>
-      <span className="ms-play" aria-hidden>
-        <Play size={18} strokeWidth={2.25} />
-      </span>
-    </Link>
+    <div className="ms-row">
+      <button className={`ms-listen ${on ? 'on' : ''}`} onClick={() => preview.song(id, text)} aria-label={on ? `Stop ${title}` : `Listen to ${title}`}>
+        {on ? <Square size={18} strokeWidth={2.25} aria-hidden /> : <Volume2 size={20} strokeWidth={2.25} aria-hidden />}
+      </button>
+      <Link to={`/music/play/${id}`} className="ms-open">
+        <span className="ms-row-text">
+          <span className="ms-row-title">{title}</span>
+          <span className="ms-row-meta">{by ? `${by} · ` : ''}{mins(text)}</span>
+        </span>
+        <ChevronRight size={20} aria-hidden />
+      </Link>
+      {action}
+    </div>
   )
 }
 
-function MySong({ song, onDelete }: { song: SavedSong; onDelete: () => void }) {
-  const rename = useMusic((s) => s.rename)
-  const [editing, setEditing] = useState(false)
+function MySong({ song, preview, onDelete }: { song: SavedSong; preview: Preview; onDelete: () => void }) {
+  const { rename, films } = useMusic()
+  const [mode, setMode] = useState<'' | 'more' | 'rename'>('')
   const title = parseSong(song.text).song.title
-  if (editing) {
+  const film = [...FILMS, ...films].find((f) => f.id === song.film)
+  if (mode === 'rename') {
     return (
       <form
         className="ms-rename"
         onSubmit={(e) => {
           e.preventDefault()
           rename(song.id, String(new FormData(e.currentTarget).get('title')))
-          setEditing(false)
+          setMode('')
         }}
       >
         <label htmlFor={`t-${song.id}`}>Song name</label>
         <input id={`t-${song.id}`} name="title" defaultValue={title} autoComplete="off" maxLength={80} autoFocus />
         <div className="ms-actions">
           <button className="btn">Save name</button>
-          <button type="button" className="btn ghost" onClick={() => setEditing(false)}>Cancel</button>
+          <button type="button" className="btn ghost" onClick={() => setMode('')}>Cancel</button>
         </div>
       </form>
     )
   }
   return (
-    <div className="ms-mine">
-      <SongRow id={song.id} title={title} text={song.text} />
-      <div className="ms-tools">
-        <button className="mt" onClick={() => setEditing(true)} aria-label={`Rename ${title}`}><Pencil size={16} aria-hidden /><span>Rename</span></button>
-        <Link className="mt" to={`/music/edit/${song.id}`} aria-label={`Edit the notes in ${title}`}><Music2 size={16} aria-hidden /><span>Edit notes</span></Link>
-        <button className="mt" onClick={onDelete} aria-label={`Delete ${title}`}><Trash2 size={16} aria-hidden /><span>Delete</span></button>
+    <>
+      <SongRow id={song.id} title={title} by={film?.film} text={song.text} preview={preview} action={
+        <button className="ms-more" aria-label={`More for ${title}`} aria-expanded={mode === 'more'} onClick={() => setMode(mode ? '' : 'more')}><Ellipsis size={20} aria-hidden /></button>
+      } />
+      {mode === 'more' && (
+        <div className="ms-tools">
+          <button className="mt" onClick={() => setMode('rename')}><Pencil size={16} aria-hidden /><span>Rename</span></button>
+          <Link className="mt" to={`/music/edit/${song.id}`}><Music2 size={16} aria-hidden /><span>Edit</span></Link>
+          <button className="mt" onClick={onDelete}><Trash2 size={16} aria-hidden /><span>Delete</span></button>
+        </div>
+      )}
+    </>
+  )
+}
+
+function Poster({ film }: { film: Film }) {
+  const [failed, setFailed] = useState(false)
+  if (!film.poster || failed) return <span className="ms-poster" aria-hidden><span>{film.film}</span></span>
+  return <img className="ms-poster" src={film.poster} alt={`${film.film} poster`} width={96} height={144} loading="lazy" onError={() => setFailed(true)} />
+}
+
+function FilmCard({ film, song, track, preview, onHide }: { film: Film & { out: boolean }; song?: SavedSong; track?: { url: string; link: string }; preview: Preview; onHide: () => void }) {
+  const when = new Date(`${film.date}T12:00`)
+  const title = song ? parseSong(song.text).song.title : (film.theme ?? film.film)
+  const id = `film:${film.id}`
+  const on = preview.playing === id
+  const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(when)
+  const recent = film.out && Date.now() - when.getTime() < 42 * 864e5
+  return (
+    <li className="ms-film">
+      <div className="ms-film-text">
+        <span className="ms-row-title">{title}</span>
+        <span className="ms-row-meta">{film.film}</span>
+        <span className="ms-badge">{recent ? 'In cinemas now' : film.out ? `Came out ${date}` : `In cinemas ${date}`}</span>
+        <div className="ms-film-actions">
+          {(song || track) && (
+            <button className={`ms-listen ${on ? 'on' : ''}`} onClick={() => (song ? preview.song(id, song.text) : preview.clip(id, track!.url))} aria-label={on ? `Stop ${title}` : `Listen to ${title}`}>
+              {on ? <Square size={18} strokeWidth={2.25} aria-hidden /> : <Volume2 size={20} strokeWidth={2.25} aria-hidden />}
+            </button>
+          )}
+          {song ? <Link className="btn small-btn" to={`/music/play/${song.id}`}><Play size={16} aria-hidden /><span>Play it</span></Link>
+            : <Link className="btn small-btn" to={`/music/add?film=${film.id}`} aria-label={`Add ${title}`}><Plus size={16} strokeWidth={2.5} aria-hidden /><span>Add</span></Link>}
+          <button className="ms-more" onClick={onHide} aria-label={`Hide ${film.film}`}><EyeOff size={18} aria-hidden /></button>
+        </div>
+        {!song && track && <a className="ms-credit" href={track.link} target="_blank" rel="noreferrer">On Apple Music</a>}
       </div>
-    </div>
+      <Poster film={film} />
+    </li>
   )
 }
 
 export default function Songs() {
-  const { songs, ready, remove, insert, restore } = useMusic()
-  const [gone, setGone] = useState<{ song: SavedSong; at: number } | null>(null)
+  const { songs, films: myFilms, hidden, ready, remove, insert, restore, setHidden } = useMusic()
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') === 'discover' ? 'discover' : 'songs'
+  const [undo, setUndo] = useState<{ label: string; run: () => void } | null>(null)
   const [note, setNote] = useState('')
+  const [showHidden, setShowHidden] = useState(false)
   const timer = useRef(0)
   const file = useRef<HTMLInputElement>(null)
   const today = useMemo(() => new Date(), [])
+  const preview = usePreview()
   const season = seasonOn(today)
-  const films = filmsOn(today)
+  const suggested = LIBRARY.filter((l) => !hidden.includes(l.id))
+  const seasonal = season.songs.flatMap((id) => suggested.filter((l) => l.id === id))
+  const films = filmsOn(today, myFilms, songs.flatMap((s) => s.film ?? []), hidden)
+  const tracks = useAppleTracks(tab === 'discover' ? films.flatMap((f) => f.apple ?? []) : [])
+  const away = hidden.flatMap((id) => {
+    const name = LIBRARY.find((l) => l.id === id)?.title ?? [...FILMS, ...myFilms].find((f) => f.id === id)?.film
+    return name ? [{ id, name }] : []
+  })
 
-  const del = (song: SavedSong, at: number) => {
-    remove(song.id)
-    setGone({ song, at })
+  const offerUndo = (label: string, run: () => void) => {
+    setUndo({ label, run })
     clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setGone(null), 8000)
+    timer.current = window.setTimeout(() => setUndo(null), 8000)
   }
+  const hide = (id: string) => {
+    setHidden(id, true)
+    offerUndo('Hidden', () => setHidden(id, false))
+  }
+  const hideButton = (id: string, name: string) => <button className="ms-more" onClick={() => hide(id)} aria-label={`Hide ${name}`}><EyeOff size={18} aria-hidden /></button>
+
   const backUp = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify({ leapSongs: songs })], { type: 'application/json' }))
     Object.assign(document.createElement('a'), { href: url, download: 'leap-songs.json' }).click()
@@ -101,85 +167,86 @@ export default function Songs() {
 
   return (
     <div className="ms">
-      <header className="ms-hero">
-        <p className="eyebrow">Piano</p>
-        <h1>Play it, <em>note by note.</em></h1>
-        <p className="lede">Pick a song and prop your phone on the piano. Leap shows the next key and moves on when it hears you play it.</p>
-        <Link to="/music/add" className="btn big"><Plus size={20} strokeWidth={2.5} aria-hidden /><span>Add song</span></Link>
-      </header>
+      <div className="row-between">
+        <h1>Music</h1>
+        <Link to="/music/add" className="btn small-btn"><Plus size={18} strokeWidth={2.5} aria-hidden /><span>Add song</span></Link>
+      </div>
+      <div className="view-toggle" role="group" aria-label="Show">
+        <button className={tab === 'songs' ? 'on' : ''} aria-pressed={tab === 'songs'} onClick={() => setParams({}, { replace: true })}>Your songs</button>
+        <button className={tab === 'discover' ? 'on' : ''} aria-pressed={tab === 'discover'} onClick={() => setParams({ tab: 'discover' }, { replace: true })}>Discover</button>
+      </div>
 
-      <section className="ms-wrap" aria-labelledby="mine">
-        <h2 id="mine">Your songs</h2>
-        {!ready ? <p className="ms-quiet">Loading your songs…</p> : songs.length ? (
-          <ul className="ms-list">
-            {songs.map((s, i) => <li key={s.id}><MySong song={s} onDelete={() => del(s, i)} /></li>)}
-          </ul>
-        ) : <p className="ms-quiet">No songs yet. Add one from sheet music, or start with a song below.</p>}
-      </section>
-
-      <section className="ms-block green" aria-labelledby="season">
-        <div className="ms-wrap">
-          <p className="eyebrow">{season.label}</p>
-          <h2 id="season">{season.lead} <em>{season.accent}</em></h2>
-          <ul className="ms-list">
-            {season.songs.map((id) => LIBRARY.find((l) => l.id === id)!).map((l) => <li key={l.id}><SongRow {...l} id={l.id} /></li>)}
-          </ul>
-        </div>
-      </section>
-
-      {films.length > 0 && (
-        <section className="ms-block ink" aria-labelledby="films">
-          <div className="ms-wrap">
-            <p className="eyebrow">On the big screen</p>
-            <h2 id="films">New films, <em>big tunes.</em></h2>
-            <ul className="ms-films">
-              {films.map((f) => {
-                const have = songs.find((s) => s.film === f.id)
-                const when = new Date(`${f.date}T12:00`)
-                return (
-                  <li key={f.id}>
-                    <span className="ms-row-title">{f.theme}</span>
-                    <span className="ms-row-meta">{f.film}</span>
-                    <span className="ms-badge">{f.out ? 'In cinemas now' : `In cinemas ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: when.getFullYear() === today.getFullYear() ? undefined : 'numeric' }).format(when)}`}</span>
-                    {have ? <Link className="btn" to={`/music/play/${have.id}`}><Play size={18} aria-hidden /><span>Play it</span></Link>
-                      : <Link className="btn" to={`/music/add?film=${f.id}`} aria-label={`Add ${f.theme}`}><Plus size={18} strokeWidth={2.5} aria-hidden /><span>Add this tune</span></Link>}
-                  </li>
-                )
-              })}
+      {tab === 'songs' ? (
+        <>
+          {!ready ? <p className="ms-quiet">Loading your songs…</p> : songs.length ? (
+            <ul className="ms-list">
+              {songs.map((s, i) => (
+                <li key={s.id}>
+                  <MySong song={s} preview={preview} onDelete={() => { remove(s.id); offerUndo('Song deleted', () => insert(s, i)) }} />
+                </li>
+              ))}
             </ul>
-          </div>
-        </section>
-      )}
+          ) : <p className="ms-quiet">No songs yet. Add one from sheet music, or pick one in Discover.</p>}
 
-      <section className="ms-block cream" aria-labelledby="library">
-        <div className="ms-wrap">
-          <h2 id="library">Good <em>any time.</em></h2>
-          <ul className="ms-list">
-            {LIBRARY.filter((l) => !season.songs.includes(l.id)).map((l) => <li key={l.id}><SongRow {...l} /></li>)}
-          </ul>
-
-          <h2 className="ms-gap" id="instruments">Instruments</h2>
+          <h2>Instruments</h2>
           <ul className="ms-inst">
-            <li className="on"><Piano size={24} aria-hidden /><span className="ms-inst-text"><span>Piano</span><span className="ms-badge">Ready to play</span></span></li>
-            {SOON.map(({ name, Icon }) => <li key={name}><Icon size={24} aria-hidden /><span className="ms-inst-text"><span>{name}</span><span className="ms-badge">Coming soon</span></span></li>)}
+            <li className="on"><Piano size={22} aria-hidden /><span className="ms-inst-text"><span>Piano</span><span className="ms-badge">Ready to play</span></span></li>
+            {SOON.map(({ name, Icon }) => <li key={name}><Icon size={22} aria-hidden /><span className="ms-inst-text"><span>{name}</span><span className="ms-badge">Coming soon</span></span></li>)}
           </ul>
 
-          <h2 className="ms-gap">Keep your songs safe</h2>
-          <p className="ms-quiet">Your songs are saved on this phone only, and Safari can clear them. Save a backup now and then.</p>
-          <div className="ms-actions">
-            <button className="btn ghost" onClick={backUp}><Download size={18} aria-hidden /><span>Back up songs</span></button>
-            <button className="btn ghost" onClick={() => file.current?.click()}><Upload size={18} aria-hidden /><span>Restore songs</span></button>
+          <h2>Backup</h2>
+          <p className="ms-quiet">Songs are saved on this phone only.</p>
+          <div className="ms-tools">
+            <button className="mt" onClick={backUp}><Download size={16} aria-hidden /><span>Back up songs</span></button>
+            <button className="mt" onClick={() => file.current?.click()}><Upload size={16} aria-hidden /><span>Restore songs</span></button>
             <input ref={file} type="file" accept=".json,application/json" hidden aria-label="Choose a songs backup" onChange={(e) => { void bringBack(e.target.files?.[0]); e.target.value = '' }} />
           </div>
           <p className="ms-quiet" aria-live="polite">{note}</p>
-        </div>
-      </section>
+        </>
+      ) : (
+        <>
+          {seasonal.length > 0 && (
+            <section className="ms-card green" aria-labelledby="season">
+              <h2 id="season">{season.label}</h2>
+              <ul className="ms-list">
+                {seasonal.map((l) => <li key={l.id}><SongRow {...l} preview={preview} action={hideButton(l.id, l.title)} /></li>)}
+              </ul>
+            </section>
+          )}
+          {films.length > 0 && (
+            <section aria-labelledby="films">
+              <h2 id="films">New <em>Films</em></h2>
+              <p className="ms-quiet">Listen to the theme, then add its sheet music to play it.</p>
+              <ul className="ms-films">
+                {films.map((f) => <FilmCard key={f.id} film={f} song={songs.find((s) => s.film === f.id)} track={f.apple ? tracks.get(f.apple) : undefined} preview={preview} onHide={() => hide(f.id)} />)}
+              </ul>
+              <p className="ms-credit">Posters from TMDB and Wikipedia</p>
+            </section>
+          )}
+          <section aria-labelledby="library">
+            <h2 id="library">All <em>Songs</em></h2>
+            <ul className="ms-list">
+              {suggested.filter((l) => !seasonal.includes(l)).map((l) => <li key={l.id}><SongRow {...l} preview={preview} action={hideButton(l.id, l.title)} /></li>)}
+            </ul>
+          </section>
+          {away.length > 0 && (
+            <section>
+              <button className="mt" aria-expanded={showHidden} onClick={() => setShowHidden(!showHidden)}><EyeOff size={16} aria-hidden /><span>{showHidden ? 'Close hidden' : `Hidden (${away.length})`}</span></button>
+              {showHidden && (
+                <ul className="ms-list">
+                  {away.map((h) => <li key={h.id} className="ms-away"><span className="ms-row-title">{h.name}</span><button className="btn ghost small-btn" onClick={() => setHidden(h.id, false)} aria-label={`Show ${h.name} again`}>Show</button></li>)}
+                </ul>
+              )}
+            </section>
+          )}
+        </>
+      )}
 
       <div className="ms-toast" role="status">
-        {gone && (
+        {undo && (
           <div>
-            <span>Song deleted</span>
-            <button className="btn" onClick={() => { insert(gone.song, gone.at); setGone(null) }}>Undo</button>
+            <span>{undo.label}</span>
+            <button className="btn" onClick={() => { undo.run(); setUndo(null) }}>Undo</button>
           </div>
         )}
       </div>

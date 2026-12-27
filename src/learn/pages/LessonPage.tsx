@@ -31,6 +31,7 @@ import { GATE_KEY } from '../lib/gate'
 import { play, playCombo } from '../lib/sound'
 import { titleCase } from '../lib/titleCase'
 import { clearPause, loadPause, savePause } from '../lib/pause'
+import { Frog } from '../Frog'
 import { Confetti, CountUp, ProgressBar, Title } from '../components'
 import { markJustDone } from '../lib/justDone'
 import { pickEmoji } from '../lib/emoji'
@@ -531,7 +532,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
             </div>
           </div>
           <p className="frog-verdict">
-            <span aria-hidden>🐸</span> {frogVerdict(earned.accuracy)}
+            <Frog /> {frogVerdict(earned.accuracy)}
           </p>
           {unlocked.length > 0 && (
             <div className="unlocked" role="status">
@@ -756,7 +757,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
                   <div aria-live="polite">
                     <strong>
                       <span className={`frog ${result.correct ? 'happy' : 'sad'}`} aria-hidden>
-                        🐸
+                        <Frog />
                       </span>{' '}
                       {result.correct ? PRAISE[(solved + idx) % PRAISE.length] : 'Not Quite'}
                     </strong>

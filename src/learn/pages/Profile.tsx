@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Frog } from '../Frog'
 import { Link } from 'react-router-dom'
 import { useLearn } from '../store'
 import { mergeBackup } from '../lib/backup'
@@ -36,7 +37,7 @@ function InstallCard() {
     <Card className="install-card">
       <div className="install-row">
         <span className="install-icon" aria-hidden>
-          🐸
+          <Frog size={42} />
         </span>
         <div className="grow">
           <h2>Add Leap to Your Home <em>Screen</em></h2>

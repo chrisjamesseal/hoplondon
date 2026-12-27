@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { listen, playTune, releaseAudio, type Mic as MicHandle } from './audio'
 import { Keyboard } from './Keyboard'
 import { LIBRARY } from './library'
-import { isPlayed, noteLabel, parseSong, pitchClassName, type Song } from './song'
+import { isPlayed, noteLabel, parseSong, pitchClassName, timeline, type Song } from './song'
 import { useMusic } from './store'
 
 type Step = { kb: number; n: number; midis: number[]; label: string }
@@ -100,24 +100,8 @@ function Player({ song }: { song: Song }) {
     stopAll() // the microphone is off while the tune plays, so Leap can't hear itself
     setWrong(null)
     const beat = 60 / song.tempo
-    const from = steps[at]
-    let t = 0
-    let begun = false
-    const notes: Parameters<typeof playTune>[0] = []
-    song.keyboards.forEach((k, kb) => {
-      if (only && !only.includes(kb)) return
-      let n = 0
-      for (const x of k.notes) {
-        const hit = isPlayed(x)
-        if (hit && kb === from.kb && n === from.n) begun = true
-        if (begun) {
-          if (hit) notes.push({ midis: [x.tune, ...x.extra].map((p) => p.midi), at: t, len: x.len * beat })
-          else if (x.tied && notes.length) notes[notes.length - 1].len += x.len * beat
-          t += x.len * beat
-        }
-        if (hit) n++
-      }
-    })
+    const rest = timeline(song, only).slice(at)
+    const notes = rest.map((x) => ({ midis: x.midis, at: (x.at - rest[0].at) * beat, len: x.len * beat }))
     setMode('tune')
     stopTune.current = playTune(notes, (i) => setHeardAt(at + i), stopAll)
   }
@@ -175,19 +159,24 @@ function Player({ song }: { song: Song }) {
   const both = cur.midis.length > 1
   return (
     <div className="mp">
+      <div className="mp-stick">
       <header className="mp-top">
         <Link to="/music" className="mp-back" aria-label="Back to songs"><ArrowLeft size={22} aria-hidden /></Link>
         <h1>{song.title}</h1>
         <span className="mp-count">{(heardAt ?? at) + 1} of {steps.length}</span>
       </header>
 
-      <main className="mp-main">
+      <div className="mp-now">
         <div className="mp-status" aria-live="polite">
           {error ? <p>{error}</p>
             : wrong !== null ? <p>Heard <strong>{pitchClassName(wrong)}</strong>. Try <strong>{cur.label}</strong>, number {cur.n + 1}.</p>
             : <p>{mode === 'tune' ? 'Playing' : 'Next'} <strong>{cur.label}</strong>{both && ', either octave'}</p>}
         </div>
         <Keyboard large kb={song.keyboards[cur.kb]} at={cur.n} wrong={wrong} />
+      </div>
+      </div>
+
+      <main className="mp-main">
         {offBy !== 0 && mode === 'listening' && (
           <div className="mp-tune">
             <span>Your piano sounds a little {offBy < 0 ? 'low' : 'high'}.</span>

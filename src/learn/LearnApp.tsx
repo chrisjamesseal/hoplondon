@@ -1,6 +1,7 @@
 import { House, Library, Map as MapIcon, Music, Sparkles, UserRound } from 'lucide-react'
 import { useEffect } from 'react'
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Frog } from './Frog'
 import { useLearn } from './store'
 import { setPlayInSilent } from './lib/sound'
 import { dayKey, liveStreak } from './lib/gamify'
@@ -102,6 +103,7 @@ export default function LearnApp() {
     <div className={`shell${inMusic ? ' music' : ''}`}>
       <nav className="side">
         <div className="logo">
+          <Frog />
           leap<span>.</span>
         </div>
         {NAV.map((n) => (

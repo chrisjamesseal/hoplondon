@@ -198,6 +198,22 @@ export function parseSong(raw: string): { song: Song; problems: Problem[] } {
   return { song, problems }
 }
 
+/** Every played note with its start and length in beats. `n` is its order on its keyboard */
+export function timeline(s: Song, only?: number[] | null) {
+  const out: { kb: number; n: number; midis: number[]; at: number; len: number }[] = []
+  let at = 0
+  s.keyboards.forEach((k, kb) => {
+    if (only && !only.includes(kb)) return
+    let n = 0
+    for (const x of k.notes) {
+      if (isPlayed(x)) out.push({ kb, n: n++, midis: [x.tune, ...x.extra].map((p) => p.midi), at, len: x.len })
+      else if (x.tied && out.length) out[out.length - 1].len += x.len
+      at += x.len
+    }
+  })
+  return out
+}
+
 export function songStats(s: Song) {
   const notes = s.keyboards.reduce((n, k) => n + k.notes.filter(isPlayed).length, 0)
   const bars = new Set(s.keyboards.flatMap((k) => k.notes.map((x) => x.bar))).size

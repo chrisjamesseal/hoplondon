@@ -44,7 +44,7 @@ export function Keyboard({ kb, at, wrong, large, picked, onPick }: { kb: Kb; at?
           const body = (
             <>
               <span className="kb-line">
-                {order >= 0 && <span className="kb-order">{order + 1}</span>}
+                {order >= 0 && <span className="kb-order">{state === 'done' ? <Check size={12} strokeWidth={3} aria-label="Played" /> : order + 1}</span>}
                 <span className="kb-name">{n.rest ? 'Rest' : n.tied ? 'Hold' : n.tune!.name.replace(/\d$/, '')}</span>
               </span>
               <span className="kb-count">{n.rest ? '–' : countsFor(n)}</span>

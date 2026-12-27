@@ -64,36 +64,62 @@ export async function listen(onNote: (h: Heard) => void, onLevel: (rms: number) 
 
 export type TuneNote = { midis: number[]; at: number; len: number }
 
-/** Plays notes (times in seconds). Calls back as each one sounds, and once at the end. */
+// Salamander Grand Piano, one recording every three keys. The keys between are the nearest one, slightly retuned
+const samples = new Map<number, Promise<AudioBuffer>>()
+const nearest = (midi: number) => Math.min(93, Math.max(36, Math.round(midi / 3) * 3))
+
+function sample(ac: AudioContext, key: number): Promise<AudioBuffer> {
+  let s = samples.get(key)
+  if (!s) {
+    s = fetch(`${import.meta.env.BASE_URL}piano/${key}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('No piano sound'))))
+      .then((d) => ac.decodeAudioData(d))
+    s.catch(() => samples.delete(key))
+    samples.set(key, s)
+  }
+  return s
+}
+
+/** Plays notes on a recorded piano (times in seconds). Calls back as each one sounds, and once at the end. */
 export function playTune(notes: TuneNote[], onNote: (i: number) => void, onDone: () => void): () => void {
   const ac = audio('playback')
   const out = ac.createGain()
-  out.gain.value = 0.5
+  out.gain.value = 0.9
   out.connect(ac.destination)
-  const t0 = ac.currentTime + 0.12
-  const timers = notes.map((n, i) => {
-    for (const m of n.midis) {
-      const f = 440 * 2 ** ((m - 69) / 12)
-      const t = t0 + n.at
-      const ring = Math.max(0.35, n.len * 1.15)
-      ;[1, 0.35, 0.12].forEach((g, h) => {
-        const o = ac.createOscillator()
-        const a = ac.createGain()
-        o.frequency.value = f * (h + 1)
-        a.gain.setValueAtTime(0, t)
-        a.gain.linearRampToValueAtTime((g * 0.5) / n.midis.length, t + 0.006)
-        a.gain.exponentialRampToValueAtTime(0.0008, t + ring)
-        o.connect(a).connect(out)
-        o.start(t)
-        o.stop(t + ring)
-      })
-    }
-    return setTimeout(() => onNote(i), 120 + n.at * 1000)
-  })
-  const last = notes.at(-1)
-  timers.push(setTimeout(onDone, 120 + ((last?.at ?? 0) + (last?.len ?? 0)) * 1000 + 200))
+  let stopped = false
+  let timers: ReturnType<typeof setTimeout>[] = []
+
+  const begin = async () => {
+    const keys = [...new Set(notes.flatMap((n) => n.midis.map(nearest)))]
+    const buffers = new Map(await Promise.all(keys.map(async (k) => [k, await sample(ac, k)] as const)))
+    if (stopped) return
+    const t0 = ac.currentTime + 0.08
+    timers = notes.map((n, i) => {
+      for (const m of n.midis) {
+        const key = nearest(m)
+        const src = ac.createBufferSource()
+        const amp = ac.createGain()
+        src.buffer = buffers.get(key)!
+        src.playbackRate.value = 2 ** ((m - key) / 12)
+        // The key is let go at the end of the note, and the damper takes a moment to quieten the string
+        const off = t0 + n.at + Math.max(0.25, n.len)
+        amp.gain.setValueAtTime(1 / Math.sqrt(n.midis.length), t0 + n.at)
+        amp.gain.setTargetAtTime(0, off, 0.09)
+        src.connect(amp).connect(out)
+        src.start(t0 + n.at)
+        src.stop(off + 0.7)
+      }
+      return setTimeout(() => onNote(i), 80 + n.at * 1000)
+    })
+    const last = notes.at(-1)
+    timers.push(setTimeout(onDone, 80 + ((last?.at ?? 0) + (last?.len ?? 0)) * 1000 + 600))
+  }
+  begin().catch(() => stopped || onDone())
+
   return () => {
+    stopped = true
     timers.forEach(clearTimeout)
-    out.disconnect()
+    out.gain.setTargetAtTime(0, ac.currentTime, 0.03)
+    setTimeout(() => out.disconnect(), 200)
   }
 }

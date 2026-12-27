@@ -17,6 +17,10 @@ describe('library', () => {
   it('shows Star Wars around its release', () => {
     const f = filmsOn(new Date(2027, 5, 1)).find((x) => x.id === 'star-wars-starfighter')
     expect(f?.out).toBe(true)
+    const now = new Date(2026, 11, 27)
+    const mine = { id: 'm', film: 'Mine', date: '2020-01-01' }
+    expect(filmsOn(now, [mine], ['m', 'frozen-3']).map((x) => x.id)).toEqual(['m', 'frozen-3', 'sonic-4', 'zelda', 'star-wars-starfighter'])
+    expect(filmsOn(now, [], [], ['zelda']).map((x) => x.id)).toEqual(['sonic-4', 'star-wars-starfighter', 'httyd-2'])
     expect([...FILMS].sort((a, b) => a.date.localeCompare(b.date))).toEqual(FILMS)
   })
 })

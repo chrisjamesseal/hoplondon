@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
+import type { Film } from './library'
 import { FIRST_SONG, parseSong, setTitle } from './song'
 
 export type SavedSong = { id: string; text: string; film?: string }
@@ -25,11 +26,28 @@ const idb: StateStorage = {
   removeItem: async (k) => void (await run('readwrite', (s) => s.delete(k))),
 }
 
+/** The picture on the film's Wikipedia page, if it has one */
+async function findPoster(film: string, year: string): Promise<string | undefined> {
+  try {
+    const q = new URLSearchParams({ action: 'query', format: 'json', origin: '*', prop: 'pageimages', piprop: 'thumbnail', pithumbsize: '300', pilicense: 'any', generator: 'search', gsrsearch: `${film} ${year} film`, gsrlimit: '1' })
+    const r = await (await fetch(`https://en.wikipedia.org/w/api.php?${q}`)).json()
+    return (Object.values(r.query?.pages ?? {})[0] as { thumbnail?: { source: string } } | undefined)?.thumbnail?.source
+  } catch {
+    return undefined // The card shows the film's name instead
+  }
+}
+
 interface Music {
   songs: SavedSong[]
+  /** Films the player typed in themselves */
+  films: Film[]
+  /** Suggested songs and films the player doesn't want to see */
+  hidden: string[]
   ready: boolean
   add: (text: string, film?: string) => string
-  update: (id: string, text: string) => void
+  update: (id: string, text: string, film?: string) => void
+  addFilm: (film: string, date: string) => string
+  setHidden: (id: string, hide: boolean) => void
   rename: (id: string, title: string) => void
   remove: (id: string) => void
   insert: (song: SavedSong, at: number) => void
@@ -40,6 +58,8 @@ export const useMusic = create<Music>()(
   persist(
     (set, get) => ({
       songs: [{ id: 'first', text: FIRST_SONG }],
+      films: [],
+      hidden: [],
       ready: false,
       add: (text, film) => {
         const id = crypto.randomUUID()
@@ -48,7 +68,16 @@ export const useMusic = create<Music>()(
         void navigator.storage?.persist?.().catch(() => false)
         return id
       },
-      update: (id, text) => set((s) => ({ songs: s.songs.map((x) => (x.id === id ? { ...x, text } : x)) })),
+      update: (id, text, film) => set((s) => ({ songs: s.songs.map((x) => (x.id === id ? { ...x, text, film } : x)) })),
+      addFilm: (film, date) => {
+        const same = get().films.find((f) => f.film.toLowerCase() === film.toLowerCase() && f.date === date)
+        if (same) return same.id
+        const id = `film-${crypto.randomUUID()}`
+        set((s) => ({ films: [...s.films, { id, film, date }] }))
+        void findPoster(film, date.slice(0, 4)).then((poster) => poster && set((s) => ({ films: s.films.map((f) => (f.id === id ? { ...f, poster } : f)) })))
+        return id
+      },
+      setHidden: (id, hide) => set((s) => ({ hidden: hide ? [...s.hidden.filter((x) => x !== id), id] : s.hidden.filter((x) => x !== id) })),
       rename: (id, title) => set((s) => ({ songs: s.songs.map((x) => (x.id === id ? { ...x, text: setTitle(x.text, title) } : x)) })),
       remove: (id) => set((s) => ({ songs: s.songs.filter((x) => x.id !== id) })),
       insert: (song, at) => set((s) => ({ songs: [...s.songs.slice(0, at), song, ...s.songs.slice(at)] })),
@@ -68,7 +97,7 @@ export const useMusic = create<Music>()(
         return version < 1 ? { songs: s.songs.map((x) => (x.id === 'first' ? { ...x, text: x.text.replace('D4 | C#5:1 E4:1 E#4:1', 'D4 | C#5+C#4:1 E4:1 E#4:1') } : x)) } : s
       },
       storage: createJSONStorage(() => idb),
-      partialize: (s) => ({ songs: s.songs }),
+      partialize: (s) => ({ songs: s.songs, films: s.films, hidden: s.hidden }),
       onRehydrateStorage: () => () => useMusic.setState({ ready: true }),
     },
   ),

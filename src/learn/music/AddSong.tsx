@@ -32,9 +32,23 @@ const fixRequest = (problems: Problem[]) =>
   `Please fix these problems in the song you gave me, then reply with the whole song again in the same format, in one code block:\n${problems.map((p) => `- ${p.text}`).join('\n')}`
 
 /** The required check before saving: every keyboard in order, with notes that can be changed */
-function CheckSong({ text, onText, onSave, onBack, saveLabel }: { text: string; onText: (t: string) => void; onSave: () => void; onBack?: () => void; saveLabel: string }) {
+function CheckSong({ text, film, onText, onSave, onBack, saveLabel }: { text: string; film?: string; onText: (t: string) => void; onSave: (film?: string) => void; onBack?: () => void; saveLabel: string }) {
   const { song, problems } = parseSong(text)
   const [pick, setPick] = useState<{ kb: number; i: number } | null>(null)
+  const { films, addFilm } = useMusic()
+  const [link, setLink] = useState(film ?? '')
+  const [name, setName] = useState('')
+  const [date, setDate] = useState('')
+  const [filmError, setFilmError] = useState('')
+  const save = () => {
+    if (link !== 'new') return onSave(link || undefined)
+    if (!name.trim() || !date) {
+      setFilmError(name.trim() ? 'Add the date the film comes out.' : 'Add the name of the film.')
+      document.getElementById(name.trim() ? 'film-date' : 'film-name')?.focus()
+      return
+    }
+    onSave(addFilm(name.trim(), date))
+  }
   const blocking = problems.filter((p) => !p.warn).length
   const change = (fn: (s: Song) => void) => {
     const next = structuredClone(song)
@@ -69,11 +83,28 @@ function CheckSong({ text, onText, onSave, onBack, saveLabel }: { text: string; 
 
   return (
     <>
-      <h1>Check <em>every note.</em></h1>
+      <h1>Check <em>Song</em></h1>
       <p className="lede">Compare this with your sheet music. Tap a note to change it.</p>
       <div className="ms-field">
         <label htmlFor="song-title">Song name</label>
         <input id="song-title" name="title" autoComplete="off" maxLength={80} defaultValue={song.title} onChange={(e) => onText(toText({ ...song, title: e.target.value.trim() || 'Untitled' }))} />
+      </div>
+      <div className="ms-field">
+        <label htmlFor="song-film">Film (optional)</label>
+        <select id="song-film" name="film" value={link} onChange={(e) => { setLink(e.target.value); setFilmError('') }}>
+          <option value="">Not from a film</option>
+          {[...FILMS, ...films].map((f) => <option key={f.id} value={f.id}>{f.film}</option>)}
+          <option value="new">Another film…</option>
+        </select>
+        {link === 'new' && (
+          <>
+            <label htmlFor="film-name">Film name</label>
+            <input id="film-name" name="film-name" autoComplete="off" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+            <label htmlFor="film-date">Date it comes out</label>
+            <input id="film-date" name="film-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <p className="ms-flag" role="alert">{filmError}</p>
+          </>
+        )}
       </div>
       {problems.length > 0 && (
         <div className="ms-problems" role="status">
@@ -108,7 +139,7 @@ function CheckSong({ text, onText, onSave, onBack, saveLabel }: { text: string; 
         ))}
       </ol>
       <div className="ms-save">
-        <button type="button" className="btn big" onClick={onSave} disabled={blocking > 0}>{saveLabel}</button>
+        <button type="button" className="btn big" onClick={save} disabled={blocking > 0}>{saveLabel}</button>
         {onBack && <button type="button" className="btn big ghost" onClick={onBack}>Back to the reply</button>}
       </div>
     </>
@@ -155,22 +186,23 @@ export default function AddSong() {
   return (
     <div className="ms ms-add">
       <div className="ms-wrap">
-        <Link to="/music" className="mt"><ArrowLeft size={18} aria-hidden /><span>Songs</span></Link>
+        <Link to="/music" className="mt"><ArrowLeft size={18} aria-hidden /><span>Music</span></Link>
         {id && !saved ? <p className="ms-quiet">{ready ? 'This song isn’t on this phone any more.' : 'Loading your song…'}</p> : text !== null ? (
           <CheckSong
             text={text}
+            film={saved ? saved.film : film?.id}
             onText={setDraft}
             saveLabel={id ? 'Save changes' : 'Save song'}
             onBack={reply ? () => setDraft(null) : undefined}
-            onSave={() => {
-              if (id) update(id, text)
-              navigate(id ? '/music' : `/music/play/${add(text, film?.id)}`, { replace: true })
+            onSave={(link) => {
+              if (id) update(id, text, link)
+              navigate(id ? '/music' : `/music/play/${add(text, link)}`, { replace: true })
             }}
           />
         ) : (
           <>
-            <h1>Add a song <em>you love.</em></h1>
-            {film && <p className="lede">Find sheet music for {film.theme}, as a photo or PDF, then follow these 2 steps.</p>}
+            <h1>Add <em>Song</em></h1>
+            {film && <p className="lede">Find sheet music for {film.theme ?? film.film}, as a photo or PDF, then follow these 2 steps.</p>}
             <section className="ms-panel" aria-labelledby="s1">
               <h2 id="s1">1. Ask Claude to read it</h2>
               <p>Open Claude, attach a photo or PDF of the sheet music, then paste this prompt.</p>

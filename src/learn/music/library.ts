@@ -45,16 +45,19 @@ export const SEASONS: Season[] = [
   { id: 'christmas', label: 'Christmas', lead: 'Carols,', accent: 'note by note.', from: '11-01', to: '12-26', songs: ['jingle-bells', 'silent-night', 'we-wish-you'] },
 ]
 
-export type Film = { id: string; film: string; date: string; theme: string }
+/** apple is the Apple Music track whose free 30 second preview is played */
+export type Film = { id: string; film: string; date: string; theme?: string; poster?: string; apple?: number }
+
+const tmdb = (id: string) => `https://image.tmdb.org/t/p/w342/${id}.jpg`
 
 // Film themes are in copyright, so the app points to the tune and the player adds their own sheet music.
 export const FILMS: Film[] = [
-  { id: 'sonic-4', film: 'Sonic the Hedgehog 4', date: '2027-03-19', theme: 'Green Hill Zone' },
-  { id: 'zelda', film: 'The Legend of Zelda', date: '2027-05-07', theme: 'The Legend of Zelda main theme' },
-  { id: 'star-wars-starfighter', film: 'Star Wars: Starfighter', date: '2027-05-28', theme: 'Star Wars main theme' },
-  { id: 'httyd-2', film: 'How to Train Your Dragon 2', date: '2027-06-11', theme: 'Test Drive' },
-  { id: 'shrek-5', film: 'Shrek 5', date: '2027-06-30', theme: 'Fairytale' },
-  { id: 'frozen-3', film: 'Frozen 3', date: '2027-11-26', theme: 'Let It Go' },
+  { id: 'sonic-4', film: 'Sonic the Hedgehog 4', date: '2027-03-19', theme: 'Green Hill Zone', poster: tmdb('fszzCq8FHAw0Z5aTu9EuRtcpDuP'), apple: 1571062434 },
+  { id: 'zelda', film: 'The Legend of Zelda', date: '2027-05-07', theme: 'The Legend of Zelda main theme', poster: tmdb('9qA9JEwEKbnkLuy03uPiRUpdHZ'), apple: 1454283630 },
+  { id: 'star-wars-starfighter', film: 'Star Wars: Starfighter', date: '2027-05-28', theme: 'Star Wars main theme', poster: tmdb('rUK3Q0MvGoUHmqh2ARsmyEWJGZZ'), apple: 1375814284 },
+  { id: 'httyd-2', film: 'How to Train Your Dragon 2', date: '2027-06-11', theme: 'Test Drive', poster: tmdb('cCWu39xB8P5SFRCaCxgkzmxy9jE'), apple: 1440755450 },
+  { id: 'shrek-5', film: 'Shrek 5', date: '2027-06-30', theme: 'Fairytale', poster: tmdb('8XwmMjwiQ91Rm0eU4AcxyFA3XUZ'), apple: 1440651667 },
+  { id: 'frozen-3', film: 'Frozen 3', date: '2027-11-26', theme: 'Let It Go', poster: tmdb('g0TIDHZoVNtMIRYVHPncMxqSlOR'), apple: 1440618281 },
 ]
 
 const two = (n: number) => String(n).padStart(2, '0')
@@ -64,10 +67,13 @@ export function seasonOn(d: Date): Season {
   return SEASONS.find((s) => (s.from <= s.to ? k >= s.from && k <= s.to : k >= s.from || k <= s.to))!
 }
 
-/** The next three films, counting any that came out in the last six weeks */
-export function filmsOn(d: Date): (Film & { out: boolean })[] {
+/** Films with a linked song, then the next three. A film counts as new until six weeks after it comes out. */
+export function filmsOn(d: Date, mine: Film[] = [], linked: string[] = [], hidden: string[] = []): (Film & { out: boolean })[] {
   const day = (x: Date) => `${x.getFullYear()}-${two(x.getMonth() + 1)}-${two(x.getDate())}`
   const since = new Date(d)
   since.setDate(since.getDate() - 42)
-  return FILMS.filter((f) => f.date >= day(since)).slice(0, 3).map((f) => ({ ...f, out: f.date <= day(d) }))
+  const all = [...FILMS, ...mine].filter((f) => !hidden.includes(f.id)).sort((a, b) => a.date.localeCompare(b.date))
+  const have = all.filter((f) => linked.includes(f.id))
+  const next = FILMS.filter((f) => all.includes(f) && !linked.includes(f.id) && f.date >= day(since)).slice(0, 3)
+  return [...have, ...next].map((f) => ({ ...f, out: f.date <= day(d) }))
 }

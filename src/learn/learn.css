@@ -44,8 +44,8 @@ body {
   line-height: 1.45;
 }
 h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance; }
-h1 { font-size: clamp(40px, 11vw, 60px); margin: 0 0 10px; }
-h2 { font-size: 32px; margin: 0 0 12px; }
+h1 { font-size: 36px; margin: 0 0 8px; }
+h2 { font-size: 26px; margin: 0 0 10px; }
 :focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }
 p { margin: 0 0 10px; }
 a { color: var(--blue); }
@@ -142,7 +142,7 @@ button:disabled { cursor: default; }
 .pbar-shine { display: none; position: absolute; left: 8px; right: 8px; top: 22%; height: 26%; border-radius: 99px; background: rgba(255,255,255,0.35); }
 
 /* ---------- cards ---------- */
-.card { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 16px; }
+.card { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 12px; }
 .empty { text-align: center; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .empty p { max-width: 32ch; margin-bottom: 16px; }
 .empty h2 { text-wrap: balance; }
@@ -978,21 +978,20 @@ html, body { touch-action: pan-x pan-y; }
 h1 em, h2 em { font-style: italic; }
 .logo { font-size: 34px; color: var(--ink); letter-spacing: -0.04em; font-weight: 700; }
 .logo span { color: var(--purple); }
-.create h1, .path-title { font-size: clamp(40px, 11vw, 60px); }
-.section-title { font-size: 36px; margin: 40px 0 16px; }
+.path-title { font-size: 36px; }
+.section-title { font-size: 26px; margin: 28px 0 10px; }
 
 /* Home: the course you are on is the one big green block */
 .home-page .course-card {
-  background: var(--deep); color: var(--cream); border: 0; border-radius: 32px; padding: 28px 24px;
+  background: var(--deep); color: var(--cream); border: 0; border-radius: 24px; padding: 20px;
   --muted: #cfe0d2; --locked: #2b6b62; --surface-2: #1d6056;
 }
 .home-page .course-card .pbar-fill { background: var(--lilac); }
 .home-page .course-card .btn.ghost { color: var(--cream); border-color: var(--cream); }
 .home-page .course-card .btn.ghost:hover { background: var(--surface-2); }
 .home-page .course-card :focus-visible { outline-color: var(--lilac); }
-.home-page .course-card h1 { font-size: clamp(38px, 10.5vw, 54px); }
-.home-page .course-card .corner-btn { color: var(--cream); top: 24px; right: 24px; }
-.home-page .course-card .card-cost { top: 28px; right: 24px; }
+.home-page .course-card .corner-btn { color: var(--cream); top: 16px; right: 16px; }
+.home-page .course-card .card-cost { top: 20px; right: 20px; }
 .complete-box { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .complete-box .btn { margin-top: 0; width: 100%; }
 
@@ -1007,9 +1006,9 @@ h1 em, h2 em { font-style: italic; }
 .idea { border-width: 1px; }
 
 /* Path: same key colours as the piano. Green is done, lilac is next, stone is still to come */
-.unit-banner { background: var(--deep); color: var(--cream); border-radius: 24px; padding: 22px 24px; }
+.unit-banner { background: var(--deep); color: var(--cream); border-radius: 20px; padding: 16px 20px; }
 .unit:nth-of-type(even) .unit-banner { background: var(--ink); }
-.unit-banner h2 { font-size: 30px; margin: 0 0 6px; }
+.unit-banner h2 { font-size: 26px; margin: 0 0 4px; }
 .unit-banner p { font-size: 15px; opacity: 1; }
 .unit-banner .unit-icon { background: rgba(255, 255, 235, 0.14); color: var(--cream); }
 .unit-progress .pbar { background: rgba(255, 255, 235, 0.2); }
@@ -1062,7 +1061,7 @@ h1 em, h2 em { font-style: italic; }
 .lesson-body { padding-top: 28px; }
 .ex-title { font-family: inherit; font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; line-height: 1.3; }
 .teach-label { font-family: inherit; color: var(--muted); font-weight: 500; font-size: 15px; letter-spacing: 0; text-transform: none; }
-.ex-prompt { font-family: var(--serif); font-size: 31px; line-height: 1.12; letter-spacing: -0.02em; font-weight: 400; text-wrap: balance; }
+.ex-prompt { font-family: var(--serif); font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 400; text-wrap: balance; }
 .ex-prompt.statement { padding: 20px 24px; border: 0; }
 .teach-card { border: 0; background: var(--surface-2); border-radius: 24px; font-weight: 500; }
 .teach-card:not(.phrase-card) { padding: 26px 24px; }
@@ -1074,14 +1073,14 @@ h1 em, h2 em { font-style: italic; }
 .feedback .fb-label { text-transform: none; letter-spacing: 0; font-size: 14px; opacity: 1; }
 .combo-chip { background: var(--ink); color: var(--cream); }
 .modal { border-radius: 24px; padding: 28px 24px 24px; }
-.modal h2 { font-size: 36px; }
+.modal h2 { font-size: 30px; }
 
 /* The end of a lesson is a full green screen, like the end of a song */
 .done-screen, .out-screen { background: var(--deep); color: var(--cream); --muted: #cfe0d2; --bg: var(--deep); --surface: var(--deep); --surface-2: #1d6056; --border: #2b6b62; --locked: #2b6b62; --text: var(--cream); }
 .out-screen { background: var(--ink); --bg: var(--ink); --surface: var(--ink); --border: #45453f; }
 body:has(.done-screen) { background: var(--deep); }
 body:has(.out-screen) { background: var(--ink); }
-.done-inner h1, .out-screen .done-inner h1 { color: inherit; font-size: clamp(46px, 13vw, 76px); line-height: 1; margin: 20px 0 14px; }
+.done-inner h1, .out-screen .done-inner h1 { color: inherit; font-size: clamp(42px, 12vw, 64px); line-height: 1; margin: 20px 0 14px; }
 .done-screen .btn.ghost, .out-screen .btn.ghost { color: var(--cream); border-color: var(--cream); }
 .done-screen .btn.ghost:hover, .out-screen .btn.ghost:hover { background: rgba(255, 255, 235, 0.12); }
 .done-screen :focus-visible, .out-screen :focus-visible { outline-color: var(--lilac); }
@@ -1098,7 +1097,7 @@ body:has(.out-screen) { background: var(--ink); }
 
 /* Profile */
 .level-badge { border-radius: 16px; background: var(--deep); color: var(--cream); font-family: var(--serif); font-weight: 400; font-size: 42px; }
-.level-card h1 { font-size: 40px; }
+.level-card h1 { font-size: 32px; }
 .stat-big { font-size: 22px; }
 .week-bar { background: var(--lilac-dark); }
 .week-day.today { color: var(--ink); }
@@ -1115,9 +1114,19 @@ body:has(.out-screen) { background: var(--ink); }
 .unit-row-main .pbar { flex: none; width: 100%; margin-top: 6px; }
 .node.quiz { width: 82px; height: 82px; }
 .nodes .node-label { background: var(--bg); padding: 2px 6px; margin-top: 8px; text-shadow: none; border-radius: 6px; }
-.install-row h2 { font-size: 26px; }
+.install-row h2 { font-size: 24px; }
 .hearts-row { color: var(--text); font-size: 17px; }
 .streak-chip { color: inherit; }
 @media (max-width: 360px) { .lang-grid, .goal-options { grid-template-columns: 1fr; } }
 .order-slot.empty { flex-direction: row; justify-content: flex-start; text-align: left; }
 .ex-prompt.order-help { font-family: inherit; font-size: 17px; letter-spacing: 0; line-height: 1.4; opacity: 1; }
+.frog-mark { display: inline-block; vertical-align: -0.24em; flex: none; }
+.frog-verdict { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.logo { display: flex; align-items: center; gap: 0; }
+.logo .frog-mark { margin-right: 8px; }
+.install-icon { color: var(--ink); background: var(--lilac); }
+
+/* A solid strip under the status bar. Safari takes its colour from here and leaves out its own fade over the page */
+body::before { content: ''; position: fixed; z-index: 45; top: 0; left: 0; right: 0; height: max(6px, env(safe-area-inset-top, 0px)); background: var(--cream); }
+body:has(.done-screen, .mp-finish)::before { background: var(--deep); }
+body:has(.out-screen)::before { background: var(--ink); }
