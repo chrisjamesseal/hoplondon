@@ -7,7 +7,7 @@ import { learnPiano, median, PRESETS, type Reading, type SyncResult } from './pi
 import { hzToMidi } from './pitch'
 import { pitchClassName, pitchFrom } from './song'
 import { useMusic } from './store'
-import { WholePiano } from './WholePiano'
+import { Leap, leap, WholePiano } from './WholePiano'
 
 /** The keys to play, and the C each picture starts on. The last one is played softly. */
 const KEYS = [
@@ -151,6 +151,8 @@ export default function Sync() {
 
   const key = KEYS[at]
   const first = pitchFrom(key.from)
+  const last = KEYS[at - 1]?.midi
+  const far = leap(last, key.midi)
   return (
     <div className="ms ms-add">
       <Link to={home} className="mt"><ArrowLeft size={18} aria-hidden /><span>{back ? 'Back to the song' : fromMusic ? 'Music' : 'Your piano'}</span></Link>
@@ -187,12 +189,12 @@ export default function Sync() {
         <>
           <p className="eyebrow">Key {at + 1} of {KEYS.length}</p>
           <h1 className="ms-say" aria-live="polite">{key.say}</h1>
-          <p className="ms-heard" role="status">{note || 'Hold it until the next key shows.'}</p>
+          <p className="ms-heard" role="status">{note || (far !== null ? <Leap keys={far} /> : 'Hold it until the next key shows.')}</p>
           <Keyboard large kb={{ first, notes: [{ rest: false, tied: false, len: 1, tune: pitchFrom(key.midi), extra: [], bar: 0, start: 0 }] }} at={0} />
           <div className="ms-where">
             <h2>Where it is on your piano</h2>
             <p>{key.where}</p>
-            <WholePiano midi={key.midi} from={key.from} />
+            <WholePiano last={last} midi={key.midi} from={key.from} />
           </div>
           <div className="ms-live">
             <span className="mp-listen as-status"><span className="mp-wave" ref={bars} aria-hidden>{[0.45, 0.75, 1, 0.6, 0.9, 0.5].map((h, i) => <i key={i} style={{ '--h': h } as React.CSSProperties} />)}</span><span>Listening</span></span>

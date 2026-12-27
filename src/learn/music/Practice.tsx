@@ -8,7 +8,7 @@ import { autoListen, courseOf, isClean, savedPlace, savePlace, type Place } from
 import { isPlayed, noteLabel, parseSong, pitchClassName, timeline, type Song } from './song'
 import { musicHome } from './origin'
 import { useMusic, usePiano } from './store'
-import { WholePiano } from './WholePiano'
+import { Leap, leap, WholePiano } from './WholePiano'
 
 type Mode = 'idle' | 'starting' | 'listening' | 'tune'
 type Step = { kb: number; n: number; midis: number[]; label: string }
@@ -56,6 +56,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
 
   const done = learned || at >= steps.length
   const cur = steps[Math.min(heardAt ?? at, steps.length - 1)]
+  const last = steps[(heardAt ?? at) - 1]?.midis[0]
   const lesson = place && course[place.step]
   const listening = lesson?.kind === 'listen'
   const memory = lesson?.kind === 'memory' && mode !== 'tune'
@@ -286,6 +287,8 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
     )
   }
 
+  const secret = memory && wrong === null
+  const far = secret ? null : leap(last, cur.midis[0])
   const kbs = [...new Set(all.map((s) => s.kb))]
   return (
     <div className="mp">
@@ -310,7 +313,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
       <div className="mp-now">
         {lesson && lesson.goal > 1 && <p className="mp-task">Round {place!.clean + 1} of {lesson.goal}</p>}
         <p className="mp-say" role="status">
-          {error || (wrong !== null ? <span>Heard <strong>{pitchClassName(wrong)}</strong>, Try <strong>{cur.label}</strong></span> : cheer || task())}
+          {error || (wrong !== null ? <span>Heard <strong>{pitchClassName(wrong)}</strong>, Try <strong>{cur.label}</strong></span> : cheer || (far !== null ? <Leap keys={far} /> : task()))}
         </p>
         {!memory && <p className="sr-only" aria-live="polite">{mode === 'tune' ? 'Playing' : 'Next'} {cur.label}</p>}
         <Keyboard large kb={song.keyboards[cur.kb]} at={cur.n} wrong={wrong} hide={memory} />
@@ -329,7 +332,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
             }}>Match my piano</button>
           </div>
         )}
-        <div className="mp-whole"><WholePiano midi={memory && wrong === null ? null : cur.midis[0]} from={song.keyboards[cur.kb].first.midi} /></div>
+        <div className="mp-whole"><WholePiano last={last} midi={secret ? null : cur.midis[0]} from={song.keyboards[cur.kb].first.midi} /></div>
       </main>
 
       <dialog ref={sheet} className="mp-sheet" aria-labelledby="notes" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
