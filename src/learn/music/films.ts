@@ -35,3 +35,16 @@ export async function searchFilms(text: string, signal?: AbortSignal): Promise<F
   const more = readFilms(titles.filter((p) => /^(upcoming|\d{4}) .*\bfilm\b/i.test(p.description ?? '')))
   return [...more, ...found].filter((f, i, all) => all.findIndex((x) => x.film === f.film && x.date === f.date) === i).slice(0, 6)
 }
+
+/** A series is not a film, so it has no poster to find. It takes the one from its first film */
+const SERIES: Record<string, string> = { 'indiana jones': 'https://upload.wikimedia.org/wikipedia/en/4/4c/Raiders_of_the_Lost_Ark.jpg' }
+
+/** The best poster for a film the player named: the same name and year, then the same name, then the closest match */
+export async function findPoster(film: string, date: string): Promise<string | undefined> {
+  const name = film.trim().toLowerCase()
+  if (SERIES[name]) return SERIES[name]
+  const found = (await searchFilms(film)).filter((f) => f.poster)
+  const same = found.filter((f) => f.film.toLowerCase() === name)
+  // Only a date that is just a year came from a search. Full ones were typed in by hand and can be wrong
+  return ((date.length === 4 && same.find((f) => f.date === date)) || same[0] || found[0])?.poster
+}

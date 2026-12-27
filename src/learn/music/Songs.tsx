@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AudioLines, ChevronRight, Drum, Ellipsis, Guitar, ListChecks, Music2, Pencil, Piano, Play, Plus, Square, Trash2, Volume2 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Backup } from '../Backup'
@@ -130,7 +130,7 @@ function FilmCard({ film, song, clip, preview, onHave }: { film: Film & { out: b
 }
 
 export default function Songs() {
-  const { songs, films: myFilms, hidden, ready, add, remove, insert, setHidden } = useMusic()
+  const { songs, films: myFilms, hidden, ready, add, remove, insert, setHidden, fillPosters } = useMusic()
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab') === 'discover' ? 'discover' : 'songs'
   const [undo, setUndo] = useState<{ label: string; run: () => void } | null>(null)
@@ -139,6 +139,9 @@ export default function Songs() {
   const today = useMemo(() => new Date(), [])
   const preview = usePreview()
   useOrigin(tab)
+  useEffect(() => {
+    if (ready) void fillPosters()
+  }, [ready, fillPosters])
   const piano = usePiano()
   const season = seasonOn(today)
   const suggested = LIBRARY.filter((l) => !hidden.includes(l.id))

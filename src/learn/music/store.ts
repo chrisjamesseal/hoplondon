@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
+import { findPoster } from './films'
 import type { Film } from './library'
 import { PRESETS, type Piano } from './piano'
 import { FIRST_SONG, parseSong, setTitle } from './song'
@@ -28,16 +29,8 @@ const idb: StateStorage = {
   removeItem: async (k) => void (await run('readwrite', (s) => s.delete(k))),
 }
 
-/** The picture on the film's Wikipedia page, if it has one */
-async function findPoster(film: string, year: string): Promise<string | undefined> {
-  try {
-    const q = new URLSearchParams({ action: 'query', format: 'json', origin: '*', prop: 'pageimages', piprop: 'thumbnail', pithumbsize: '300', pilicense: 'any', generator: 'search', gsrsearch: `${film} ${year} film`, gsrlimit: '1' })
-    const r = await (await fetch(`https://en.wikipedia.org/w/api.php?${q}`)).json()
-    return (Object.values(r.query?.pages ?? {})[0] as { thumbnail?: { source: string } } | undefined)?.thumbnail?.source
-  } catch {
-    return undefined // The card shows the film's name instead
-  }
-}
+/** Films already looked up since Leap was opened, so each one is only asked for once */
+const asked = new Set<string>()
 
 interface Music {
   songs: SavedSong[]
@@ -52,6 +45,8 @@ interface Music {
   add: (text: string, film?: string, from?: string) => string
   update: (id: string, text: string, film?: string) => void
   addFilm: (film: Pick<Film, 'film' | 'date' | 'poster'>) => string
+  /** Looks for posters the player's films still need. One that fails, say offline, is tried again next time */
+  fillPosters: () => Promise<void>
   setHidden: (id: string, hide: boolean) => void
   rename: (id: string, title: string) => void
   pickPiano: (id: string) => void
@@ -103,8 +98,19 @@ export const useMusic = create<Music>()(
         if (same) return same.id
         const id = `film-${crypto.randomUUID()}`
         set((s) => ({ films: [...s.films, { id, film, date, poster }] }))
-        if (!poster) void findPoster(film, date.slice(0, 4)).then((poster) => poster && set((s) => ({ films: s.films.map((f) => (f.id === id ? { ...f, poster } : f)) })))
+        void get().fillPosters()
         return id
+      },
+      fillPosters: async () => {
+        for (const { id, film, date } of get().films.filter((f) => !f.poster && !asked.has(f.id))) {
+          asked.add(id)
+          try {
+            const poster = await findPoster(film, date)
+            if (poster) set((s) => ({ films: s.films.map((f) => (f.id === id ? { ...f, poster } : f)) }))
+          } catch {
+            asked.delete(id)
+          }
+        }
       },
       setHidden: (id, hide) => set((s) => ({ hidden: hide ? [...s.hidden.filter((x) => x !== id), id] : s.hidden.filter((x) => x !== id) })),
       pickPiano: (piano) => set({ piano }),

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { readFilms } from './films'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { findPoster, readFilms } from './films'
 
 describe('film search', () => {
   it('keeps films in order, with a clean name, a year and a poster', () => {
@@ -15,5 +15,23 @@ describe('film search', () => {
       { film: 'Waikīkī', date: '2020', poster: undefined },
       { film: '1917', date: '2019', poster: undefined },
     ])
+  })
+})
+
+describe('findPoster', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const answer = (pages: unknown[]) => vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => ({ query: { pages } }) }))
+  const page = (index: number, title: string, year: number) => ({ index, title, description: `${year} film`, thumbnail: { source: `${title} ${year}` } })
+
+  it('uses the first film for a series', async () => {
+    expect(await findPoster('Indiana Jones ', '2026-12-27')).toContain('Raiders_of_the_Lost_Ark')
+  })
+  it('prefers the same name and year', async () => {
+    answer([page(1, 'Dune', 1984), page(2, 'Dune', 2021), page(3, 'Dune: Part Two', 2024)])
+    expect(await findPoster('dune', '2021')).toBe('Dune 2021')
+  })
+  it('fails when the search does, so it can be tried again', async () => {
+    vi.stubGlobal('fetch', async () => ({ ok: false }))
+    await expect(findPoster('Dune', '')).rejects.toThrow()
   })
 })

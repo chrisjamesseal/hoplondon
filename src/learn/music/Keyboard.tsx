@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import { countsFor, isPlayed, keyFor, sameKey, type Key, type Keyboard as Kb } from './song'
+import { countsFor, isPlayed, keyFor, keyForAnyOctave, sameKey, type Key, type Keyboard as Kb } from './song'
 
 const HAS_BLACK = [true, true, false, true, true, true, false] // C D E F G A B
 
@@ -11,12 +11,12 @@ const HAS_BLACK = [true, true, false, true, true, true, false] // C D E F G A B
 export function Keyboard({ kb, at, wrong, hide, large, picked, onPick }: { kb: Kb; at?: number; wrong?: number | null; hide?: boolean; large?: boolean; picked?: number; onPick?: (i: number) => void }) {
   const played = kb.notes.filter(isPlayed)
   const step = 'CDEFGAB'.indexOf(kb.first.name[0])
-  // Eight keys from D, G or A cut a group of black keys in half, so one more key at the edge completes it.
-  // Every picture then shows a whole group of two and a whole group of three to find your place by
-  const lead = step === 1 || step === 4 ? 1 : 0
-  const trail = step === 5 ? 1 : 0
+  // Eight keys from D, G or A cut a group of black keys in half at both ends, so a few more keys complete them.
+  // Every group in the picture is then whole, to find your place by
+  const lead = [0, 1, 0, 0, 1, 2, 0][step]
+  const trail = [0, 1, 0, 0, 2, 1, 0][step]
   const width = 100 / (8 + lead + trail)
-  const wrongKey = wrong == null ? null : [0, -12, 12].map((o) => keyFor(wrong + o, kb.first)).find(Boolean) ?? null
+  const wrongKey = wrong == null ? null : (keyFor(wrong, kb.first) ?? keyForAnyOctave(wrong, kb.first))
 
   const name = (i: number) => {
     if ((i === 0 && kb.first.midi === 60) || (i === 7 && kb.first.midi === 48)) return 'Mid C'
@@ -32,7 +32,7 @@ export function Keyboard({ kb, at, wrong, hide, large, picked, onPick }: { kb: K
     const state = !secret ? real : uses.some((i) => i < at!) ? 'done' : ''
     return (
       <span key={`${key.kind}${key.i}`} className={`mk ${key.kind} ${state} ${sameKey(key, wrongKey) ? 'wrong' : ''} ${key.kind === 'white' && (key.i < 0 || key.i > 7) ? 'edge' : ''}`} style={key.kind === 'black' ? { left: `${(key.i + 1 + lead) * width}%`, width: `${width * 0.67}%` } : undefined}>
-        {state === 'done' ? <Check size={large ? 20 : 14} strokeWidth={3} /> : state && <span className="mk-num">{uses.map((i) => <b key={i}>{i + 1}</b>)}</span>}
+        {state === 'done' ? <Check size={large ? 20 : 14} strokeWidth={3} /> : state && <span className={`mk-num ${uses.length > 2 ? 'many' : ''}`}>{uses.map((i) => <b key={i}>{i + 1}</b>)}</span>}
         {key.kind === 'white' && <span className="mk-name">{name(key.i)}</span>}
       </span>
     )

@@ -91,10 +91,9 @@ span.ms-poster { display: grid; place-items: center; padding: 8px; background: v
 .mk.play, .mk.next { background: var(--lilac); color: var(--ink); }
 .mk.done { background: var(--deep); color: var(--cream); }
 .mk.next { box-shadow: inset 0 0 0 1.5px var(--ink); }
-.mk.wrong::after { content: ''; position: absolute; inset: 4px; border: 2.5px dashed currentColor; border-radius: 4px; }
-.mk.white.wrong { position: relative; }
+.mk.wrong { background: var(--red); color: #fff; }
 .mk.black { z-index: 1; }
-.mk-num { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; font-size: 12px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mk-num { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2px; font-size: 12px; line-height: 1.1; }
 .mk-name { font-size: 11px; line-height: 1.2; white-space: nowrap; }
 .kb-line { display: flex; align-items: baseline; justify-content: center; gap: 3px; }
 .mk-num b { font-weight: 700; }
@@ -117,8 +116,9 @@ button.kb-col.on span { color: var(--ink); }
 .kb.large .mk.black { height: 58%; }
 .kb.large .mk { padding-bottom: 8px; }
 .kb.large .mk-num { font-size: 16px; }
+.kb.large .mk-num.many { gap: 0 1px; font-size: 13px; }
 .kb.large .mk.white { gap: 4px; }
-@media (min-width: 600px) { .kb.large .mk-num { font-size: 20px; } .kb.large .kb-name { font-size: 18px; } .mk-name { font-size: 13px; } .kb.large .mk-name { font-size: 16px; } }
+@media (min-width: 600px) { .kb.large .mk-num, .kb.large .mk-num.many { font-size: 20px; } .kb.large .kb-name { font-size: 18px; } .mk-name { font-size: 13px; } .kb.large .mk-name { font-size: 16px; } }
 
 /* ---------- add and check ---------- */
 .ms-add h1 { margin: 8px 0; }
