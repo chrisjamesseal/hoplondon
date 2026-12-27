@@ -51,7 +51,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
     now.current.mode = m
     showMode(m)
   }
-  const misses = useRef(new Map<number, number>()) // wrong, skipped or repeated notes in this run
+  const misses = useRef(new Map<number, number>()) // wrong or skipped notes in this run
   const wasOn = useRef(false) // listening when the player left the app
 
   const done = learned || at >= steps.length
@@ -129,10 +129,10 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
     if (mic.current) mic.current.detector.expect = now.current.steps[i] ? now.current.steps[i].midis[0] % 12 : null
     if (i >= now.current.steps.length) stopAll()
   }
-  const miss = (i = now.current.at) => misses.current.set(i, (misses.current.get(i) ?? 0) + 1)
   const mark = () => {
-    miss()
-    const kb = now.current.steps[now.current.at]?.kb
+    const i = now.current.at
+    misses.current.set(i, (misses.current.get(i) ?? 0) + 1)
+    const kb = now.current.steps[i]?.kb
     if (kb !== undefined) setTricky((t) => (t.includes(kb) ? t : [...t, kb]))
   }
 
@@ -354,7 +354,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
 
       <footer className="mp-bar">
         <div className="mp-tools">
-          <button onClick={() => { stopTuneOnly(); miss(at - 1); go(at - 1) }} disabled={at === 0 || listening}><Undo2 size={20} aria-hidden /><span>Back</span></button>
+          <button onClick={back} disabled={at === 0 || listening}><Undo2 size={20} aria-hidden /><span>Back</span></button>
           <button onClick={() => { if (listening) { stopAll(); return finishStep(place!) } stopTuneOnly(); mark(); go(at + 1) }}><SkipForward size={20} aria-hidden /><span>Skip</span></button>
           <button onClick={hear} aria-pressed={mode === 'tune'} disabled={listening}>{mode === 'tune' && !listening ? <Square size={20} aria-hidden /> : <Ear size={20} aria-hidden />}<span>{mode === 'tune' && !listening ? 'Stop' : 'Hear it'}</span></button>
           <Link to={`/music/sync?back=${id}&play${full ? '&full' : ''}${piano.synced ? `&piano=${piano.id}` : ''}`}><AudioLines size={20} aria-hidden /><span>Calibrate</span></Link>
@@ -387,6 +387,16 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
     if (listening) return mode === 'tune' ? 'Listen and Watch the Keys' : 'Press Play It'
     if (memory) return `Play Note ${cur.n + 1} from Memory`
     return lesson?.kind === 'song' ? 'Play It Through' : 'Follow the Lilac Key'
+  }
+
+  /** Back to the first note of this keyboard, or of the one before when already there. Slips from there on are forgotten */
+  function back() {
+    stopTuneOnly()
+    const kb = steps[Math.min(at, steps.length - 1)].kb
+    const first = steps.findIndex((s) => s.kb === kb)
+    const to = first < at ? first : steps.findIndex((s) => s.kb === steps[at - 1].kb)
+    for (const i of misses.current.keys()) if (i >= to) misses.current.delete(i)
+    go(to)
   }
 
   function stopTuneOnly() {
