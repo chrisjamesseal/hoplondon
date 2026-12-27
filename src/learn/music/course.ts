@@ -14,7 +14,7 @@ export function courseOf(song: Song): { parts: ReturnType<typeof partsOf>; steps
   const num = (kb: number) => all.indexOf(kb) + 1
   const seen = new Map<string, number>()
   const steps = parts.flatMap(({ kbs, from, to }, part): CourseStep[] => {
-    const bars = `bars ${from} to ${to}`
+    const bars = `Bars ${from} to ${to}`
     const out: CourseStep[] = [{ kind: 'listen', kbs, part, title: `Listen to ${bars}`, goal: 1 }]
     kbs.forEach((kb, i) => {
       // Tunes repeat themselves, so the same notes are only learned once
@@ -22,12 +22,12 @@ export function courseOf(song: Song): { parts: ReturnType<typeof partsOf>; steps
       const twin = seen.get(same)
       if (twin === undefined) out.push({ kind: 'learn', kbs: [kb], part, title: `Keyboard ${num(kb)}`, goal: 3 })
       if (twin === undefined) seen.set(same, num(kb))
-      if (i > 0 && kbs.length > 2) out.push({ kind: 'join', kbs: [kbs[i - 1], kb], part, title: `Keyboards ${num(kbs[i - 1])} and ${num(kb)}`, goal: 1, note: twin === undefined ? undefined : `${num(kb)} is the same as ${twin}` })
+      if (i > 0 && kbs.length > 2) out.push({ kind: 'join', kbs: [kbs[i - 1], kb], part, title: `Keyboards ${num(kbs[i - 1])} and ${num(kb)}`, goal: 1, note: twin === undefined ? undefined : `${num(kb)} Is the Same as ${twin}` })
     })
-    if (kbs.length > 1) out.push({ kind: 'part', kbs, part, title: parts.length > 1 ? `All of ${bars}` : 'The whole song', goal: 2 })
+    if (kbs.length > 1) out.push({ kind: 'part', kbs, part, title: parts.length > 1 ? `All of ${bars}` : 'The Full Song', goal: 2 })
     return out
   })
-  if (parts.length > 1) steps.push({ kind: 'song', kbs: all, part: parts.length - 1, title: 'The whole song', goal: 1 })
+  if (parts.length > 1) steps.push({ kind: 'song', kbs: all, part: parts.length - 1, title: 'The Full Song', goal: 1 })
   return { parts, steps }
 }
 

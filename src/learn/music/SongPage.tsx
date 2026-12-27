@@ -7,7 +7,7 @@ import { musicHome } from './origin'
 import { isPlayed, type Song } from './song'
 import { usePiano } from './store'
 
-const WHAT = { listen: 'Hear it played', learn: 'With help, then from memory', join: 'One after the other', part: 'Twice through', song: 'Start to finish' }
+const WHAT = { listen: 'Hear It Played', learn: 'With Help, Then from Memory', join: 'One After the Other', part: 'Twice Through', song: 'Start to Finish' }
 
 /** Everything you choose before playing, so the screen with the piano only has the piano */
 function Start({ id, song }: { id: string; song: Song }) {

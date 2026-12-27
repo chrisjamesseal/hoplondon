@@ -104,19 +104,19 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
     if (d) {
       const clean = d.clean + (slips ? 0 : 1)
       const over = clean >= 2 || d.tries >= 3
-      setCheer(over ? 'Now all of it.' : slips ? 'Once more.' : 'Good. Again.')
+      setCheer(over ? 'Now All of It' : slips ? 'Once More' : 'Good, Go Again')
       put(p, over ? null : { ...d, clean, tries: d.tries + 1 })
       return go(0)
     }
     const step = course.steps[p.step]
     if (!isClean(slips, notes)) {
       const bit = trickyBit(misses.current, notes)
-      setCheer(bit ? 'Just the tricky bit.' : 'Nearly. Again.')
+      setCheer(bit ? 'Just the Tricky Bit' : 'Nearly, Go Again')
       put(p, bit && { from: bit[0], to: bit[1], clean: 0, tries: 0 })
       return go(0)
     }
     if (p.clean + 1 < step.goal) {
-      setCheer(step.kind === 'learn' && p.clean === 0 ? 'Good. Now from memory.' : 'Good. Again.')
+      setCheer(step.kind === 'learn' && p.clean === 0 ? 'Good, Now from Memory' : 'Good, Go Again')
       put({ ...p, clean: p.clean + 1 })
       return go(0)
     }
@@ -130,7 +130,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
       return put({ step: 0, clean: 0, done })
     }
     open({ step: p.step + 1, clean: 0, done }, true)
-    setCheer(course.steps[p.step].kind === 'listen' ? 'Your turn.' : 'Step done.')
+    setCheer(course.steps[p.step].kind === 'listen' ? 'Your Turn' : 'Step Done')
   }
   const go = (i: number): void => {
     if (now.current.place && i >= now.current.steps.length) return endRun(now.current.place)
@@ -189,7 +189,11 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
     } catch (e) {
       if (mine !== turn.current) return
       setMode('idle')
-      if (!quietly || !/is paused/.test((e as Error).message)) setError((e as Error).message)
+      if (!quietly || !/is paused/.test((e as Error).message)) return setError((e as Error).message)
+      // The phone wants a tap first, so the next one anywhere starts it
+      document.addEventListener('click', (ev) => {
+        if (mine === turn.current && !(ev.target as Element).closest('a, .mp-go')) void start()
+      }, { once: true })
     }
   }
 
@@ -289,7 +293,6 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
 
   const shown = [...new Set(steps.map((s) => s.kb))]
   const upNext = shown.slice(shown.indexOf(cur.kb) + 1, shown.indexOf(cur.kb) + 3)
-  const both = cur.midis.length > 1
   return (
     <div className="mp">
       <div className="mp-stick">
@@ -307,13 +310,11 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
       </header>
 
       <div className="mp-now">
-        {lesson && <p className="mp-task">{task()}</p>}
-        <div className="mp-status" aria-live="polite">
-          {error ? <p>{error}</p>
-            : wrong !== null ? <p>Heard <strong>{pitchClassName(wrong)}</strong>. Try <strong>{cur.label}</strong>, number {cur.n + 1}.</p>
-            : listening && mode !== 'tune' ? <p>Press <strong>Play it</strong></p>
-            : <p>{cheer && `${cheer} `}{memory ? <>Play <strong>note {cur.n + 1}</strong></> : <>{mode === 'tune' ? 'Playing' : mode === 'idle' ? 'Press Start, then play' : cheer ? 'Play' : 'Next'} <strong>{cur.label}</strong>{both && ', either octave'}</>}</p>}
-        </div>
+        {lesson && (drill || lesson.goal > 1) && <p className="mp-task">{drill ? 'Tricky Bit' : `Round ${place!.clean + 1} of ${lesson.goal}`}</p>}
+        <p className="mp-say" role="status">
+          {error || (wrong !== null ? <span>Heard <strong>{pitchClassName(wrong)}</strong>, Try <strong>{cur.label}</strong></span> : cheer || task())}
+        </p>
+        {!memory && <p className="sr-only" aria-live="polite">{mode === 'tune' ? 'Playing' : 'Next'} {cur.label}</p>}
         <Keyboard large kb={song.keyboards[cur.kb]} at={cur.n} wrong={wrong} hide={memory} />
       </div>
       </div>
@@ -368,10 +369,10 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
 
   /** What to do now, in a few words */
   function task() {
-    if (listening) return 'Listen and watch the keys'
-    if (drill) return `Tricky bit: play it ${2 - drill.clean === 1 ? 'once' : 'twice'} more`
-    const round = lesson!.goal > 1 ? `Round ${place!.clean + 1} of ${lesson!.goal}: ` : ''
-    return round + (lesson!.kind === 'learn' ? (memory ? 'from memory' : 'follow the lilac key') : 'play it through')
+    if (listening) return mode === 'tune' ? 'Listen and Watch the Keys' : 'Press Play It'
+    if (drill) return drill.clean ? 'Play It Once More' : 'Play It Twice More'
+    if (memory) return `Play Note ${cur.n + 1} from Memory`
+    return lesson && lesson.kind !== 'learn' ? 'Play It Through' : 'Follow the Lilac Key'
   }
 
   function stopTuneOnly() {

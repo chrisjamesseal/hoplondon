@@ -43,7 +43,7 @@ export type Mic = { detector: NoteDetector; sampleRate: number; stop: () => void
 /** Listens until stopped. The sound is only looked at in memory, never recorded or sent. */
 export async function listen(onNote: (h: Heard) => void, onFrame: (rms: number, pitch: { hz: number; clarity: number } | null) => void, onEnd: () => void): Promise<Mic> {
   if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser can’t use the microphone. Open Leap in Safari or Chrome.')
-  const ac = audio('play-and-record')
+  let ac = audio('play-and-record')
   let stream: MediaStream
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
@@ -56,6 +56,12 @@ export async function listen(onNote: (h: Heard) => void, onFrame: (rms: number, 
           ? 'No microphone was found. Connect one, then press Start again.'
           : 'The microphone didn’t start. Close other apps that use it, then press Start again.',
     )
+  }
+  if (!(await running(ac))) {
+    // Once the microphone is on, iPhone lets a fresh sound engine start without a tap
+    void ac.close()
+    ctx = null
+    ac = audio('play-and-record')
   }
   if (!(await running(ac))) {
     stream.getTracks().forEach((t) => t.stop())
