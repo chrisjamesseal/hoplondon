@@ -14,7 +14,7 @@ export default function Phrasebook() {
   if (!course || !course.lang) {
     return (
       <Card className="empty">
-        <h2>No Phrasebook Here</h2>
+        <h2>No Phrasebook <em>Here</em></h2>
         <p className="muted">The phrasebook is for language courses.</p>
         <Link to="/courses" className="btn green">
           My courses

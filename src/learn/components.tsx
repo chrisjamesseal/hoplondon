@@ -15,8 +15,14 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
   return <div className={`card ${className}`}>{children}</div>
 }
 
+/** A heading whose last word turns italic */
+export function Title({ text }: { text: string }) {
+  const at = text.trim().lastIndexOf(' ')
+  return at < 0 ? text : <>{text.slice(0, at)} <em>{text.slice(at + 1)}</em></>
+}
+
 export function Confetti() {
-  const colours = ['#58cc02', '#1cb0f6', '#ffc800', '#ff4b4b', '#ce82ff', '#ff9600']
+  const colours = ['#eed8fe', '#ffffeb', '#f2c55c', '#cfe0d2']
   return (
     <div className="confetti" aria-hidden>
       {Array.from({ length: 60 }, (_, i) => (

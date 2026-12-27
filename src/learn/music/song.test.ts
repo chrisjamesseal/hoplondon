@@ -18,6 +18,10 @@ describe('song', () => {
     expect(problems.some((p) => p.keyboard === 0 && /bar 1/.test(p.text))).toBe(true)
     expect(problems.some((p) => p.keyboard === 1 && /C6/.test(p.text))).toBe(true)
   })
+  it('only needs the tune note of a pair to fit the keyboard', () => {
+    expect(parseSong('title: x\ntime: 3/4\ntempo: 90\nC5 | C#5+C#4:3 /').problems).toEqual([])
+    expect(parseSong('title: x\ntime: 3/4\ntempo: 90\nC5 | C#4+C#5:3 /').problems).toHaveLength(1)
+  })
   it('puts notes on the right keys', () => {
     const c4 = parsePitch('C4')!
     expect(keyFor(parsePitch('E#4')!.midi, c4)).toEqual({ kind: 'white', i: 3 })

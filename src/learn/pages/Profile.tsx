@@ -39,7 +39,7 @@ function InstallCard() {
           🐸
         </span>
         <div className="grow">
-          <h2>Add Leap to Your Home Screen</h2>
+          <h2>Add Leap to Your Home <em>Screen</em></h2>
           <p className="muted small">
             {ios ? 'Tap the Share button, then Add to Home Screen. Leap opens full screen like an app.' : 'Open it like an app, full screen, one tap away.'}
           </p>
@@ -133,7 +133,7 @@ export default function Profile() {
 
       <Card>
         <div className="row-between">
-          <h2>This Week</h2>
+          <h2>This <em>Week</em></h2>
           <span className="muted small">{weekTotal} {weekTotal === 1 ? 'lesson' : 'lessons'}</span>
         </div>
         <div className="week">
@@ -184,7 +184,7 @@ export default function Profile() {
       </Card>
 
       <Card className="goal-card-wrap">
-        <h2>Daily Goal</h2>
+        <h2>Daily <em>Goal</em></h2>
         <p className="tiny muted">How many lessons do you want to finish each day?</p>
         <div className="goal-options">
           {GOALS.map((g) => (
@@ -225,10 +225,10 @@ export default function Profile() {
         )}
         <div className="backup-row">
           <button className="btn ghost " onClick={backup}>
-            💾 Copy backup
+            Copy backup
           </button>
           <button className="btn ghost " onClick={restore}>
-            ♻️ Restore backup
+            Restore backup
           </button>
         </div>
         {backupMsg && <p className="tiny muted">{backupMsg}</p>}

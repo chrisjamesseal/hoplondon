@@ -31,7 +31,7 @@ import { GATE_KEY } from '../lib/gate'
 import { play, playCombo } from '../lib/sound'
 import { titleCase } from '../lib/titleCase'
 import { clearPause, loadPause, savePause } from '../lib/pause'
-import { Confetti, CountUp, ProgressBar } from '../components'
+import { Confetti, CountUp, ProgressBar, Title } from '../components'
 import { markJustDone } from '../lib/justDone'
 import { pickEmoji } from '../lib/emoji'
 import { useKeyboardFit } from '../lib/keyboard'
@@ -426,7 +426,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
         <Confetti />
         <div className="done-inner">
           <div className="done-mascot">🏆</div>
-          <h1>Course Complete!</h1>
+          <h1>Course <em>Complete!</em></h1>
           <p className="muted">
             You finished every lesson and quiz in {course.emoji} {titleCase(course.title)}.
           </p>
@@ -445,7 +445,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
         <footer className="check-bar">
           <div className="check-inner stack-buttons">
             <button className="btn green" onClick={() => navigate(`/extend/${course.id}`)}>
-              🚀 Add more lessons
+              Add more lessons
             </button>
             <button className="btn ghost" onClick={() => navigate('/')}>
               Keep in my courses
@@ -458,7 +458,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
                 navigate('/courses')
               }}
             >
-              📦 Add to archive
+              Add to archive
             </button>
           </div>
         </footer>
@@ -472,7 +472,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
       <div className="lesson out-screen">
         <div className="done-inner">
           <div className="done-mascot">{mode === 'quiz' ? '📝' : '⏭️'}</div>
-          <h1>Not Quite</h1>
+          <h1>Not <em>Quite</em></h1>
           <p className="muted">
             You got {earned.correct} of {total}. You need {need} to pass{mode === 'jump' ? ' and jump ahead' : ''}.
           </p>
@@ -505,7 +505,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
               <line key={i} className="dc-spark" x1="60" y1="2" x2="60" y2="12" transform={`rotate(${i * 45} 60 60)`} style={{ animationDelay: `${0.7 + (i % 2) * 0.08}s` }} />
             ))}
           </svg>
-          <h1>{heading}</h1>
+          <h1><Title text={heading} /></h1>
           {mode === 'practice' && <p className="muted">Hearts refilled ❤️ ×{MAX_HEARTS}</p>}
           {tested && (
             <p className="muted">
@@ -587,14 +587,14 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
       <div className="lesson out-screen">
         <div className="done-inner">
           <div className="done-mascot">💔</div>
-          <h1>You Ran Out of Hearts</h1>
+          <h1>You Ran Out of <em>Hearts</em></h1>
           <p className="muted">
             Do a quick practice to refill them, or wait {mins} min for the next one.
             {hasPause ? ' Your place in this lesson is saved, so you will carry on from the same question.' : ''}
           </p>
           <div className="stack">
             <button className="btn blue wide" onClick={() => navigate('/practice')}>
-              💪 Practise to refill
+              Practise to refill
             </button>
             <Link to="/path" className="btn ghost wide">
               Not now
@@ -786,7 +786,7 @@ export default function LessonPage({ mode = 'lesson', review = false }: { mode?:
               <>
                 {hintsOn && item && maxHints(item.ex, item.tiles) > 0 ? (
                   <button className="btn ghost hint-btn" disabled={!canHint} onClick={useHint}>
-                    💡 Hint{hints > 0 ? ` (${hints}/${maxHints(item.ex, item.tiles)})` : ''}
+                    Hint{hints > 0 ? ` (${hints}/${maxHints(item.ex, item.tiles)})` : ''}
                   </button>
                 ) : (
                   <span />

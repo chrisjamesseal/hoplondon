@@ -161,9 +161,9 @@ function Player({ song }: { song: Song }) {
           <h1>Lovely. <em>That’s all of it.</em></h1>
           <p>{tricky.length ? `${steps.length} notes played. ${tricky.length} ${tricky.length === 1 ? 'part was' : 'parts were'} a bit tricky.` : `${steps.length} notes played, with nothing missed.`}</p>
           <div className="ms-actions">
-            {tricky.length > 0 && <button className="mb lilac big" onClick={() => restart([...tricky].sort((a, b) => a - b))}>Repeat the tricky parts</button>}
-            <button className={`mb big ${tricky.length ? 'ghost' : 'lilac'}`} onClick={() => restart(null)}>Play the whole song</button>
-            <Link className="mb big ghost" to="/music">Back to songs</Link>
+            {tricky.length > 0 && <button className="btn big" onClick={() => restart([...tricky].sort((a, b) => a - b))}>Repeat the tricky parts</button>}
+            <button className={`btn big ${tricky.length ? 'ghost' : ''}`} onClick={() => restart(null)}>Play the whole song</button>
+            <Link className="btn big ghost" to="/music">Back to songs</Link>
           </div>
         </div>
       </div>
@@ -191,7 +191,7 @@ function Player({ song }: { song: Song }) {
         {offBy !== 0 && mode === 'listening' && (
           <div className="mp-tune">
             <span>Your piano sounds a little {offBy < 0 ? 'low' : 'high'}.</span>
-            <button className="mb" onClick={() => {
+            <button className="btn ghost" onClick={() => {
               tuning.current += offBy
               if (mic.current) mic.current.detector.tuning = tuning.current
               cents.current = []
@@ -222,7 +222,7 @@ function Player({ song }: { song: Song }) {
             <Pause size={20} aria-hidden />
           </button>
         ) : (
-          <button className="mb lilac big" onClick={start} disabled={mode === 'starting'}><Mic size={20} aria-hidden /><span>{mode === 'starting' ? 'Starting…' : at ? 'Carry on' : 'Start'}</span></button>
+          <button className="btn big" onClick={start} disabled={mode === 'starting'}><Mic size={20} aria-hidden /><span>{mode === 'starting' ? 'Starting…' : at ? 'Carry on' : 'Start'}</span></button>
         )}
       </footer>
     </div>
@@ -243,7 +243,7 @@ export default function Practice() {
     <div className="mp-finish">
       <div>
         <h1>{ready ? 'This song isn’t here.' : 'Loading your song…'}</h1>
-        {ready && <Link className="mb lilac big" to="/music">Back to songs</Link>}
+        {ready && <Link className="btn big" to="/music">Back to songs</Link>}
       </div>
     </div>
   )

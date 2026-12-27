@@ -5,7 +5,7 @@ import { useActiveCourse, useLearn } from '../store'
 import { courseProgress, dayKey, stepsBeforeUnit, stepsThroughLesson, flatLessons, lessonsOn, liveStreak, nextStep } from '../lib/gamify'
 import { pickEmoji } from '../lib/emoji'
 import { plainText } from './RichText'
-import { Card, ProgressBar } from '../components'
+import { Card, ProgressBar, Title } from '../components'
 import { costText } from '../lib/cost'
 import { questProgress, questsFor, questKey, QUEST_BONUS_XP } from '../lib/quests'
 import { splitUnitTitle, titleCase } from '../lib/titleCase'
@@ -23,7 +23,7 @@ export default function Home() {
     return (
       <Card className="empty">
         <div className="big-emoji">🌱</div>
-        <h2>Nothing to Learn Yet</h2>
+        <h2>Nothing to Learn <em>Yet</em></h2>
         <p>Upload a PDF, type a topic or paste a link and Leap turns it into bite-sized lessons.</p>
         <Link to="/create" className="btn green">
           Create a course
@@ -66,12 +66,12 @@ export default function Home() {
           ) : null}
           <span className="course-emoji">{course.emoji}</span>
           <div>
-            <h1>{titleCase(course.title)}</h1>
+            <h1><Title text={titleCase(course.title)} /></h1>
             {course.summary && <p className="muted">{course.summary}</p>}
           </div>
         </div>
         <div className="row-between small">
-          <span>📊 Course Progress</span>
+          <span>Course Progress</span>
           <strong>
             {cp.done}/{cp.total} lessons · {Math.round(cp.ratio * 100)}%
           </strong>
@@ -89,17 +89,17 @@ export default function Home() {
         )}
         {step ? null : (
           <div className="complete-box">
-            <strong>🏆 Course Complete!</strong>
+            <strong>Course Complete!</strong>
             <span className="muted small">You finished every lesson and quiz.</span>
             <button className="btn green wide" onClick={() => navigate(`/extend/${course.id}`)}>
-              🚀 Add more lessons
+              Add more lessons
             </button>
             <Link to="/create/topic" className="btn ghost wide">
-              💡 Find a new topic
+              Find a new topic
             </Link>
             <div className="complete-actions">
               <button className="btn blue" onClick={() => navigate('/practice')}>
-                💪 Practise
+                Practise
               </button>
             </div>
           </div>
@@ -129,15 +129,15 @@ export default function Home() {
         </ol>
         {weak?.length > 0 && cp.done > 0 && (
           <Link to="/practice" className="btn ghost wide weak-btn">
-            🎯 Practise {weak.length} weak {weak.length === 1 ? 'spot' : 'spots'}
+            Practise {weak.length} weak {weak.length === 1 ? 'spot' : 'spots'}
           </Link>
         )}
       </Card>
 
       <Card className="quests-card">
-        <h2>Daily Quests</h2>
+        <h2>Daily <em>Quests</em></h2>
         <div className="row-between small">
-          <span>🎯 Daily Goal</span>
+          <span>Daily Goal</span>
           <strong>
             {Math.min(today, dailyLessons)}/{dailyLessons} {dailyLessons === 1 ? 'lesson' : 'lessons'}
           </strong>
@@ -171,7 +171,7 @@ export default function Home() {
         {allClaimed && <p className="tiny good">All quests done. Streak freeze earned 🧊</p>}
       </Card>
 
-      <h2 className="section-title">🗺️ Your Units</h2>
+      <h2 className="section-title">Your <em>Units</em></h2>
       {course.units.map((unit, ui) => {
         const done = unit.lessons.filter((l) => progress[l.id]?.completions).length
         const { label, name } = splitUnitTitle(unit.title)
@@ -193,16 +193,16 @@ export default function Home() {
         )
       })}
       <Link to="/path" className="btn blue wide">
-        🗺️ Open Lesson Path
+        Open Lesson Path
       </Link>
       <button className="btn ghost wide delete-course" onClick={() => (setByUnit(true), setCatchUp(Math.min(course.units.length, Math.max(1, (nextStep(course, progress)?.unitIndex ?? 0) + 1))))}>
-        ✅ Set my progress
+        Set my progress
       </button>
       {catchUp !== null && (
         <div className="modal-bg" onClick={() => setCatchUp(null)}>
           <div className="modal" role="dialog" aria-label="Set my progress" onClick={(e) => e.stopPropagation()}>
             <div className="big-emoji">✅</div>
-            <h2>How Far Were You?</h2>
+            <h2>How Far Were <em>You?</em></h2>
             <p className="muted">
               {byUnit ? 'Pick the unit you are on. Everything before it is marked as done.' : 'Mark the first lessons as done.'} Anything already finished stays finished.
             </p>
@@ -242,11 +242,11 @@ export default function Home() {
       )}
       {step && (
         <Link to={`/extend/${course.id}`} className="btn ghost wide delete-course">
-          🚀 Too easy? Add a harder level
+          Too easy? Add a harder level
         </Link>
       )}
       <Link to={`/rewrite/${course.id}`} className="btn ghost wide delete-course">
-        ✏️ Rewrite course
+        Rewrite course
       </Link>
       {!isArchived && (
         <button
@@ -256,7 +256,7 @@ export default function Home() {
             navigate('/courses')
           }}
         >
-          📦 Add to archive
+          Add to archive
         </button>
       )}
       <Link to="/courses" className="btn ghost wide delete-course">

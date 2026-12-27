@@ -5,7 +5,7 @@ import { flatLessons, nextStep, quizKey, stepDone, stepUnlocked } from '../lib/g
 import { Check, Crown, Lock, Trophy } from 'lucide-react'
 import { iconFor } from '../lib/icons'
 import { plainText } from './RichText'
-import { Card, ProgressBar } from '../components'
+import { Card, ProgressBar, Title } from '../components'
 import { titleCase } from '../lib/titleCase'
 import { clearJustDone, peekJustDone } from '../lib/justDone'
 
@@ -93,7 +93,7 @@ export default function Path() {
     return (
       <Card className="empty">
         <div className="big-emoji">🌱</div>
-        <h2>Nothing to Learn Yet</h2>
+        <h2>Nothing to Learn <em>Yet</em></h2>
         <p>Upload a PDF, type a topic or paste a link and Leap turns it into bite-sized lessons.</p>
         <Link to="/create" className="btn green">
           Create a course
@@ -111,7 +111,7 @@ export default function Path() {
         <span className="path-title-emoji" aria-hidden>
           {course.emoji}
         </span>
-        {titleCase(course.title)}
+        <span><Title text={titleCase(course.title)} /></span>
       </h1>
 
       {course.units.map((unit, ui) => {
@@ -133,7 +133,7 @@ export default function Path() {
                   <UnitIcon size={34} strokeWidth={2.25} />
                 </span>
                 <div className="unit-banner-text">
-                  <h2>{titleCase(unit.title)}</h2>
+                  <h2><Title text={titleCase(unit.title)} /></h2>
                   <p>{plainText(unit.description)}</p>
                 </div>
               </div>
@@ -147,7 +147,7 @@ export default function Path() {
               )}
               {unitLocked && (
                 <button className="jump-btn" onClick={() => navigate(`/jump/${unit.id}`)}>
-                  ⏭️ Jump here
+                  Jump here
                 </button>
               )}
             </div>
@@ -161,7 +161,7 @@ export default function Path() {
                 const state = p?.completions ? 'done' : current ? 'current' : unlocked ? 'open' : 'locked'
                 return (
                   <div key={lesson.id} className="node-wrap" style={{ transform: `translateX(${SNAKE[i % SNAKE.length]}px)` }}>
-                    {current && <div className="start-bubble">START</div>}
+                    {current && <div className="start-bubble">Start</div>}
                     <button
                       className={`node ${state} ${colour} ${justDone === lesson.id ? 'just-done' : ''} ${current && justDone ? 'just-unlocked' : ''}`}
                       disabled={!unlocked}
@@ -184,7 +184,7 @@ export default function Path() {
                 )
               })}
               <div className="node-wrap quiz-wrap">
-                {next?.id === quizId && <div className="start-bubble">QUIZ</div>}
+                {next?.id === quizId && <div className="start-bubble">Quiz</div>}
                 <button
                   className={`node quiz ${quizDone ? 'done' : next?.id === quizId ? 'current' : quizOpen ? 'open' : 'locked'} ${colour} ${justDone === quizId ? 'just-done' : ''} ${next?.id === quizId && justDone ? 'just-unlocked' : ''}`}
                   disabled={!quizOpen}
@@ -201,9 +201,9 @@ export default function Path() {
       })}
       {!next && (
         <div className="path-end">
-          <strong>🏆 Course Complete!</strong>
+          <strong>Course Complete!</strong>
           <button className="btn green wide" onClick={() => navigate(`/extend/${course.id}`)}>
-            🚀 Add more lessons
+            Add more lessons
           </button>
         </div>
       )}

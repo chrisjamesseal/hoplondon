@@ -61,6 +61,12 @@ export const useMusic = create<Music>()(
     }),
     {
       name: 'songs',
+      version: 1,
+      // Bar 23 of the first song was missing its low C#
+      migrate: (old, version) => {
+        const s = old as { songs: SavedSong[] }
+        return version < 1 ? { songs: s.songs.map((x) => (x.id === 'first' ? { ...x, text: x.text.replace('D4 | C#5:1 E4:1 E#4:1', 'D4 | C#5+C#4:1 E4:1 E#4:1') } : x)) } : s
+      },
       storage: createJSONStorage(() => idb),
       partialize: (s) => ({ songs: s.songs }),
       onRehydrateStorage: () => () => useMusic.setState({ ready: true }),

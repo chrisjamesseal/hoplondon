@@ -21,7 +21,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
     setTimeout(() => setState(''), 2500)
   }
   return (
-    <button type="button" className="mb lilac" onClick={copy}>
+    <button type="button" className="btn" onClick={copy}>
       {state === 'ok' ? <Check size={18} strokeWidth={2.5} aria-hidden /> : <Copy size={18} aria-hidden />}
       <span aria-live="polite">{state === 'ok' ? 'Copied' : state === 'no' ? 'Couldn’t copy' : label}</span>
     </button>
@@ -108,8 +108,8 @@ function CheckSong({ text, onText, onSave, onBack, saveLabel }: { text: string; 
         ))}
       </ol>
       <div className="ms-save">
-        <button type="button" className="mb lilac big" onClick={onSave} disabled={blocking > 0}>{saveLabel}</button>
-        {onBack && <button type="button" className="mb big" onClick={onBack}>Back to the reply</button>}
+        <button type="button" className="btn big" onClick={onSave} disabled={blocking > 0}>{saveLabel}</button>
+        {onBack && <button type="button" className="btn big ghost" onClick={onBack}>Back to the reply</button>}
       </div>
     </>
   )
@@ -188,12 +188,12 @@ export default function AddSong() {
                   </div>
                 )}
               </div>
-              <button className="mb lilac">Check song</button>
+              <button className="btn">Check song</button>
             </form>
             <section className="ms-panel" aria-labelledby="s3">
               <h2 id="s3">Or use a music file</h2>
               <p>MusicXML (.musicxml, .mxl) or MIDI (.mid) from a notation app.</p>
-              <button type="button" className="mb" onClick={() => file.current?.click()}><FileMusic size={18} aria-hidden /><span>Choose file</span></button>
+              <button type="button" className="btn ghost" onClick={() => file.current?.click()}><FileMusic size={18} aria-hidden /><span>Choose file</span></button>
               <input ref={file} type="file" hidden aria-label="Choose a music file" accept=".musicxml,.mxl,.xml,.mid,.midi,audio/midi" onChange={(e) => { void pickFile(e.target.files?.[0]); e.target.value = '' }} />
               <p className="ms-flag" role="alert">{error}</p>
             </section>

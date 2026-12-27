@@ -232,7 +232,7 @@ C4 | C#4+C#5:1 E4:0.5 F#4:0.5 G#4:0.5 A4:0.5 /
 F4 | D5:0.5 C#5:0.5 B4:0.5 C#5:0.5 B4:0.5 A4:0.5 / F#4:2 G#4:1 /
 F4 | C#5:0.5 B4:0.5 A4:0.5 B4:0.5 A4:0.5 G#4:0.5 / F#4:3 /
 F4 | D5:0.5 C#5:0.5 B4:0.5 C#5:0.5 B4:0.5 A4:0.5 / F#4:2 G#4:1 /
-D4 | C#5:1 E4:1 E#4:1 / F#4:1 A4:1 C#5:1 /
+D4 | C#5+C#4:1 E4:1 E#4:1 / F#4:1 A4:1 C#5:1 /
 A4 | F#5:0.5 E5:0.5 D5:0.5 E5:0.5 D5:0.5 C#5:0.5 / B4:3 /
 A4 | G#5:0.5 F#5:0.5 E5:0.5 D5:0.5 C#5:0.5 B4:0.5 / A4:3 /
 C4 | F#4:0.5 G#4:0.5 F#4:0.5 G#4:0.5 A4:1 /
@@ -248,7 +248,7 @@ C4 | C#4:0.5 F#4:0.5 G#4:0.5 A4:0.5 G#4:0.5 F#4:0.5 / D4:3 /
 
 Rules:
 - Each line after the first three is one keyboard picture showing 8 white keys. It starts with the lowest white key, then |, then the notes in playing order.
-- Every note on a line must fit on those 8 white keys, or on a black key between two of them. If it doesn't fit, start a new line.
+- Every tune note on a line must fit on those 8 white keys, or on a black key between two of them. If it doesn't fit, start a new line. This rule is only for the tune note: a note added with + can sit off the keys.
 - Aim for one or two bars per line, and no more than 8 notes.
 - A note is name:length. Length is in quarter notes (crotchets), so an eighth note is 0.5 and a dotted half note is 3.
 - C4 is middle C. Apply the key signature and any accidentals, and write sharps and flats out in full, such as F#4 or Bb4. Keep the spelling in the score, such as E#4.

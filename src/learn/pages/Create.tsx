@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IDEAS } from '../lib/ideas'
 import { useLearn } from '../store'
-import { Card } from '../components'
+import { Card, Title } from '../components'
 import { buildLanguageCourse, languageLabel, LANGUAGES } from '../lib/phrasebook'
 import { cleanTranscript, isYouTubeUrl, MAX_TRANSCRIPT_CHARS, normaliseUrl } from '../lib/extract'
 import { normalizeCourse } from '../lib/normalize'
@@ -138,7 +138,7 @@ export default function Create() {
   if (!chosen) {
     return (
       <div className="create">
-        <h1>Learn Anything</h1>
+        <h1>Learn <em>Anything</em></h1>
         <p className="muted">Pick what to learn. Claude builds the lessons, or grab a ready made phrase course.</p>
 
         <div className="tabs">
@@ -162,7 +162,7 @@ export default function Create() {
         <Link to="/create" className="icon-btn cat-back" aria-label="Back to choices">
           ‹
         </Link>
-        <h1>{chosen.label}</h1>
+        <h1><Title text={chosen.label} /></h1>
       </div>
 
       <Card>

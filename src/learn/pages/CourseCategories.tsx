@@ -37,7 +37,7 @@ export default function CourseCategories() {
   return (
     <div className="courses">
       <div className="row-between">
-        <h1>My Courses</h1>
+        <h1>My <em>Courses</em></h1>
         {courses.length > 0 && (
           <Link to="/create" className="btn green small-btn">
             + New
@@ -59,7 +59,7 @@ export default function CourseCategories() {
       {courses.length === 0 ? (
         <Card className="empty">
           <div className="big-emoji">📚</div>
-          <h2>No Courses Yet</h2>
+          <h2>No Courses <em>Yet</em></h2>
           <p className="muted">Make one from a PDF, a topic or a link and it will show up here.</p>
           <Link to="/create" className="btn green">
             Create a course
@@ -86,11 +86,11 @@ export default function CourseCategories() {
                     <div className="grow">
                       <div className="row-between">
                         <strong>{titleCase(c.title)}</strong>
-                        {isActive && <span className="pill">Learning</span>}
                       </div>
                       <div className="tiny muted">
                         {c.units.length} units · {cp.total} lessons
                       </div>
+                      {isActive && <span className="pill">Learning</span>}
                       <div className="row-between tiny">
                         <ProgressBar value={cp.ratio} color={ragOf(cp.ratio)} height={10} label={`${c.title} progress`} />
                         <span className={`pct rag-text ${ragOf(cp.ratio)}`}>{Math.round(cp.ratio * 100)}%</span>
@@ -128,7 +128,7 @@ export default function CourseCategories() {
         </div>
         )}
         <button className="btn ghost wide archive-link" onClick={() => navigate('/courses/archive')}>
-          📦 Archive{archivedIds.length ? ` (${archivedIds.length})` : ''}
+          Archive{archivedIds.length ? ` (${archivedIds.length})` : ''}
         </button>
         </>
       )}

@@ -26,7 +26,7 @@ export default function Gate() {
     return (
       <Card className="empty">
         <div className="big-emoji">🎉</div>
-        <h2>Goal Smashed</h2>
+        <h2>Goal <em>Smashed</em></h2>
         <p className="muted">
           You did {done} {done === 1 ? 'lesson' : 'lessons'} today. {target ? `${name} is yours.` : 'Enjoy your break.'}
         </p>
@@ -46,7 +46,7 @@ export default function Gate() {
   return (
     <Card className="empty">
       <div className="big-emoji">🔒</div>
-      <h2>Stay Focused</h2>
+      <h2>Stay <em>Focused</em></h2>
       <p className="muted">
         Do {left} more {left === 1 ? 'lesson' : 'lessons'} to open {name}.
       </p>

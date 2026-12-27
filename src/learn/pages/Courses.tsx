@@ -37,11 +37,11 @@ export default function Courses() {
           <div className="grow">
             <div className="row-between">
               <strong>{titleCase(c.title)}</strong>
-              {active && <span className="pill">Learning</span>}
             </div>
             <div className="tiny muted">
               {c.units.length} units · {cp.total} lessons
             </div>
+            {active && <span className="pill">Learning</span>}
             <div className="row-between tiny">
               <ProgressBar value={cp.ratio} color={ragOf(cp.ratio)} height={10} label={`${c.title} progress`} />
               <span className={`pct rag-text ${ragOf(cp.ratio)}`}>{Math.round(cp.ratio * 100)}%</span>
@@ -53,7 +53,7 @@ export default function Courses() {
             <div className="archive-confirm">
               <span className="small muted">Delete this course and all its progress?</span>
               <button className="btn red wide" onClick={() => (deleteCourse(c.id), setConfirmId(null))}>
-                🗑 Delete Course
+                Delete Course
               </button>
               <button className="btn ghost wide" onClick={() => setConfirmId(null)}>
                 Cancel
@@ -61,7 +61,7 @@ export default function Courses() {
             </div>
           ) : (
             <button className="btn ghost wide danger-text archive-delete" onClick={() => setConfirmId(c.id)}>
-              🗑 Delete Course
+              Delete Course
             </button>
           ))}
       </Card>
@@ -88,7 +88,7 @@ export default function Courses() {
       {isArchive && shelf.length === 0 && (
         <Card className="empty">
           <div className="big-emoji">📦</div>
-          <h2>Archive is Empty</h2>
+          <h2>Archive is <em>Empty</em></h2>
           <p className="muted">Courses you add to the archive show up here.</p>
         </Card>
       )}
@@ -106,7 +106,7 @@ export default function Courses() {
 
       {shelf.length > 0 && (
         <>
-          {!isArchive && <h2 className="section-title">📦 Archive</h2>}
+          {!isArchive && <h2 className="section-title">Archive</h2>}
           <p className="tiny muted archive-note">Finished courses. Tap one to bring it back.</p>
           <div className="course-list">{shelf.map((c) => row(c, true))}</div>
         </>

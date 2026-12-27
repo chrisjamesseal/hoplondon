@@ -23,7 +23,7 @@ export default function ExtendCourse() {
     return (
       <Card className="empty">
         <div className="big-emoji">🤔</div>
-        <h2>Course Not Found</h2>
+        <h2>Course Not <em>Found</em></h2>
         <Link to="/courses" className="btn green">
           Back to courses
         </Link>

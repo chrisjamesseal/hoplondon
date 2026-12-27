@@ -28,7 +28,7 @@ export default function Achievements() {
         <ProgressBar value={earned.length / total} color="gold" label="Achievements earned" />
       </Card>
 
-      <h2 className="section-title">To Aim For</h2>
+      <h2 className="section-title">To Aim <em>For</em></h2>
       <Card>
         <div className="badges">
           {aims.length === 0 && <p className="muted">Every level earned. Legend.</p>}

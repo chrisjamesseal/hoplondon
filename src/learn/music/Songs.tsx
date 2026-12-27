@@ -50,8 +50,8 @@ function MySong({ song, onDelete }: { song: SavedSong; onDelete: () => void }) {
         <label htmlFor={`t-${song.id}`}>Song name</label>
         <input id={`t-${song.id}`} name="title" defaultValue={title} autoComplete="off" maxLength={80} autoFocus />
         <div className="ms-actions">
-          <button className="mb lilac">Save name</button>
-          <button type="button" className="mb" onClick={() => setEditing(false)}>Cancel</button>
+          <button className="btn">Save name</button>
+          <button type="button" className="btn ghost" onClick={() => setEditing(false)}>Cancel</button>
         </div>
       </form>
     )
@@ -105,7 +105,7 @@ export default function Songs() {
         <p className="eyebrow">Piano</p>
         <h1>Play it, <em>note by note.</em></h1>
         <p className="lede">Pick a song and prop your phone on the piano. Leap shows the next key and moves on when it hears you play it.</p>
-        <Link to="/music/add" className="mb lilac big"><Plus size={20} strokeWidth={2.5} aria-hidden /><span>Add song</span></Link>
+        <Link to="/music/add" className="btn big"><Plus size={20} strokeWidth={2.5} aria-hidden /><span>Add song</span></Link>
       </header>
 
       <section className="ms-wrap" aria-labelledby="mine">
@@ -141,8 +141,8 @@ export default function Songs() {
                     <span className="ms-row-title">{f.theme}</span>
                     <span className="ms-row-meta">{f.film}</span>
                     <span className="ms-badge">{f.out ? 'In cinemas now' : `In cinemas ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: when.getFullYear() === today.getFullYear() ? undefined : 'numeric' }).format(when)}`}</span>
-                    {have ? <Link className="mb lilac" to={`/music/play/${have.id}`}><Play size={18} aria-hidden /><span>Play it</span></Link>
-                      : <Link className="mb lilac" to={`/music/add?film=${f.id}`} aria-label={`Add ${f.theme}`}><Plus size={18} strokeWidth={2.5} aria-hidden /><span>Add this tune</span></Link>}
+                    {have ? <Link className="btn" to={`/music/play/${have.id}`}><Play size={18} aria-hidden /><span>Play it</span></Link>
+                      : <Link className="btn" to={`/music/add?film=${f.id}`} aria-label={`Add ${f.theme}`}><Plus size={18} strokeWidth={2.5} aria-hidden /><span>Add this tune</span></Link>}
                   </li>
                 )
               })}
@@ -167,8 +167,8 @@ export default function Songs() {
           <h2 className="ms-gap">Keep your songs safe</h2>
           <p className="ms-quiet">Your songs are saved on this phone only, and Safari can clear them. Save a backup now and then.</p>
           <div className="ms-actions">
-            <button className="mb" onClick={backUp}><Download size={18} aria-hidden /><span>Back up songs</span></button>
-            <button className="mb" onClick={() => file.current?.click()}><Upload size={18} aria-hidden /><span>Restore songs</span></button>
+            <button className="btn ghost" onClick={backUp}><Download size={18} aria-hidden /><span>Back up songs</span></button>
+            <button className="btn ghost" onClick={() => file.current?.click()}><Upload size={18} aria-hidden /><span>Restore songs</span></button>
             <input ref={file} type="file" accept=".json,application/json" hidden aria-label="Choose a songs backup" onChange={(e) => { void bringBack(e.target.files?.[0]); e.target.value = '' }} />
           </div>
           <p className="ms-quiet" aria-live="polite">{note}</p>
@@ -179,7 +179,7 @@ export default function Songs() {
         {gone && (
           <div>
             <span>Song deleted</span>
-            <button className="mb lilac" onClick={() => { insert(gone.song, gone.at); setGone(null) }}>Undo</button>
+            <button className="btn" onClick={() => { insert(gone.song, gone.at); setGone(null) }}>Undo</button>
           </div>
         )}
       </div>

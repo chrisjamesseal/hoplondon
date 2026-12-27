@@ -25,7 +25,7 @@ export default function RewriteCourse() {
     return (
       <Card className="empty">
         <div className="big-emoji">🤔</div>
-        <h2>Course Not Found</h2>
+        <h2>Course Not <em>Found</em></h2>
         <Link to="/courses" className="btn green">
           Back to courses
         </Link>
@@ -76,7 +76,7 @@ export default function RewriteCourse() {
         <Link to="/" className="icon-btn cat-back" aria-label="Back">
           ‹
         </Link>
-        <h1>Rewrite Course</h1>
+        <h1>Rewrite <em>Course</em></h1>
       </div>
       <p className="muted">
         Tell Claude what to fix in {course.emoji} {titleCase(course.title)}. Your progress is kept.
