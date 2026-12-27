@@ -153,7 +153,6 @@ button.kb-col.on span { color: var(--ink); }
 .mp-stick { position: sticky; top: 0; z-index: 4; background: var(--cream); border-bottom: 2px solid var(--stone); }
 .mp-now { max-width: 760px; margin: 0 auto; padding: 12px 16px 8px; }
 .mp-main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 16px 24px; }
-.mp-next { padding-top: 16px; display: grid; gap: 18px; }
 .mp-tune { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: var(--panel); }
 .mp-bar {
   position: sticky; bottom: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; background: var(--cream); border-top: 2px solid var(--stone);
@@ -307,7 +306,24 @@ button.kb-col.on span { color: var(--ink); }
 @media (orientation: landscape) and (max-height: 500px) { .mp-now .mp-say { margin-bottom: 8px; padding-block: 4px; } }
 /* The keys have the same space above (for the arrow) as below (for Middle C) */
 .mp-whole { margin-top: 16px; padding: 14px 16px 12px; border-radius: 16px; background: var(--panel); }
-/* With no keyboards coming up, the panel sits in the middle of the gap */
-.mp-main { display: flex; flex-direction: column; }
-.mp-main:not(:has(.mp-next)) { padding-block: 16px; }
-.mp-main:not(:has(.mp-next)) .mp-whole { margin-block: auto; }
+/* The panel sits in the middle of the gap */
+.mp-main { display: flex; flex-direction: column; padding-block: 16px; }
+.mp-main .mp-whole { margin-block: auto; }
+
+/* The whole track, out of the way behind a button */
+.mp-notes { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-right: -8px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.mp-notes:hover { background: var(--panel); }
+.mp-sheet { width: 100%; max-width: 760px; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 20px 20px 0 0; background: var(--cream); color: var(--ink); overscroll-behavior: contain; }
+.mp-sheet::backdrop { background: rgba(26, 26, 26, 0.5); }
+.mp-sheet[open] { animation: sheet-up 0.25s ease-out; }
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mp-sheet[open] { animation: none; } }
+.mp-sheet header { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 12px 8px 12px 16px; background: var(--cream); border-bottom: 2px solid var(--stone); }
+.mp-sheet h2 { margin: 0; }
+.mp-sheet header button { border: 0; background: none; }
+.mp-sheet ol { list-style: none; margin: 0; padding: 0 16px; }
+.mp-sheet > div > ol { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.mp-sheet > div > ol > li { padding: 16px 0; }
+.mp-sheet li p { display: flex; align-items: center; gap: 10px; min-height: 28px; margin: 0 0 6px; font-size: 15px; font-weight: 600; line-height: 20px; }
+.mp-sheet li p strong { padding: 4px 12px; border-radius: 14px; background: var(--lilac); font-size: 14px; font-weight: 600; }
+.mp-sheet .kb-notes { padding: 0; }

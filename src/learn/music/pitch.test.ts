@@ -96,6 +96,19 @@ describe('pitch', () => {
     for (let i = 0; i < noise.length; i++) (seed = (seed * 16807) % 2147483647, (noise[i] = 0.03 * (seed / 2147483647 - 0.5)))
     expect(run(noise)).toEqual([])
   })
+  it('ignores clicks and taps, whatever note it waits for', () => {
+    // A short burst with its own pitch, gone after about 15ms
+    const click = (f: number) => {
+      const out = silence(0.6)
+      for (let i = 0; i < 0.1 * SR; i++) out[i] = 0.3 * Math.exp(-i / SR / 0.008) * Math.sin((2 * Math.PI * f * i) / SR)
+      return out
+    }
+    for (let n = 0; n < 12; n++) {
+      const f = hz(72 + n)
+      expect(run(join(silence(0.3), click(f), click(f * 2)), [60 + n]), `${n}`).toEqual([])
+      expect(run(join(silence(0.3), click(f), tone(60 + n, 0.6)), [60 + n]), `${n}`).toEqual([60 + n])
+    }
+  })
 })
 
 describe('synced piano', () => {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, AudioLines, Ear, Mic, MicOff, Pause, Play, RotateCcw, SkipForward, Square, Undo2 } from 'lucide-react'
+import { ArrowLeft, AudioLines, Ear, ListMusic, Mic, MicOff, Pause, Play, RotateCcw, SkipForward, Square, Undo2, X } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { listen, playTune, releaseAudio, type Mic as MicHandle } from './audio'
 import { Keyboard } from './Keyboard'
@@ -40,6 +40,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
   const stopTune = useRef<(() => void) | null>(null)
   const tuning = useRef(0)
   const cents = useRef<number[]>([])
+  const sheet = useRef<HTMLDialogElement>(null)
   const bars = useRef<HTMLSpanElement>(null)
   const resume = useRef(false) // the microphone was on before Hear it, so it comes back afterwards
   const turn = useRef(0) // goes up on every start and stop, so a late microphone answer is dropped
@@ -285,8 +286,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
     )
   }
 
-  const shown = [...new Set(steps.map((s) => s.kb))]
-  const upNext = shown.slice(shown.indexOf(cur.kb) + 1, shown.indexOf(cur.kb) + 3)
+  const kbs = [...new Set(all.map((s) => s.kb))]
   return (
     <div className="mp">
       <div className="mp-stick">
@@ -296,6 +296,10 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
           <h1>{song.title}</h1>
           <p className="mp-where">{lesson ? <><strong>Step {place!.step + 1} of {course.length}</strong> {lesson.title}</> : <>Note {Math.min((heardAt ?? at) + 1, steps.length)} of {steps.length}</>}</p>
         </div>
+        <button className="mp-notes" onClick={() => {
+          sheet.current?.showModal()
+          sheet.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'center' })
+        }}><ListMusic size={20} aria-hidden /><span>Notes</span></button>
         {place && (
           <div className="mp-prog" role="progressbar" aria-label="Steps done" aria-valuemin={0} aria-valuemax={course.length} aria-valuenow={place.done.length}>
             <i style={{ width: `${(place.done.length / course.length) * 100}%` }} />
@@ -326,12 +330,24 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
           </div>
         )}
         <div className="mp-whole"><WholePiano midi={memory && wrong === null ? null : cur.midis[0]} from={song.keyboards[cur.kb].first.midi} /></div>
-        {upNext.length > 0 && (
-          <section className="mp-next" aria-label="Coming up">
-            {upNext.map((k) => <Keyboard key={k} kb={song.keyboards[k]} at={-1} />)}
-          </section>
-        )}
       </main>
+
+      <dialog ref={sheet} className="mp-sheet" aria-labelledby="notes" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
+        <div>
+          <header>
+            <h2 id="notes">All <em>Notes</em></h2>
+            <button className="mp-back" onClick={() => sheet.current?.close()} aria-label="Close"><X size={22} aria-hidden /></button>
+          </header>
+          <ol>
+            {kbs.map((k) => (
+              <li key={k} aria-current={k === cur.kb || undefined}>
+                <p>Bar {song.keyboards[k].notes[0].bar + 1}{k === cur.kb && <strong>You’re here</strong>}</p>
+                <Keyboard kb={song.keyboards[k]} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      </dialog>
 
       <footer className="mp-bar">
         <div className="mp-tools">

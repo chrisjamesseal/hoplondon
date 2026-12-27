@@ -85,6 +85,21 @@ export function spectrum(buf: Float32Array): Float32Array {
   return out
 }
 
+/** How strong one frequency is in a short slice */
+function strength(x: Float32Array, sr: number, hz: number): number {
+  let re = 0
+  let im = 0
+  for (let i = 0; i < x.length; i++) {
+    const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / x.length)
+    re += w * x[i] * Math.cos((2 * Math.PI * hz * i) / sr)
+    im += w * x[i] * Math.sin((2 * Math.PI * hz * i) / sr)
+  }
+  return (4 * Math.hypot(re, im)) / x.length
+}
+
+/** How much of a note must be left just after the press, for it to be a note and not a click */
+const LASTS = 0.5
+
 export type Heard = { midi: number; cents: number }
 
 const midiToHz = (m: number) => 440 * 2 ** ((m - 69) / 12)
@@ -111,6 +126,8 @@ export class NoteDetector {
   private since = 99
   private open = false
   private before: Float32Array | null = null
+  /** The sound of the press itself, to tell a note that rings on from a click that is over at once */
+  private onset: Float32Array | null = null
   private cand = -1
   private run = 0
   private match = 0
@@ -137,6 +154,9 @@ export class NoteDetector {
       this.run = this.match = 0
       this.before = this.specs[Math.max(0, this.specs.length - 4)]
     }
+    if (this.since === 2) this.onset = buf.slice(-2048)
+    // Nearly silent again straight after the press: that was a click or a tap, not a key
+    if (this.open && this.since === 4 && rmsOf(buf.subarray(buf.length - 2048)) < 0.3 * rmsOf(this.onset!)) this.open = false
     const p = level < this.gate ? null : yin(this.since < 5 ? buf.subarray(buf.length - 2048) : buf, sr, this.since < 5 ? 120 : 60)
     this.pitch = p
     // Give a press a third of a second to become clear
@@ -151,12 +171,12 @@ export class NoteDetector {
     this.cand = clear ? midi : -1
     const right = this.expect === null || midi % 12 === this.expect
 
-    if (this.run >= 3 && right && this.grew(spec, sr, midi)) return this.name(midi, cents)
+    if (this.run >= 3 && right && this.grew(spec, sr, midi) && this.lasts(buf, sr, midi)) return this.name(midi, cents)
     const found = this.expect === null ? null : this.find(spec, sr, clear ? midi : null)
     this.match = found === null ? 0 : this.match + 1
-    if (this.match >= 2 && this.since >= 4) return this.name(found!, 0)
+    if (this.match >= 2 && this.since >= 4 && this.lasts(buf, sr, found!)) return this.name(found!, 0)
     // Only call a note wrong once the right one has had its chance
-    if (this.run >= 4 && this.since >= 7 && !right && (this.struck || midi !== this.last) && this.grew(spec, sr, midi)) return this.name(midi, cents)
+    if (this.run >= 4 && this.since >= 7 && !right && (this.struck || midi !== this.last) && this.grew(spec, sr, midi) && this.lasts(buf, sr, midi)) return this.name(midi, cents)
     return null
   }
 
@@ -204,6 +224,13 @@ export class NoteDetector {
   private grew(spec: Float32Array, sr: number, midi: number): boolean {
     if (this.struck && midi === this.last) return true // the same key again, struck before it had faded
     return [0, 12, 19].some((h) => this.at(spec, sr, midi + h) > 1.3 * this.at(this.before!, sr, midi + h) + this.gate * 0.1)
+  }
+
+  /** True when the note still rings after the press. A click, a tap or a knock has gone by then */
+  private lasts(buf: Float32Array, sr: number, midi: number): boolean {
+    if (this.since < 4) return false
+    const tone = (x: Float32Array) => [0, 12, 19].reduce((sum, h) => sum + strength(x, sr, midiToHz(midi + h + this.off(midi + h))), 0)
+    return tone(buf.subarray(buf.length - 2048)) > LASTS * tone(this.onset!)
   }
 
   /** Looks for the expected note among the sounds that grew with this press */
