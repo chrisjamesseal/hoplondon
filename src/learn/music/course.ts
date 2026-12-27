@@ -1,7 +1,7 @@
 import { isPlayed, type Song } from './song'
 
-/** One step on the way to knowing a song: hear it, learn a part (three rounds with help, the last from memory), play it all */
-export type CourseStep = { kind: 'listen' | 'learn' | 'song'; kbs: number[]; title: string; goal: number }
+/** One step on the way to knowing a song: hear it, repeat a part with the next key lit, play two parts from memory, play it all */
+export type CourseStep = { kind: 'listen' | 'learn' | 'memory' | 'song'; kbs: number[]; title: string; goal: number }
 
 /** Builds the course from the song's own keyboards. Each one is a part to learn */
 export function courseOf(song: Song): CourseStep[] {
@@ -14,7 +14,12 @@ export function courseOf(song: Song): CourseStep[] {
   })
   return [
     { kind: 'listen', kbs: all, title: 'Listen to the Song', goal: 1 },
-    ...parts.map((kb, i): CourseStep => ({ kind: 'learn', kbs: [kb], title: `Part ${i + 1}`, goal: 4 })),
+    ...parts.flatMap((kb, i): CourseStep[] => {
+      const learn: CourseStep = { kind: 'learn', kbs: [kb], title: `Part ${i + 1}`, goal: 3 }
+      // Memory comes after every second part, so there is plenty of repeating first
+      if (i % 2) return [learn, { kind: 'memory', kbs: [parts[i - 1], kb], title: `Parts ${i} and ${i + 1}`, goal: 2 }]
+      return i === parts.length - 1 ? [learn, { kind: 'memory', kbs: [kb], title: `Part ${i + 1}`, goal: 2 }] : [learn]
+    }),
     ...(all.length > 1 ? [{ kind: 'song', kbs: all, title: 'Play the Full Song', goal: 1 } as const] : []),
   ]
 }
@@ -29,8 +34,12 @@ const key = (id: string) => `leap-learn:${id}`
 export function savedPlace(id: string, steps: CourseStep[]): Place {
   try {
     const p = JSON.parse(localStorage.getItem(key(id)) ?? 'null') as (Place & { v?: number }) | null
-    // Places saved before version 2 counted different steps
-    if (p?.v === 2 && p.step < steps.length) return { step: p.step, clean: p.clean, done: p.done.filter((d) => d < steps.length) }
+    if (p?.v === 2) {
+      // Version 2 had no memory steps
+      const now = steps.flatMap((s, i) => (s.kind === 'memory' ? [] : [i]))
+      return { step: now[p.step] ?? 0, clean: 0, done: p.done.flatMap((d) => now[d] ?? []) }
+    }
+    if (p?.v === 3 && p.step < steps.length) return { step: p.step, clean: p.clean, done: p.done.filter((d) => d < steps.length) }
   } catch {
     // Starts from the first step
   }
@@ -39,7 +48,7 @@ export function savedPlace(id: string, steps: CourseStep[]): Place {
 
 export function savePlace(id: string, p: Place) {
   try {
-    localStorage.setItem(key(id), JSON.stringify({ ...p, v: 2 }))
+    localStorage.setItem(key(id), JSON.stringify({ ...p, v: 3 }))
   } catch {
     // Not remembered, still works
   }

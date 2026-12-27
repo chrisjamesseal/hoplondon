@@ -58,7 +58,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
   const cur = steps[Math.min(heardAt ?? at, steps.length - 1)]
   const lesson = place && course[place.step]
   const listening = lesson?.kind === 'listen'
-  const memory = lesson?.kind === 'learn' && place!.clean === lesson.goal - 1 && mode !== 'tune'
+  const memory = lesson?.kind === 'memory' && mode !== 'tune'
 
   const stopAll = () => {
     turn.current++
@@ -103,7 +103,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
       return go(0)
     }
     if (p.clean + 1 < step.goal) {
-      setCheer(step.kind === 'learn' && p.clean + 2 === step.goal ? 'Good, Now from Memory' : 'Good, Go Again')
+      setCheer('Good, Go Again')
       put({ ...p, clean: p.clean + 1 })
       return go(0)
     }
@@ -117,7 +117,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
       return put({ step: 0, clean: 0, done })
     }
     open({ step: p.step + 1, clean: 0, done }, true)
-    setCheer(course[p.step].kind === 'listen' ? 'Your Turn' : 'Step Done')
+    setCheer(course[p.step].kind === 'listen' ? 'Your Turn' : course[p.step + 1].kind === 'memory' ? 'Now from Memory' : 'Step Done')
   }
   const go = (i: number): void => {
     if (now.current.place && i >= now.current.steps.length) return endRun(now.current.place)
@@ -383,7 +383,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
   function task() {
     if (listening) return mode === 'tune' ? 'Listen and Watch the Keys' : 'Press Play It'
     if (memory) return `Play Note ${cur.n + 1} from Memory`
-    return lesson && lesson.kind !== 'learn' ? 'Play It Through' : 'Follow the Lilac Key'
+    return lesson?.kind === 'song' ? 'Play It Through' : 'Follow the Lilac Key'
   }
 
   function stopTuneOnly() {

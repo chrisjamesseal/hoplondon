@@ -19,6 +19,11 @@ describe('course', () => {
     const { song } = parseSong(LIBRARY.find((l) => l.id === 'mountain-king')!.text)
     expect(courseOf(song).filter((s) => s.kind === 'learn').length).toBeLessThan(song.keyboards.length)
   })
+  it('repeats two parts with help before asking for them from memory', () => {
+    const steps = courseOf(parseSong(LIBRARY.find((l) => l.id === 'fur-elise')!.text).song)
+    expect(steps.map((s) => s.kind).join(' ')).toBe('listen learn learn memory learn learn memory learn learn memory song')
+    for (const l of LIBRARY) expect(courseOf(parseSong(l.text).song).findIndex((s) => s.kind === 'memory'), l.id).toBeGreaterThanOrEqual(2)
+  })
   it('forgives one slip, and a few in a long run', () => {
     expect([isClean(1, 5), isClean(2, 5), isClean(2, 24), isClean(3, 24)]).toEqual([true, false, true, false])
   })

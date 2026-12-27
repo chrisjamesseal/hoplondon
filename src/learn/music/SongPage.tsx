@@ -7,7 +7,7 @@ import { musicHome } from './origin'
 import { isPlayed, type Song } from './song'
 import { usePiano } from './store'
 
-const WHAT = { listen: 'Hear It Played', learn: 'With Help, Then from Memory', song: 'Start to Finish' }
+const WHAT = { listen: 'Hear It Played', learn: 'Follow the Lilac Key', memory: 'From Memory', song: 'Start to Finish' }
 
 /** Everything you choose before playing, so the screen with the piano only has the piano */
 function Start({ id, song }: { id: string; song: Song }) {
@@ -31,7 +31,7 @@ function Start({ id, song }: { id: string; song: Song }) {
         <button type="button" className={full ? '' : 'on'} aria-pressed={!full} onClick={() => setFull(false)}>Step by step</button>
         <button type="button" className={full ? 'on' : ''} aria-pressed={full} onClick={() => setFull(true)}>Full song</button>
       </div>
-      <p className="lede">{full ? `All ${notes} notes, at your own pace.` : 'Hear it, learn each part, then play it all.'}</p>
+      <p className="lede">{full ? `All ${notes} notes, at your own pace.` : 'Repeat each part, then try from memory.'}</p>
       <Link className="btn big wide" to={full ? `${play}?full` : play}><Play size={20} aria-hidden /><span>{full ? 'Play the full song' : begun ? `Carry on with step ${place.step + 1}` : 'Start step 1'}</span></Link>
 
       {!full && (
