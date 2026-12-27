@@ -45,6 +45,12 @@ const WORD = /([\p{L}\p{M}][\p{L}\p{M}'’-]*)/u
 function Glossed({ text, gloss }: { text: string; gloss: Map<string, string> }) {
   const parts = text.split(WORD)
   const out: React.ReactNode[] = []
+  /** The comma or full stop after a hint stays on its line */
+  const hint = (at: number, end: number, word: string, meaning: string) => {
+    const [stop] = /^\S*/.exec(parts[end + 1] ?? '')!
+    if (stop) parts[end + 1] = parts[end + 1].slice(stop.length)
+    out.push(<span key={at} className="hint-keep"><HintWord word={word} meaning={meaning} />{stop}</span>)
+  }
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i]
     if (i % 2 === 0) {
@@ -60,7 +66,7 @@ function Glossed({ text, gloss }: { text: string; gloss: Map<string, string> }) 
       const phrase = parts.slice(i, end + 1).join('')
       const m = gloss.get(normKey(phrase))
       if (m) {
-        out.push(<HintWord key={i} word={phrase} meaning={m} />)
+        hint(i, end, phrase, m)
         i = end
         matched = true
         break
@@ -68,7 +74,8 @@ function Glossed({ text, gloss }: { text: string; gloss: Map<string, string> }) 
     }
     if (matched) continue
     const m = gloss.get(normKey(part))
-    out.push(m ? <HintWord key={i} word={part} meaning={m} /> : part)
+    if (m) hint(i, i, part, m)
+    else out.push(part)
   }
   return <>{out}</>
 }

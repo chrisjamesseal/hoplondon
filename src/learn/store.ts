@@ -6,7 +6,7 @@ import { buildLanguageCourse, languageLabel, LANGUAGES } from './lib/phrasebook'
 import { WEAK_CAP } from './lib/engage'
 import { applyFreeze, MAX_FREEZES } from './lib/freeze'
 import { QUEST_BONUS_XP, questKey, questsFor } from './lib/quests'
-import { bumpStreak, dayKey, lessonsOn, MAX_HEARTS, regenHearts } from './lib/gamify'
+import { bumpStreak, dayKey, lessonsOn, MAX_HEARTS, quizKey, regenHearts } from './lib/gamify'
 
 interface LearnState {
   courses: Course[]
@@ -249,7 +249,7 @@ export const useLearn = create<LearnState>()(
     }),
     {
       name: 'leap-v1',
-      version: 8,
+      version: 9,
       migrate: (persisted, version) => {
         // v1 stored a Claude API key; drop it
         const { apiKey: _drop, ...rest } = (persisted ?? {}) as Record<string, unknown>
@@ -269,19 +269,19 @@ export const useLearn = create<LearnState>()(
         if (Array.isArray(rest.courses)) {
           rest.courses = (rest.courses as Course[]).map((c) => (c.id === DEMO_COURSE.id ? DEMO_COURSE : c))
         }
-        // v4 grew the travel phrase courses to 5 units, v6 to 15 phrases; carry progress over by lesson title
-        if (version < 6 && Array.isArray(rest.courses)) {
+        // v9 gave the travel phrase courses new phrases in place of repeats; carry progress over by title
+        if (version < 9 && Array.isArray(rest.courses)) {
           const progress = { ...((rest.progress ?? {}) as Record<string, LessonProgress>) }
           rest.courses = (rest.courses as Course[]).map((c) => {
             const lang = c.source.kind === 'language' ? LANGUAGES.find((l) => languageLabel(l) === c.source.label) : undefined
             if (!lang) return c
-            const fresh = { ...buildLanguageCourse(lang), id: c.id, createdAt: c.createdAt }
-            const newByTitle = new Map(fresh.units.flatMap((u) => u.lessons).reverse().map((l) => [l.title, l.id]))
-            // The old last round of phrases is now the middle one
-            const renamed: Record<string, string> = { 'Last five': 'Next five' }
-            for (const old of c.units.flatMap((u) => u.lessons)) {
-              const to = newByTitle.get(renamed[old.title] && !c.units.some((u) => u.lessons.some((l) => l.title === 'Next five')) ? renamed[old.title] : old.title)
-              if (to && progress[old.id]) progress[to] = progress[old.id]
+            const built = buildLanguageCourse(lang)
+            // Units the learner added stay as they are
+            const fresh = { ...built, id: c.id, createdAt: c.createdAt, level: c.level, units: [...built.units, ...c.units.filter((u) => (u.level ?? 1) > 1)] }
+            const ids = new Map(built.units.flatMap((u) => [[u.title, quizKey(u.id)], ...u.lessons.map((l) => [l.title, l.id])] as [string, string][]))
+            for (const [title, id] of c.units.flatMap((u) => [[u.title, quizKey(u.id)], ...u.lessons.map((l) => [l.title, l.id])] as [string, string][])) {
+              const to = ids.get(title)
+              if (to && progress[id]) progress[to] = progress[id]
             }
             return fresh
           })

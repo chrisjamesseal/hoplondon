@@ -1,6 +1,6 @@
-import { Flame, Heart, House, Library, Map as MapIcon, Music, UserRound } from 'lucide-react'
+import { ChevronLeft, Flame, Heart, House, Library, Map as MapIcon, Music, UserRound } from 'lucide-react'
 import { useEffect } from 'react'
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Frog } from './Frog'
 import { useLearn } from './store'
 import { setPlayInSilent } from './lib/sound'
@@ -36,11 +36,19 @@ const NAV = [
 ]
 
 /** Hearts sit at the top right of the page. Courses and Profile don't show them. */
-function HeartsRow() {
+/** Where Back goes from a course: the last page that led to it */
+let courseFrom = '/courses'
+
+function HeartsRow({ back }: { back?: boolean }) {
   const hearts = useLearn((s) => s.hearts)
   const streak = useLearn((s) => liveStreak(s.streak, s.lastActiveDay, dayKey()))
   return (
     <div className="hearts-row">
+      {back && (
+        <Link to={courseFrom} className="icon-btn row-back" aria-label="Back">
+          <ChevronLeft size={24} strokeWidth={2} aria-hidden />
+        </Link>
+      )}
       <span title="Streak" className="streak-chip"><Flame size={20} strokeWidth={2} aria-hidden /> <span className="sr-only">Streak </span>{streak}</span>
       <span title="Hearts" className="hearts-chip"><Heart size={20} strokeWidth={2} aria-hidden /> <span className="sr-only">Hearts </span>{hearts}</span>
     </div>
@@ -54,6 +62,10 @@ export default function LearnApp() {
   const location = useLocation()
   const { pathname } = location
   const inLesson = /^\/(lesson|practice|review|quiz|jump)/.test(pathname)
+
+  useEffect(() => {
+    if (pathname === '/' || pathname.startsWith('/courses')) courseFrom = pathname
+  }, [pathname])
 
   useEffect(() => {
     syncHearts()
@@ -120,7 +132,7 @@ export default function LearnApp() {
       </nav>
       <div className="content">
         <main className="page">
-          {!/^\/(courses|profile|create|music|$)/.test(pathname) && <HeartsRow />}
+          {!/^\/(courses|profile|create|music|$)/.test(pathname) && <HeartsRow back={pathname === '/path'} />}
           <div key={pathname} className="route-fade">
           <Routes>
             <Route path="/" element={<Home />} />

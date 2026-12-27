@@ -92,7 +92,8 @@ If the course teaches a language
 - Add "lang" at the top level: the speech code for the language, such as "de-DE" or "es-ES".
 - 8 to 12 units, each with 3 or 4 lessons. Start with survival phrases and build to simple conversations.
 - Every lesson introduces 2 to 4 new phrases in "phrases". Each has "text", "say" (easy pronunciation for an English speaker), "meaning", and "words": the meaning of each word or short chunk, in order, so learners see how the phrase is built.
-- Repeat earlier phrases often in later lessons, in new combinations and new question types, so each phrase comes back many times. Some lessons can be pure review.
+- Every lesson must bring something new: new phrases in a new situation. Never make a second version of an earlier lesson, such as the same phrases "by ear", and never list a phrase in "phrases" twice in the course. Bring earlier phrases back only inside questions, joined with new ones.
+- Mix question types inside each lesson: what it means, how you say it, listening, choosing the right phrase for a situation, and an "order" exercise that builds a phrase from its words.
 - Wrong options must look like the right answer: same language, similar length and word count, same kind of phrase. Never put a one word answer next to a full sentence, or a question next to a greeting.
 - Include listening questions: an mcq whose "audio" is the foreign phrase to read aloud, with "prompt": "Listen. What does it mean?".
 - The phrases are the lesson. The app shows them first, as cards. Leave out "why" and "terms", and use 0 to 2 "teach" cards.

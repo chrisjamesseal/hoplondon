@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useActiveCourse, useLearn } from '../store'
 import { flatLessons, nextStep, quizKey, stepDone, stepUnlocked } from '../lib/gamify'
-import { Check, Crown, Lock, Sprout, Trophy } from 'lucide-react'
+import { BookOpen, Check, Crown, Lock, Sprout, Trophy } from 'lucide-react'
 import { iconFor } from '../lib/icons'
 import { plainText } from './RichText'
 import { Card, CourseTile, IconTile, ProgressBar, Title } from '../components'
@@ -111,6 +111,11 @@ export default function Path() {
         <CourseTile course={course} size="lg" />
         <span><Title text={titleCase(course.title)} /></span>
       </h1>
+      {course.lang && (
+        <Link to="/phrasebook" state={{ from: '/path' }} className="btn ghost path-phrases">
+          <BookOpen size={20} strokeWidth={2} aria-hidden /> All phrases
+        </Link>
+      )}
 
       {course.units.map((unit, ui) => {
         const colour = COLOURS[ui % COLOURS.length]

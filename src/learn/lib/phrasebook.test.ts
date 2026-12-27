@@ -14,11 +14,11 @@ describe('phrasebook', () => {
     expect(course.lang).toBe(lang.lang)
     expect(course.units).toHaveLength(5)
     const lessons = course.units.flatMap((u) => u.lessons)
-    expect(lessons).toHaveLength(20)
-    // Every phrase is taught, and comes back in later lessons
+    expect(lessons).toHaveLength(17)
+    // Every phrase is taught, and none is taught twice
     const taught = lessons.flatMap((l) => l.phrases ?? []).map((p) => p.text)
-    expect(new Set(taught).size).toBe(15)
-    expect(taught.length).toBeGreaterThan(40)
+    expect(new Set(taught).size).toBe(MEANINGS.length)
+    expect(taught).toHaveLength(MEANINGS.length)
     for (const l of lessons) {
       expect(l.exercises.map((e) => e.type)).toEqual(expect.arrayContaining(['mcq', 'match']))
       for (const e of l.exercises) {
@@ -51,14 +51,20 @@ describe('phrasebook', () => {
     // Hello should be tested against goodbye and good night, so the answer is not obvious
     const es = LANGUAGES.find((l) => l.id === 'es')!
     const picks = similarIndexes(0, 2, (j) => es.entries[j][0])
-    expect(picks.sort()).toEqual([1, 14])
+    expect(picks.every((j) => [1, 14, 25].includes(j))).toBe(true)
     // Where is the station? sits with the other questions
-    expect(similarIndexes(12, 3, (j) => es.entries[j][0]).every((j) => [7, 8, 9].includes(j))).toBe(true)
+    expect(similarIndexes(12, 3, (j) => es.entries[j][0]).every((j) => [7, 8, 9, 22].includes(j))).toBe(true)
   })
 
   it('gives word by word meanings for multi word phrases', () => {
     const de = LANGUAGES.find((l) => l.id === 'de')!
     const phrase = buildLanguageCourse(de).units.flatMap((u) => u.lessons).flatMap((l) => l.phrases ?? []).find((p) => p.text === 'Wo ist die Toilette?')
     expect(phrase?.words?.map((w) => w.w)).toEqual(['Wo', 'ist', 'die', 'Toilette'])
+  })
+
+  it('builds longer phrases from their words, and only when the words make up the whole phrase', () => {
+    const orders = LANGUAGES.flatMap((l) => buildLanguageCourse(l).units.flatMap((u) => u.lessons).flatMap((x) => x.exercises)).flatMap((e) => (e.type === 'order' ? [e.items.join(' ')] : []))
+    expect(orders).toContain('Wann fährt der Zug ab')
+    expect(orders.length).toBeGreaterThan(30)
   })
 })

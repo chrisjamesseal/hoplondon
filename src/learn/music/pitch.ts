@@ -97,11 +97,38 @@ function strength(x: Float32Array, sr: number, hz: number): number {
   return (4 * Math.hypot(re, im)) / x.length
 }
 
+/** The strength and the angle of one frequency in the 2048 samples from `from` */
+function phasor(buf: Float32Array, from: number, sr: number, hz: number): [number, number] {
+  let re = 0
+  let im = 0
+  for (let i = 0; i < 2048; i++) {
+    const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / 2048)
+    const a = (2 * Math.PI * hz * (from + i)) / sr
+    re += w * buf[from + i] * Math.cos(a)
+    im -= w * buf[from + i] * Math.sin(a)
+  }
+  return [(4 * Math.hypot(re, im)) / 2048, Math.atan2(im, re)]
+}
+
 /** How much a slice of sound must gain over the 60ms before it to be a new press */
 const SPIKE = 0.2
 
 /** How much of a note must be left just after the press, for it to be a note and not a click */
 const LASTS = 0.5
+
+/** A piano string holds its pitch to within this many cents over a frame. A voice slides about far more */
+const STEADY = 20
+/** And this many times more when an older note beats against it */
+const BEATING = 3
+
+/** A struck string is at its loudest straight away. A voice keeps swelling */
+const SWELL = 1.3
+
+/** A struck string is at its loudest within this many frames */
+const LATE = 4
+
+/** Only call a note wrong when the last couple of seconds held at most one sound that wasn't a note */
+const CALM = 1.2
 
 export type Heard = { midi: number; cents: number }
 
@@ -134,6 +161,11 @@ export class NoteDetector {
   private before: Float32Array | null = null
   /** The sound of the press itself, to tell a note that rings on from a click that is over at once */
   private onset: Float32Array | null = null
+  /** The loudest slice since the press, and how many frames after it that came */
+  private top = 0
+  private topAt = 0
+  /** Goes up with every sound that turned out not to be a note, and fades over a couple of seconds. Talking keeps it up */
+  private doubt = 0
   private cand = -1
   private run = 0
   private match = 0
@@ -157,11 +189,18 @@ export class NoteDetector {
 
     const louder = level > low * 1.25 + this.gate * 0.3
     if (level > this.gate && this.sinceSpike < 3 && ((louder && this.since > 5) || (this.since > 9 && this.brighter(spec, sr)))) {
-      this.since = 0
+      this.close()
+      this.since = this.top = 0
       this.struck = level > low * 1.5 + this.gate * 0.3
       this.open = true
       this.run = this.match = 0
       this.before = this.specs[Math.max(0, this.specs.length - 4)]
+    }
+    this.doubt *= 0.985
+    if (this.since > 16) this.close()
+    if (level > this.top * 1.3) {
+      this.top = level
+      this.topAt = this.since
     }
     if (this.since === 2) this.onset = buf.slice(-2048)
     // Nearly silent again straight after the press: that was a click or a tap, not a key
@@ -180,13 +219,19 @@ export class NoteDetector {
     this.cand = clear ? midi : -1
     const right = this.expect === null || midi % 12 === this.expect
 
-    if (this.run >= 3 && right && this.grew(spec, sr, midi) && this.lasts(buf, sr, midi)) return this.name(midi, cents)
+    if (this.run >= 3 && right && this.grew(spec, sr, midi) && this.lasts(buf, sr, midi) && this.steady(buf, sr, midi)) return this.name(midi, cents)
     const found = this.expect === null ? null : this.find(spec, sr, clear ? midi : null)
     this.match = found === null ? 0 : this.match + 1
-    if (this.match >= 2 && this.since >= 4 && this.lasts(buf, sr, found!)) return this.name(found!, 0)
+    if (this.match >= 2 && this.since >= 4 && this.lasts(buf, sr, found!) && this.steady(buf, sr, found!)) return this.name(found!, 0)
     // Only call a note wrong once the right one has had its chance
-    if (this.run >= 4 && this.since >= 7 && !right && (this.struck || midi !== this.last) && this.grew(spec, sr, midi) && this.lasts(buf, sr, midi)) return this.name(midi, cents)
+    if (this.run >= 4 && this.since >= 7 && !right && this.doubt < CALM && (this.struck || midi !== this.last) && this.grew(spec, sr, midi) && this.lasts(buf, sr, midi) && this.steady(buf, sr, midi)) return this.name(midi, cents)
     return null
+  }
+
+  /** Gives up on a press that never became a note */
+  private close() {
+    if (this.open) this.doubt++
+    this.open = false
   }
 
   /** What this key is out of tune by, in semitones */
@@ -253,6 +298,30 @@ export class NoteDetector {
     if (this.since < 4) return false
     const tone = (x: Float32Array) => [0, 12, 19].reduce((sum, h) => sum + strength(x, sr, midiToHz(midi + h + this.off(midi + h))), 0)
     return tone(buf.subarray(buf.length - 2048)) > LASTS * tone(this.onset!)
+  }
+
+  /** True when the note holds one pitch and is not still swelling, which a voice never does for long */
+  private steady(buf: Float32Array, sr: number, midi: number): boolean {
+    const step = (buf.length - 2048) / 4
+    const tones = [0, 12, 19].map((h) => {
+      const key = midi + h
+      const hz = midiToHz(key + this.off(key))
+      const p = [0, 1, 2, 3, 4].map((i) => phasor(buf, i * step, sr, hz))
+      // An older note right next to this one beats against it, which looks like a wandering pitch
+      const near = Math.max(...[-2, -1, 1, 2].map((d) => this.at(this.before!, sr, key + d)))
+      return { hz, p, size: p[4][0], clean: near < 0.2 * p[4][0] }
+    })
+    // Judged on the strongest of the note and its first two overtones, away from older notes if it can be
+    const top = Math.max(...tones.map((t) => t.size))
+    const clean = tones.filter((t) => t.clean && t.size > 0.1 * top)
+    const { hz, p, size } = (clean.length ? clean : tones).reduce((a, b) => (b.size > a.size ? b : a))
+    // How far the angle turns between slices says how far the pitch is from this one, in cents
+    const cents = p.slice(1).map(([, a], i) => {
+      const turn = (a - p[i][1]) / (2 * Math.PI)
+      return 1200 * Math.log2(1 + ((turn - Math.round(turn)) * sr) / step / hz)
+    })
+    const most = ((clean.length ? 1 : BEATING) * STEADY) / (1 + this.doubt)
+    return Math.max(...cents) - Math.min(...cents) < most && this.topAt < LATE && size < SWELL * p[0][0]
   }
 
   /** Looks for the expected note among the sounds that grew with this press */

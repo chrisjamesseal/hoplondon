@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ChevronLeft, Volume2 } from 'lucide-react'
 import { useActiveCourse, useLearn } from '../store'
 import { phrasebookEntries } from '../lib/learned'
@@ -10,6 +10,7 @@ import { titleCase } from '../lib/titleCase'
 export default function Phrasebook() {
   const course = useActiveCourse()
   const progress = useLearn((s) => s.progress)
+  const fromPath = (useLocation().state as { from?: string } | null)?.from === '/path'
 
   if (!course || !course.lang) {
     return (
@@ -28,7 +29,7 @@ export default function Phrasebook() {
   return (
     <div className="phrasebook">
       <div className="cat-head">
-        <Link to="/" className="icon-btn cat-back" aria-label="Back to home">
+        <Link to={fromPath ? '/path' : '/'} className="icon-btn cat-back" aria-label={fromPath ? 'Back to the course' : 'Back to home'}>
           <ChevronLeft size={24} strokeWidth={2} aria-hidden />
         </Link>
         <h1>Phrasebook</h1>

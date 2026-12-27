@@ -454,7 +454,8 @@ button:disabled { cursor: default; }
 .feedback .em { color: inherit; font-size: inherit; font-weight: 600; text-decoration: none; }
 
 /* tap a foreign word to see what it means */
-.hint-wrap { position: relative; display: inline-block; }
+.hint-wrap { position: relative; display: inline-block; white-space: normal; }
+.hint-keep { white-space: nowrap; }
 .hint-word { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline dotted 2px; text-decoration-color: var(--muted); text-underline-offset: 4px; cursor: pointer; }
 .hint-word.open { color: var(--blue); text-decoration-color: var(--blue); }
 .hint-bubble {
@@ -1187,3 +1188,7 @@ body:has(.modal-bg) .top-strip { display: none; }
 .course-big-bar { display: flex; align-items: center; gap: 12px; }
 .course-big-bar .pbar { flex: 1; }
 @media (prefers-reduced-motion: reduce) { .course-big:active { transform: none; } }
+
+/* Every phrase in a language course, one tap from its map */
+.path-phrases { display: flex; width: fit-content; margin: 12px auto 20px; }
+.hearts-row .row-back { width: 44px; height: 44px; margin: -6px auto -6px -10px; padding: 0; color: var(--ink); }
