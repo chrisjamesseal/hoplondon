@@ -67,6 +67,16 @@ export function savePlace(id: string, p: Place) {
   }
 }
 
+/** A song gets a new id when it is added to the library, and its progress goes with it */
+export function copyPlace(from: string, to: string) {
+  try {
+    const p = localStorage.getItem(key(from))
+    if (p) localStorage.setItem(key(to), p)
+  } catch {
+    // Not remembered
+  }
+}
+
 export const AUTO = 'leap-auto-listen'
 export const autoListen = () => {
   try {

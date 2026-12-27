@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
-import { AudioLines, Check, ChevronRight, Drum, ExternalLink, Ellipsis, Guitar, ListChecks, Music2, Pencil, Piano, Play, Plus, Square, Trash2, Volume2 } from 'lucide-react'
+import { AudioLines, ChevronRight, Drum, Ellipsis, Guitar, ListChecks, Music2, Pencil, Piano, Play, Plus, Square, Trash2, Volume2 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Backup } from '../Backup'
 import { FILMS, LIBRARY, filmsOn, seasonOn, type Film, type LibrarySong } from './library'
+import { copyPlace } from './course'
 import { useOrigin } from './origin'
 import { parseSong } from './song'
 import { useMusic, usePiano, type SavedSong } from './store'
@@ -42,7 +43,7 @@ function SongRow({ id, title, by, text, preview, action, arrow = true }: { id: s
   )
 }
 
-function MySong({ song, preview, onDelete }: { song: SavedSong; preview: Preview; onDelete: () => void }) {
+function MySong({ song, preview, onRemove }: { song: SavedSong; preview: Preview; onRemove: () => void }) {
   const { rename, films } = useMusic()
   const [mode, setMode] = useState<'' | 'more' | 'rename'>('')
   const title = parseSong(song.text).song.title
@@ -75,17 +76,19 @@ function MySong({ song, preview, onDelete }: { song: SavedSong; preview: Preview
         <div className="ms-tools">
           <button className="mt" onClick={() => setMode('rename')}><Pencil size={16} aria-hidden /><span>Rename</span></button>
           <Link className="mt" to={`/music/edit/${song.id}`}><Music2 size={16} aria-hidden /><span>Edit</span></Link>
-          <button className="mt" onClick={onDelete}><Trash2 size={16} aria-hidden /><span>Delete</span></button>
+          <button className="mt" onClick={onRemove}><Trash2 size={16} aria-hidden /><span>Remove</span></button>
         </div>
       )}
     </>
   )
 }
 
-/** Same size as Add, so the rows line up. Tapping it offers to take the song out again */
+/** Same size as Add, so the rows line up. The bin says what a tap does, and Undo brings the song back */
 const InLibrary = ({ title, onClick }: { title: string; onClick: () => void }) => (
-  <button className="ms-take have" onClick={onClick} aria-label={`${title} is in your library. Show options`}><Check size={16} strokeWidth={2.5} aria-hidden /><span>In library</span></button>
+  <button className="ms-take have" onClick={onClick} aria-label={`Remove ${title} from your library`}><span>In library</span><Trash2 size={16} strokeWidth={2.25} aria-hidden /></button>
 )
+
+const Spotify = () => <svg viewBox="0 0 24 24" width={22} height={22} fill="currentColor" aria-hidden><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" /></svg>
 
 function Poster({ film }: { film: Film }) {
   const [failed, setFailed] = useState(false)
@@ -112,15 +115,13 @@ function FilmCard({ film, song, clip, preview, onHave }: { film: Film & { out: b
               {on ? <Square size={18} strokeWidth={2.25} aria-hidden /> : <Volume2 size={20} strokeWidth={2.25} aria-hidden />}
             </button>
           )}
-          {song ? <Link className="btn small-btn" to={`/music/song/${song.id}`}><Play size={16} aria-hidden /><span>Play it</span></Link>
+          {film.spotify && <a className="ms-spot" href={`https://open.spotify.com/track/${film.spotify}`} target="_blank" rel="noreferrer" aria-label={`Open ${title} in Spotify`}><Spotify /></a>}
+          {song ? <Link className="btn small-btn ms-play" to={`/music/song/${song.id}`}><Play size={16} aria-hidden /><span>Play it</span></Link>
             : <Link className="btn small-btn" to={`/music/add?film=${film.id}`} aria-label={`Add ${title}`}><Plus size={16} strokeWidth={2.5} aria-hidden /><span>Add</span></Link>}
           {song && <InLibrary title={title} onClick={onHave} />}
         </div>
       </div>
       <Poster film={film} />
-      {on && !song && film.spotify && (
-        <a className="ms-full" href={`https://open.spotify.com/track/${film.spotify}`} target="_blank" rel="noreferrer">Full track on Spotify<ExternalLink size={16} strokeWidth={2} aria-hidden /></a>
-      )}
     </li>
   )
 }
@@ -129,7 +130,7 @@ export default function Songs() {
   const { songs, films: myFilms, hidden, ready, add, remove, insert, setHidden } = useMusic()
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab') === 'discover' ? 'discover' : 'songs'
-  const [undo, setUndo] = useState<{ label: string; button: string; run: () => void } | null>(null)
+  const [undo, setUndo] = useState<{ label: string; run: () => void } | null>(null)
   const [choosing, setChoosing] = useState(false)
   const timer = useRef(0)
   const today = useMemo(() => new Date(), [])
@@ -141,30 +142,29 @@ export default function Songs() {
   const seasonal = season.songs.flatMap((id) => suggested.filter((l) => l.id === id))
   const films = filmsOn(today, myFilms, songs.flatMap((s) => s.film ?? []), hidden)
   const clips = useAppleTracks(tab === 'discover' ? films.flatMap((f) => f.apple ?? []) : [])
-  const offer = (label: string, button: string, run: () => void) => {
-    setUndo({ label, button, run })
+  const offerUndo = (label: string, run: () => void) => {
+    setUndo({ label, run })
     clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setUndo(null), 8000)
   }
-  const offerUndo = (label: string, run: () => void) => offer(label, 'Undo', run)
-  const offerRemove = (song: SavedSong) => {
+  const takeOut = (song: SavedSong) => {
     const at = songs.indexOf(song)
-    offer('In Your songs', 'Remove', () => {
-      remove(song.id)
-      offerUndo('Song removed', () => insert(song, at))
-    })
+    if (song.from) copyPlace(song.id, song.from)
+    remove(song.id)
+    offerUndo('Song removed', () => insert(song, at))
   }
 
   const libraryRow = (l: LibrarySong) => {
     const mine = songs.find((s) => s.from === l.id)
     const addIt = () => {
       const id = add(l.text, undefined, l.id)
+      copyPlace(l.id, id)
       offerUndo('Added to Your songs', () => remove(id))
     }
     return (
       <li key={l.id}>
         <SongRow {...l} id={mine?.id ?? l.id} title={mine ? parseSong(mine.text).song.title : l.title} text={mine?.text ?? l.text} preview={preview} arrow={false} action={
-          mine ? <InLibrary title={l.title} onClick={() => offerRemove(mine)} />
+          mine ? <InLibrary title={l.title} onClick={() => takeOut(mine)} />
             : ready && <button className="ms-take" onClick={addIt} aria-label={`Add ${l.title} to your library`}><Plus size={16} strokeWidth={2.5} aria-hidden /><span>Add</span></button>
         } />
       </li>
@@ -196,9 +196,9 @@ export default function Songs() {
           )}
           {!ready ? <p className="ms-quiet">Loading your songs…</p> : songs.length ? (
             <ul className="ms-list">
-              {songs.map((s, i) => (
+              {songs.map((s) => (
                 <li key={s.id}>
-                  <MySong song={s} preview={preview} onDelete={() => { remove(s.id); offerUndo('Song deleted', () => insert(s, i)) }} />
+                  <MySong song={s} preview={preview} onRemove={() => takeOut(s)} />
                 </li>
               ))}
             </ul>
@@ -234,7 +234,7 @@ export default function Songs() {
               <h2 id="films">New <em>Films</em></h2>
               <p className="ms-quiet">Hear the theme, then add sheet music.</p>
               <ul className="ms-films">
-                {films.map((f) => <FilmCard key={f.id} film={f} song={songs.find((s) => s.film === f.id)} clip={f.apple ? clips.get(f.apple)?.url : undefined} preview={preview} onHave={() => offerRemove(songs.find((s) => s.film === f.id)!)} />)}
+                {films.map((f) => <FilmCard key={f.id} film={f} song={songs.find((s) => s.film === f.id)} clip={f.apple ? clips.get(f.apple)?.url : undefined} preview={preview} onHave={() => takeOut(songs.find((s) => s.film === f.id)!)} />)}
               </ul>
               <p className="ms-credit">Posters: TMDB, Wikipedia. Clips: Apple Music</p>
             </section>
@@ -265,7 +265,7 @@ export default function Songs() {
         {undo && (
           <div>
             <span>{undo.label}</span>
-            <button className="btn" onClick={() => { setUndo(null); undo.run() }}>{undo.button}</button>
+            <button className="btn" onClick={() => { setUndo(null); undo.run() }}>Undo</button>
           </div>
         )}
       </div>
