@@ -51,7 +51,7 @@ interface Music {
   ready: boolean
   add: (text: string, film?: string, from?: string) => string
   update: (id: string, text: string, film?: string) => void
-  addFilm: (film: string, date: string) => string
+  addFilm: (film: Pick<Film, 'film' | 'date' | 'poster'>) => string
   setHidden: (id: string, hide: boolean) => void
   rename: (id: string, title: string) => void
   pickPiano: (id: string) => void
@@ -98,12 +98,12 @@ export const useMusic = create<Music>()(
         return id
       },
       update: (id, text, film) => set((s) => ({ songs: s.songs.map((x) => (x.id === id ? { ...x, text, film } : x)) })),
-      addFilm: (film, date) => {
+      addFilm: ({ film, date, poster }) => {
         const same = get().films.find((f) => f.film.toLowerCase() === film.toLowerCase() && f.date === date)
         if (same) return same.id
         const id = `film-${crypto.randomUUID()}`
-        set((s) => ({ films: [...s.films, { id, film, date }] }))
-        void findPoster(film, date.slice(0, 4)).then((poster) => poster && set((s) => ({ films: s.films.map((f) => (f.id === id ? { ...f, poster } : f)) })))
+        set((s) => ({ films: [...s.films, { id, film, date, poster }] }))
+        if (!poster) void findPoster(film, date.slice(0, 4)).then((poster) => poster && set((s) => ({ films: s.films.map((f) => (f.id === id ? { ...f, poster } : f)) })))
         return id
       },
       setHidden: (id, hide) => set((s) => ({ hidden: hide ? [...s.hidden.filter((x) => x !== id), id] : s.hidden.filter((x) => x !== id) })),

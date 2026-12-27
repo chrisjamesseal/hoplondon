@@ -97,18 +97,19 @@ function Poster({ film }: { film: Film }) {
 }
 
 function FilmCard({ film, song, clip, preview, onHave }: { film: Film & { out: boolean }; song?: SavedSong; clip?: string; preview: Preview; onHave: () => void }) {
-  const when = new Date(`${film.date}T12:00`)
   const title = song ? parseSong(song.text).song.title : (film.theme ?? film.film)
   const id = `film:${film.id}`
   const on = preview.playing === id
-  const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(when)
-  const recent = film.out && Date.now() - when.getTime() < 42 * 864e5
+  const whole = film.date.length === 10
+  const when = new Date(`${film.date}T12:00`)
+  const date = !whole ? film.date : new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(when)
+  const recent = whole && film.out && Date.now() - when.getTime() < 42 * 864e5
   return (
     <li className="ms-film">
       <div className="ms-film-text">
         <span className="ms-row-title">{title}</span>
         <span className="ms-row-meta">{film.film}</span>
-        <span className="ms-badge">{recent ? 'In cinemas now' : film.out ? `Came out ${date}` : `In cinemas ${date}`}</span>
+        {film.date && <span className="ms-badge">{recent ? 'In cinemas now' : film.out ? `Came out ${date}` : `In cinemas ${date}`}</span>}
         <div className="ms-film-actions">
           {(song || clip) && (
             <button className={`ms-listen ${on ? 'on' : ''}`} onClick={() => (song ? preview.song(id, song.text) : preview.clip(id, clip!))} aria-label={on ? `Stop ${title}` : `Listen to ${title}`}>

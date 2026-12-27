@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { ArrowLeft, Check, Copy, FileMusic, Minus, Plus, Trash2 } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Keyboard } from './Keyboard'
+import { FilmPicker } from './FilmPicker'
+import type { FilmChoice } from './films'
 import { fileToText } from './importFile'
 import { FILMS } from './library'
 import { CLAUDE_PROMPT, parseSong, pitchFrom, toText, type Problem, type Song } from './song'
@@ -37,18 +39,12 @@ function CheckSong({ text, film, onText, onSave, onBack, saveLabel }: { text: st
   const { song, problems } = parseSong(text)
   const [pick, setPick] = useState<{ kb: number; i: number } | null>(null)
   const { films, addFilm } = useMusic()
-  const [link, setLink] = useState(film ?? '')
-  const [name, setName] = useState('')
-  const [date, setDate] = useState('')
-  const [filmError, setFilmError] = useState('')
+  const [picked, setPicked] = useState<FilmChoice | null>(() => [...FILMS, ...films].find((f) => f.id === film) ?? null)
+  const [typed, setTyped] = useState('')
   const save = () => {
-    if (link !== 'new') return onSave(link || undefined)
-    if (!name.trim() || !date) {
-      setFilmError(name.trim() ? 'Add the date the film comes out.' : 'Add the name of the film.')
-      document.getElementById(name.trim() ? 'film-date' : 'film-name')?.focus()
-      return
-    }
-    onSave(addFilm(name.trim(), date))
+    // A name typed but not picked still counts
+    const f = picked ?? (typed.trim() ? { film: typed.trim(), date: '' } : null)
+    onSave(f ? (f.id ?? addFilm(f)) : undefined)
   }
   const blocking = problems.filter((p) => !p.warn).length
   const change = (fn: (s: Song) => void) => {
@@ -90,23 +86,7 @@ function CheckSong({ text, film, onText, onSave, onBack, saveLabel }: { text: st
         <label htmlFor="song-title">Song name</label>
         <input id="song-title" name="title" autoComplete="off" maxLength={80} defaultValue={song.title} onChange={(e) => onText(toText({ ...song, title: e.target.value.trim() || 'Untitled' }))} />
       </div>
-      <div className="ms-field">
-        <label htmlFor="song-film">Film (optional)</label>
-        <select id="song-film" name="film" value={link} onChange={(e) => { setLink(e.target.value); setFilmError('') }}>
-          <option value="">Not from a film</option>
-          {[...FILMS, ...films].map((f) => <option key={f.id} value={f.id}>{f.film}</option>)}
-          <option value="new">Another film…</option>
-        </select>
-        {link === 'new' && (
-          <>
-            <label htmlFor="film-name">Film name</label>
-            <input id="film-name" name="film-name" autoComplete="off" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
-            <label htmlFor="film-date">Date it comes out</label>
-            <input id="film-date" name="film-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            <p className="ms-flag" role="alert">{filmError}</p>
-          </>
-        )}
-      </div>
+      <FilmPicker value={picked} mine={films} onPick={setPicked} text={typed} onText={setTyped} />
       {problems.length > 0 && (
         <div className="ms-problems" role="status">
           <strong>{blocking ? `${blocking} to fix before saving` : 'Worth a look'}</strong>

@@ -46,6 +46,7 @@ export const SEASONS: Season[] = [
 ]
 
 /** apple is the track whose free 30 second preview plays in the app, spotify is where the full track opens */
+/** date is a full date, or for films the player adds a year or nothing */
 export type Film = { id: string; film: string; date: string; theme?: string; poster?: string; apple?: number; spotify?: string }
 
 const tmdb = (id: string) => `https://image.tmdb.org/t/p/w342/${id}.jpg`

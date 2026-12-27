@@ -297,7 +297,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
         <Link to={`/music/song/${id}`} className="mp-back" aria-label="Back to the song page"><ArrowLeft size={22} aria-hidden /></Link>
         <div className="mp-title">
           <h1>{song.title}</h1>
-          <p className="mp-where">{lesson ? <><strong>Step {place!.step + 1} of {course.length}</strong> {lesson.title}</> : <>Note {Math.min((heardAt ?? at) + 1, steps.length)} of {steps.length}</>}</p>
+          <p className="mp-where">{lesson ? <strong>Step {place!.step + 1} of {course.length}</strong> : <>Note {Math.min((heardAt ?? at) + 1, steps.length)} of {steps.length}</>}</p>
         </div>
         <button className="mp-notes" onClick={() => {
           sheet.current?.showModal()
