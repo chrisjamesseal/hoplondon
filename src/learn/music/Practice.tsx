@@ -4,14 +4,12 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { listen, playTune, releaseAudio, type Mic as MicHandle } from './audio'
 import { Keyboard } from './Keyboard'
 import { LIBRARY } from './library'
-import { autoListen, courseOf, isClean, savedPlace, savePlace, trickyBit, type Place } from './course'
+import { autoListen, courseOf, isClean, savedPlace, savePlace, type Place } from './course'
 import { isPlayed, noteLabel, parseSong, pitchClassName, timeline, type Song } from './song'
 import { musicHome } from './origin'
 import { useMusic, usePiano } from './store'
 import { WholePiano } from './WholePiano'
 
-/** A few notes that went wrong, played on their own before the step carries on */
-type Drill = { from: number; to: number; clean: number; tries: number }
 type Mode = 'idle' | 'starting' | 'listening' | 'tune'
 type Step = { kb: number; n: number; midis: number[]; label: string }
 
@@ -22,15 +20,13 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
   )
   const course = useMemo(() => courseOf(song), [song])
   const [place, setPlace] = useState<Place | null>(() => (full ? null : savedPlace(id, course))) // null while playing the full song freely
-  const [drill, setDrill] = useState<Drill | null>(null)
   const [only, setOnly] = useState<number[] | null>(null) // keyboards to repeat in free play
   const [cheer, setCheer] = useState('')
-  const notesOf = (p: Place | null, d: Drill | null, some: number[] | null = null) => {
+  const notesOf = (p: Place | null, some: number[] | null = null) => {
     const kbs = p ? course[p.step].kbs : some
-    const list = kbs ? all.filter((s) => kbs.includes(s.kb)) : all
-    return d ? list.slice(d.from, d.to) : list
+    return kbs ? all.filter((s) => kbs.includes(s.kb)) : all
   }
-  const steps = useMemo(() => notesOf(place, drill, only), [all, place?.step, drill?.from, drill?.to, only])
+  const steps = useMemo(() => notesOf(place, only), [all, place?.step, only])
   const [at, setAt] = useState(0)
   const [mode, showMode] = useState<Mode>('idle')
   const [wrong, setWrong] = useState<number | null>(null)
@@ -48,8 +44,8 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
   const resume = useRef(false) // the microphone was on before Hear it, so it comes back afterwards
   const turn = useRef(0) // goes up on every start and stop, so a late microphone answer is dropped
   // Sound callbacks outlive the render that made them, so they read and write what is current here
-  const now = useRef({ at, steps, place, drill, mode })
-  now.current = { at, steps, place, drill, mode }
+  const now = useRef({ at, steps, place, mode })
+  now.current = { at, steps, place, mode }
   const setMode = (m: Mode) => {
     now.current.mode = m
     showMode(m)
@@ -61,7 +57,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
   const cur = steps[Math.min(heardAt ?? at, steps.length - 1)]
   const lesson = place && course[place.step]
   const listening = lesson?.kind === 'listen'
-  const memory = lesson?.kind === 'learn' && place!.clean > 0 && !drill && mode !== 'tune'
+  const memory = lesson?.kind === 'learn' && place!.clean > 0 && mode !== 'tune'
 
   const stopAll = () => {
     turn.current++
@@ -74,12 +70,10 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
     setMode('idle')
   }
   /** Moves to a place in the course. Null is free play */
-  const put = (p: Place | null, d: Drill | null = null) => {
+  const put = (p: Place | null) => {
     now.current.place = p
-    now.current.drill = d
-    now.current.steps = notesOf(p, d)
+    now.current.steps = notesOf(p)
     setPlace(p)
-    setDrill(d)
     setOnly(null)
     misses.current = new Map()
     if (p) savePlace(id, p)
@@ -97,23 +91,14 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
     go(0)
     if (on && !was) void start(true)
   }
-  /** The end of a run: a clean one counts, and a slip brings up the tricky notes on their own */
+  /** The end of a run: a clean one counts, and one with slips is played again */
   const endRun = (p: Place): void => {
-    const d = now.current.drill
     const notes = now.current.steps.length
     const slips = misses.current.size
-    if (d) {
-      const clean = d.clean + (slips ? 0 : 1)
-      const over = clean >= 2 || d.tries >= 3
-      setCheer(over ? 'Now All of It' : slips ? 'Once More' : 'Good, Go Again')
-      put(p, over ? null : { ...d, clean, tries: d.tries + 1 })
-      return go(0)
-    }
     const step = course[p.step]
     if (!isClean(slips, notes)) {
-      const bit = trickyBit(misses.current, notes)
-      setCheer(bit ? 'Just the Tricky Bit' : 'Nearly, Go Again')
-      put(p, bit && { from: bit[0], to: bit[1], clean: 0, tries: 0 })
+      setCheer('Nearly, Go Again')
+      put(p)
       return go(0)
     }
     if (p.clean + 1 < step.goal) {
@@ -278,7 +263,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
     if (p) return open(p, autoListen())
     put(null)
     setOnly(kbs)
-    now.current.steps = notesOf(null, null, kbs)
+    now.current.steps = notesOf(null, kbs)
     go(0)
     if (autoListen()) void start(true)
   }
@@ -319,7 +304,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
       </header>
 
       <div className="mp-now">
-        {lesson && (drill || lesson.goal > 1) && <p className="mp-task">{drill ? 'Tricky Bit' : `Round ${place!.clean + 1} of ${lesson.goal}`}</p>}
+        {lesson && lesson.goal > 1 && <p className="mp-task">Round {place!.clean + 1} of {lesson.goal}</p>}
         <p className="mp-say" role="status">
           {error || (wrong !== null ? <span>Heard <strong>{pitchClassName(wrong)}</strong>, Try <strong>{cur.label}</strong></span> : cheer || task())}
         </p>
@@ -381,7 +366,6 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
   /** What to do now, in a few words */
   function task() {
     if (listening) return mode === 'tune' ? 'Listen and Watch the Keys' : 'Press Play It'
-    if (drill) return drill.clean ? 'Play It Once More' : 'Play It Twice More'
     if (memory) return `Play Note ${cur.n + 1} from Memory`
     return lesson && lesson.kind !== 'learn' ? 'Play It Through' : 'Follow the Lilac Key'
   }

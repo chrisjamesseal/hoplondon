@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { courseOf, isClean, trickyBit } from './course'
+import { courseOf, isClean } from './course'
 import { LIBRARY } from './library'
 import { FIRST_SONG, isPlayed, parseSong } from './song'
 
@@ -19,14 +19,7 @@ describe('course', () => {
     const { song } = parseSong(LIBRARY.find((l) => l.id === 'mountain-king')!.text)
     expect(courseOf(song).filter((s) => s.kind === 'learn').length).toBeLessThan(song.keyboards.length)
   })
-  it('forgives one slip in a long run only', () => {
-    expect([isClean(0, 5), isClean(1, 5), isClean(1, 14), isClean(2, 14)]).toEqual([true, false, true, false])
-  })
-  it('picks the note missed most, with its neighbours', () => {
-    expect(trickyBit(new Map([[2, 1], [5, 3]]), 8)).toEqual([4, 7])
-    expect(trickyBit(new Map([[0, 1]]), 8)).toEqual([0, 2])
-    expect(trickyBit(new Map([[7, 1]]), 8)).toEqual([6, 8])
-    expect(trickyBit(new Map([[1, 1]]), 4)).toBeNull()
-    expect(trickyBit(new Map(), 8)).toBeNull()
+  it('forgives one slip, and a few in a long run', () => {
+    expect([isClean(1, 5), isClean(2, 5), isClean(2, 24), isClean(3, 24)]).toEqual([true, false, true, false])
   })
 })

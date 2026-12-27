@@ -19,16 +19,8 @@ export function courseOf(song: Song): CourseStep[] {
   ]
 }
 
-/** A long run can have the odd slip and still count, because the microphone isn't perfect */
-export const isClean = (slips: number, notes: number) => slips <= Math.floor(notes / 12)
-
-/** The note that went wrong most, with the one before and after it, to practise on its own */
-export function trickyBit(misses: Map<number, number>, notes: number): [number, number] | null {
-  const worst = [...misses].filter(([i]) => i < notes).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]
-  // A handful of notes is as quick to play again in full
-  if (!worst || notes < 5) return null
-  return [Math.max(0, worst[0] - 1), Math.min(notes, worst[0] + 2)]
-}
+/** One slip still counts, and a long run can have a few, because the microphone isn't perfect */
+export const isClean = (slips: number, notes: number) => slips <= Math.max(1, Math.floor(notes / 12))
 
 /** Where the player is in the course, kept on the phone */
 export type Place = { step: number; clean: number; done: number[] }
