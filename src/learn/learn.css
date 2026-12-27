@@ -956,7 +956,7 @@ h1 em, h2 em { font-style: italic; }
 
 /* Home: the course you are on is the one big green block */
 .home-page .course-card {
-  background: var(--deep); color: var(--cream); border: 0; border-radius: 24px; padding: 20px;
+  background: var(--deep); color: var(--cream); border: 0; border-radius: 24px; padding: 16px 20px;
   --muted: #cfe0d2; --locked: #2b6b62; --surface-2: #1d6056;
 }
 .home-page .course-card .pbar-fill { background: var(--lilac); }

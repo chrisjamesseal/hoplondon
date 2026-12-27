@@ -124,7 +124,7 @@ button.kb-col.on span { color: var(--ink); }
 .ms-add h1 { margin: 8px 0; }
 .ms-add .ms-wrap { padding: 0; }
 .ms-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 12px; padding: 16px 20px; border-radius: 16px; background: var(--panel); }
-.ms-panel h2, .ms-panel h2 label { font-size: 24px; margin: 0; font-weight: 400; line-height: 1.1; }
+.ms-add .ms-panel h2, .ms-panel h2 label { font-size: 24px; margin: 0; font-weight: 400; line-height: 1.1; }
 .ms-panel > div { width: 100%; }
 .ms-panel > div:empty, .ms-flag:empty { display: none; }
 .ms-field { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
@@ -206,7 +206,7 @@ button.kb-col.on span { color: var(--ink); }
 .mp-title { flex: 1; min-width: 0; }
 
 /* ---------- pianos and sync ---------- */
-.ms-sync { margin-top: 16px; padding: 20px; border-radius: 20px; background: var(--lilac); }
+.ms-sync { margin-top: 16px; padding: 16px 20px; border-radius: 20px; background: var(--lilac); }
 .ms-sync h2 { margin: 0 0 4px; }
 .ms-sync p { margin: 0; }
 .ms-sync .btn:not(.ghost) { background: var(--ink); color: var(--cream); }

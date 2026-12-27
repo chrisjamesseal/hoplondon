@@ -97,6 +97,9 @@ function strength(x: Float32Array, sr: number, hz: number): number {
   return (4 * Math.hypot(re, im)) / x.length
 }
 
+/** How much a slice of sound must gain over the 60ms before it to be a new press */
+const SPIKE = 0.2
+
 /** How much of a note must be left just after the press, for it to be a note and not a click */
 const LASTS = 0.5
 
@@ -121,6 +124,9 @@ export class NoteDetector {
   pitch: { hz: number; clarity: number } | null = null
   private floor = 0.0004
   private levels: number[] = []
+  /** The last short slices, and frames since one of them gained a lot */
+  private slices: Float32Array[] = []
+  private sinceSpike = 99
   private specs: Float32Array[] = []
   /** Frames since the last key press, and whether that press still has to be named */
   private since = 99
@@ -142,12 +148,15 @@ export class NoteDetector {
     this.gate = Math.min(this.piano.softest, Math.max(0.0005, this.floor * 2.5))
     const low = this.levels.length ? Math.min(...this.levels) : 0
     this.levels = [...this.levels, level].slice(-4)
+    // A press is a sudden spike. A note that only swells or beats as it rings has none
+    if (this.spikes(spectrum(buf.subarray(buf.length - 1024)), sr)) this.sinceSpike = 0
+    else this.sinceSpike++
     const spec = spectrum(buf)
     this.specs = [...this.specs, spec].slice(-7)
     this.since++
 
     const louder = level > low * 1.25 + this.gate * 0.3
-    if (level > this.gate && ((louder && this.since > 5) || (this.since > 9 && this.brighter(spec, sr)))) {
+    if (level > this.gate && this.sinceSpike < 3 && ((louder && this.since > 5) || (this.since > 9 && this.brighter(spec, sr)))) {
       this.since = 0
       this.struck = level > low * 1.5 + this.gate * 0.3
       this.open = true
@@ -205,6 +214,19 @@ export class NoteDetector {
     let top = 0
     for (let i = Math.max(1, Math.floor(k * 0.982)); i <= Math.min(spec.length - 1, Math.ceil(k * 1.018)); i++) top = Math.max(top, spec[i])
     return top
+  }
+
+  /** True when this short slice holds far more sound, somewhere, than any of the three before it */
+  private spikes(slice: Float32Array, sr: number): boolean {
+    let up = 0
+    let all = 0
+    for (let k = Math.round((200 * 1024) / sr); k < (5000 * 1024) / sr; k++) {
+      const was = Math.max(0, ...this.slices.map((s) => s[k]))
+      up += Math.max(0, slice[k] - was)
+      all += was
+    }
+    this.slices = [...this.slices, slice].slice(-3)
+    return up > all * SPIKE
   }
 
   /** A key press adds sound across many frequencies, even when the total loudness hardly moves */

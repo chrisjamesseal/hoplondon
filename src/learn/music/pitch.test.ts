@@ -96,6 +96,14 @@ describe('pitch', () => {
     for (let i = 0; i < noise.length; i++) (seed = (seed * 16807) % 2147483647, (noise[i] = 0.03 * (seed / 2147483647 - 0.5)))
     expect(run(noise)).toEqual([])
   })
+  it('counts one press once, even when the note swells as it rings', () => {
+    for (const m of [60, 67, 72, 81]) {
+      const note = join(silence(0.3), tone(m, 2.5), silence(0.2)).map((x, i) => x * (1 + 0.25 * Math.sin((2 * Math.PI * 2 * i) / SR)))
+      expect(run(note, [m, m]), `${m}`).toEqual([m])
+      expect(run(note, [m, m + 12]), `${m} then an octave up`).toEqual([m])
+      expect(run(join(note.slice(0, 1.5 * SR), tone(m, 1)), [m, m]), `${m} twice`).toEqual([m, m])
+    }
+  })
   it('ignores clicks and taps, whatever note it waits for', () => {
     // A short burst with its own pitch, gone after about 15ms
     const click = (f: number) => {
