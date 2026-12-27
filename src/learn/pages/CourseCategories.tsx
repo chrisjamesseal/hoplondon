@@ -5,7 +5,8 @@ import { useActiveCourse, useLearn } from '../store'
 import { courseProgress } from '../lib/gamify'
 import { categoryIcon } from '../lib/icons'
 import { groupByCategory } from '../lib/categorise'
-import { Card, CourseTile, IconTile, ProgressBar } from '../components'
+import { flagOf } from '../lib/flag'
+import { Card, CourseTile, FlagTile, IconTile, ProgressBar } from '../components'
 import { ragOf } from '../lib/rag'
 import { titleCase } from '../lib/titleCase'
 
@@ -114,10 +115,12 @@ export default function CourseCategories() {
               },
               { done: 0, total: 0 },
             )
+            // One language on its own shows its flag
+            const flags = [...new Set(list.map(flagOf))]
             const ratio = totals.total ? totals.done / totals.total : 0
             return (
               <button key={category.id} className={`cat-tile rag-${ragOf(ratio)}`} onClick={() => navigate(`/courses/${category.id}`)}>
-                <IconTile icon={categoryIcon(category)} />
+                {flags.length === 1 && flags[0] ? <FlagTile flag={flags[0]} /> : <IconTile icon={categoryIcon(category)} />}
                 <strong className="cat-name">{category.label}</strong>
                 <span className="tiny muted cat-count">
                   {list.length} {list.length === 1 ? 'course' : 'courses'}

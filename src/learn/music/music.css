@@ -159,7 +159,7 @@ button.kb-col.on span { color: var(--ink); }
 .mp-status strong { font-weight: 700; }
 .mp-next { padding-top: 16px; display: grid; gap: 18px; }
 .mp-next .eyebrow { color: var(--soft); }
-.mp-hint { margin: 24px 0 0; font-size: 14px; color: var(--soft); text-align: center; text-wrap: balance; }
+.mp-hint { margin: 24px 0 0; font-size: 14px; color: var(--soft); text-align: center; text-wrap: pretty; }
 .mp-tune { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: var(--panel); }
 .mp-bar {
   position: sticky; bottom: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; background: var(--cream); border-top: 2px solid var(--stone);
@@ -205,7 +205,12 @@ button.kb-col.on span { color: var(--ink); }
 .mp-heard p { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 .ms-film { flex-wrap: wrap; }
-.ms-spotify { flex: 0 0 100%; width: 100%; height: 80px; border: 0; border-radius: 12px; }
+.ms-full { flex: 0 0 100%; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font-weight: 600; white-space: nowrap; text-underline-offset: 4px; }
+.ms-full svg { flex: none; }
+.ms-add { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid currentColor; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.ms-add:hover { background: var(--panel); }
+.ms-row:has(.ms-add) { gap: 8px; }
+.ms-row:has(.ms-add) .ms-open { padding-left: 4px; }
 
 /* Learning a song a few bars at a time */
 .mp-title { flex: 1; min-width: 0; }
@@ -214,7 +219,7 @@ button.kb-col.on span { color: var(--ink); }
 .mp-pips i.on { background: var(--deep); border-color: var(--deep); color: var(--cream); }
 .mp-how { padding-top: 16px; display: grid; gap: 12px; }
 .mp-how .view-toggle { margin: 0; }
-.mp-how p { margin: 0; font-size: 14px; color: var(--soft); text-wrap: balance; }
+.mp-how p { margin: 0; font-size: 14px; color: var(--soft); text-wrap: pretty; }
 .mp-parts { display: flex; flex-wrap: wrap; gap: 8px; }
 .mp-parts button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid var(--stone); border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
 .mp-parts button:hover { background: var(--panel); }
@@ -258,3 +263,5 @@ button.kb-col.on span { color: var(--ink); }
 .mp-pips { margin-left: auto; }
 .mp-pips i { width: 20px; height: 20px; }
 @media (max-width: 360px) { .mp-run { font-size: 13px; column-gap: 8px; } .mp-pips { gap: 2px; } .mp-pips i { width: 18px; height: 18px; } }
+.ms-quiet { text-wrap: pretty; }
+@media (max-width: 360px) { .ms-add { width: 44px; justify-content: center; padding: 0; } .ms-add span { display: none; } .ms-add svg { width: 20px; height: 20px; } }

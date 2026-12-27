@@ -45,19 +45,19 @@ export const SEASONS: Season[] = [
   { id: 'christmas', label: 'Christmas', lead: 'Carols,', accent: 'note by note.', from: '11-01', to: '12-26', songs: ['jingle-bells', 'silent-night', 'we-wish-you'] },
 ]
 
-/** spotify is the track that opens in Spotify's own player */
-export type Film = { id: string; film: string; date: string; theme?: string; poster?: string; spotify?: string }
+/** apple is the track whose free 30 second preview plays in the app, spotify is where the full track opens */
+export type Film = { id: string; film: string; date: string; theme?: string; poster?: string; apple?: number; spotify?: string }
 
 const tmdb = (id: string) => `https://image.tmdb.org/t/p/w342/${id}.jpg`
 
 // Film themes are in copyright, so the app points to the tune and the player adds their own sheet music.
 export const FILMS: Film[] = [
-  { id: 'sonic-4', film: 'Sonic the Hedgehog 4', date: '2027-03-19', theme: 'Green Hill Zone', poster: tmdb('fszzCq8FHAw0Z5aTu9EuRtcpDuP'), spotify: '2ZbJuTlSK9TYokeza42cmR' },
-  { id: 'zelda', film: 'The Legend of Zelda', date: '2027-05-07', theme: 'The Legend of Zelda main theme', poster: tmdb('9qA9JEwEKbnkLuy03uPiRUpdHZ'), spotify: '1PjFagI3HqtqHbQ71vYdY2' },
-  { id: 'star-wars-starfighter', film: 'Star Wars: Starfighter', date: '2027-05-28', theme: 'Star Wars main theme', poster: tmdb('rUK3Q0MvGoUHmqh2ARsmyEWJGZZ'), spotify: '7na3k9zMLujSPoVjiH5voz' },
-  { id: 'httyd-2', film: 'How to Train Your Dragon 2', date: '2027-06-11', theme: 'Test Drive', poster: tmdb('cCWu39xB8P5SFRCaCxgkzmxy9jE'), spotify: '2QTDuJIGKUjR7E2Q6KupIh' },
-  { id: 'shrek-5', film: 'Shrek 5', date: '2027-06-30', theme: 'Fairytale', poster: tmdb('8XwmMjwiQ91Rm0eU4AcxyFA3XUZ'), spotify: '1e3hPMCGrwPXYZ1DQhsiCE' },
-  { id: 'frozen-3', film: 'Frozen 3', date: '2027-11-26', theme: 'Let It Go', poster: tmdb('g0TIDHZoVNtMIRYVHPncMxqSlOR'), spotify: '3lUj29hvaz5tiuF7qHliJp' },
+  { id: 'sonic-4', film: 'Sonic the Hedgehog 4', date: '2027-03-19', theme: 'Green Hill Zone', poster: tmdb('fszzCq8FHAw0Z5aTu9EuRtcpDuP'), apple: 1571062434, spotify: '2ZbJuTlSK9TYokeza42cmR' },
+  { id: 'zelda', film: 'The Legend of Zelda', date: '2027-05-07', theme: 'The Legend of Zelda main theme', poster: tmdb('9qA9JEwEKbnkLuy03uPiRUpdHZ'), apple: 1454283630, spotify: '1PjFagI3HqtqHbQ71vYdY2' },
+  { id: 'star-wars-starfighter', film: 'Star Wars: Starfighter', date: '2027-05-28', theme: 'Star Wars main theme', poster: tmdb('rUK3Q0MvGoUHmqh2ARsmyEWJGZZ'), apple: 1375814284, spotify: '7na3k9zMLujSPoVjiH5voz' },
+  { id: 'httyd-2', film: 'How to Train Your Dragon 2', date: '2027-06-11', theme: 'Test Drive', poster: tmdb('cCWu39xB8P5SFRCaCxgkzmxy9jE'), apple: 1440755450, spotify: '2QTDuJIGKUjR7E2Q6KupIh' },
+  { id: 'shrek-5', film: 'Shrek 5', date: '2027-06-30', theme: 'Fairytale', poster: tmdb('8XwmMjwiQ91Rm0eU4AcxyFA3XUZ'), apple: 1440651667, spotify: '1e3hPMCGrwPXYZ1DQhsiCE' },
+  { id: 'frozen-3', film: 'Frozen 3', date: '2027-11-26', theme: 'Let It Go', poster: tmdb('g0TIDHZoVNtMIRYVHPncMxqSlOR'), apple: 1440618281, spotify: '3lUj29hvaz5tiuF7qHliJp' },
 ]
 
 const two = (n: number) => String(n).padStart(2, '0')

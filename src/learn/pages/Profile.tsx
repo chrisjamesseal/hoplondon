@@ -1,9 +1,9 @@
-import { ChevronRight, CircleCheck, ClipboardPaste, Copy, Crown, Flame, RotateCcw, Snowflake, Zap } from 'lucide-react'
+import { ChevronRight, CircleCheck, Crown, Flame, RotateCcw, Snowflake, Zap } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Frog } from '../Frog'
 import { Link } from 'react-router-dom'
 import { useLearn } from '../store'
-import { mergeBackup } from '../lib/backup'
+import { Backup } from '../Backup'
 import { dayKey, levelInfo, lessonsOn, liveStreak } from '../lib/gamify'
 import { ActionRow, Card, IconTile, ProgressBar } from '../components'
 import { achievementStats, allAchievementStates } from '../lib/achievements'
@@ -47,6 +47,7 @@ function InstallCard() {
           </p>
         </div>
       </div>
+      <p className="small muted install-warn">A new icon starts empty. To bring your courses with you, copy a backup below first, then paste it in from the new icon.</p>
       {evt && (
         <button className="btn green wide" onClick={() => evt.prompt().then(() => setEvt(null))}>
           Install Leap
@@ -59,29 +60,6 @@ function InstallCard() {
 export default function Profile() {
   const s = useLearn()
   const [resetAsk, setResetAsk] = useState(false)
-  const [backupMsg, setBackupMsg] = useState('')
-
-  async function backup() {
-    try {
-      await navigator.clipboard.writeText(localStorage.getItem('leap-v1') ?? '')
-      setBackupMsg('Copied. Paste it into Notes to keep it safe.')
-    } catch {
-      setBackupMsg("Couldn't copy. Try again.")
-    }
-  }
-
-  async function restore() {
-    try {
-      const text = (await navigator.clipboard.readText()).trim()
-      const parsed = JSON.parse(text)
-      if (!parsed?.state?.courses) throw new Error()
-      // Merge, never overwrite: the furthest progress from either side wins
-      useLearn.setState(mergeBackup(useLearn.getState(), parsed.state))
-      setBackupMsg('Restored. Courses and the furthest progress from both are kept.')
-    } catch {
-      setBackupMsg('Copy your backup first, then tap Restore.')
-    }
-  }
 
   const lvl = levelInfo(s.xp)
   const streak = liveStreak(s.streak, s.lastActiveDay, dayKey())
@@ -214,22 +192,16 @@ export default function Profile() {
           <input type="checkbox" role="switch" checked={s.soundInSilent} disabled={!s.sound} onChange={(e) => s.setSoundInSilent(e.target.checked)} aria-describedby="silent-hint" />
           <span id="silent-hint" className="switch-hint">Plays sounds when your phone is on silent. Pauses music from other apps during lessons.</span>
         </label>
-        <div className="action-list flat">
-          <button className="action-row" onClick={backup}>
-            <ActionRow icon={Copy} label="Copy backup" />
-          </button>
-          <button className="action-row" onClick={restore}>
-            <ActionRow icon={ClipboardPaste} label="Restore backup" />
-          </button>
-          {!resetAsk && (
+        {!resetAsk && (
+          <div className="action-list flat">
             <button className="action-row danger" onClick={() => setResetAsk(true)}>
               <ActionRow icon={RotateCcw} label="Reset progress" />
             </button>
-          )}
-        </div>
+          </div>
+        )}
         {resetAsk && (
           <div className="confirm">
-            <span className="small">Reset all XP, streaks and lesson progress?</span>
+            <span className="small">Reset all XP, streaks and lesson progress? Your courses and songs stay. This can’t be undone, so save a backup first if you’re not sure.</span>
             <button className="btn red" onClick={() => (s.resetProgress(), setResetAsk(false))}>
               Reset
             </button>
@@ -238,10 +210,12 @@ export default function Profile() {
             </button>
           </div>
         )}
-        {backupMsg && <p className="tiny muted" role="status">{backupMsg}</p>}
-        <p className="tiny muted">
-          Progress is saved on this device. Safari and a home screen icon keep separate progress, so stick to one.
-        </p>
+      </Card>
+
+      <Card className="settings-card">
+        <h2>Backup</h2>
+        <Backup />
+        <p className="small muted">Leap is saved on this phone only. Safari and each home screen icon keep their own copy, and deleting an icon deletes its courses, so save a backup first.</p>
       </Card>
     </div>
   )

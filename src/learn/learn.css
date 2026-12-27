@@ -142,7 +142,7 @@ button:disabled { cursor: default; }
 /* ---------- cards ---------- */
 .card { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 12px; }
 .empty { text-align: center; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.empty p { max-width: 32ch; margin-bottom: 16px; }
+.empty p { margin-bottom: 16px; text-wrap: pretty; }
 .empty h2 { text-wrap: balance; }
 
 /* ---------- path ---------- */
@@ -1108,9 +1108,6 @@ body:has(.out-screen) .top-strip { background: var(--ink); }
 .itile.lg { width: 72px; height: 72px; border-radius: 18px; background: var(--lilac); }
 .itile.xl { width: 96px; height: 96px; border-radius: 24px; background: var(--lilac); }
 .itile svg { display: block; }
-.itile.letters { font-weight: 600; font-size: 17px; line-height: 1; }
-.itile.letters.sm { font-size: 15px; }
-.itile.letters.lg { font-size: 26px; }
 .empty .itile, .modal > .itile, .done-inner > .itile, .teach-art .itile, .path-title .itile, .drop .itile { margin-inline: auto; }
 .empty .itile, .modal > .itile { margin-bottom: 14px; }
 .course-card .itile { background: rgba(255, 255, 235, 0.14); color: var(--cream); }
@@ -1187,3 +1184,36 @@ body { font-variant-numeric: lining-nums tabular-nums; }
 .lang-opt { font-size: 15px; padding-inline: 8px; gap: 8px; }
 .lang-opt .itile { width: 36px; height: 36px; font-size: 14px; }
 body:has(.modal-bg) .top-strip { display: none; }
+
+/* Text fills the width it is in */
+.cat-grid > p { grid-column: 1 / -1; margin: 0; }
+.install-warn { margin: 12px 0 0; }
+.backup .action-list { margin: 12px 0; }
+.backup > p { margin: 0; }
+.backup + p { margin: 12px 0 0; }
+.backup > p:empty { display: none; }
+
+/* Flags sit in the same tiles as the icons */
+.itile.flag > span { font-size: 26px; line-height: 1; }
+.itile.flag.sm > span { font-size: 22px; }
+.itile.flag.lg > span { font-size: 40px; }
+
+/* My Courses: the tile stands out from the card and lines up with what is next to it */
+.cat-tile .itile { margin: 0 auto 4px; }
+.courses .cat-tile .itile, .courses .course-row .itile, .course-big .itile { background: var(--cream); }
+.courses .course-row.active .itile { background: var(--lilac); }
+.courses .course-row-main { align-items: center; }
+
+/* Inside a group: tall cards that share the screen when there are only one or two */
+.course-bigs { display: grid; grid-auto-rows: minmax(264px, 1fr); gap: 12px; margin-top: 16px; min-height: min(560px, calc(100dvh - 210px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
+.course-big { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; width: 100%; padding: 22px 20px 20px; border: 0; border-radius: 24px; background: var(--tile); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.course-big:active { transform: translateY(2px); }
+.course-big:focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }
+.course-big-text { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.course-big-text strong { font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+.course-big-summary { line-height: 1.4; text-wrap: pretty; }
+.course-big-foot { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: auto; }
+.course-big-foot .small { font-weight: 600; }
+.course-big-bar { display: flex; align-items: center; gap: 12px; }
+.course-big-bar .pbar { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .course-big:active { transform: none; } }

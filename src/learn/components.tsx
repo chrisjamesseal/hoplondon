@@ -1,5 +1,6 @@
 import { Check, CircleAlert, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
+import { flagOf } from './lib/flag'
 import { iconFor } from './lib/icons'
 import type { Course } from './types'
 
@@ -73,14 +74,19 @@ export function IconTile({ icon: Icon, size = 'md', className = '' }: { icon: Lu
   )
 }
 
-/** A course's picture: a line icon, or the language's letters for a phrase course */
-export function CourseTile({ course, size = 'md' }: { course: Course; size?: keyof typeof TILE_ICON }) {
-  if (!course.lang) return <IconTile icon={iconFor(course.title, course.emoji, 0, course.summary)} size={size} />
+/** A language's flag in the same tile as the icons. Flags are the one place Leap uses emoji */
+export function FlagTile({ flag, size = 'md', className = '' }: { flag: string; size?: keyof typeof TILE_ICON; className?: string }) {
   return (
-    <span className={`itile letters ${size}`} aria-hidden>
-      {course.lang.slice(0, 2).toUpperCase()}
+    <span className={`itile flag ${size} ${className}`} aria-hidden>
+      <span>{flag}</span>
     </span>
   )
+}
+
+/** A course's picture: a line icon, or the flag for a language course */
+export function CourseTile({ course, size = 'md' }: { course: Course; size?: keyof typeof TILE_ICON }) {
+  const flag = flagOf(course)
+  return flag ? <FlagTile flag={flag} size={size} /> : <IconTile icon={iconFor(course.title, course.emoji, 0, course.summary)} size={size} />
 }
 
 export function ErrorNote({ children }: { children: ReactNode }) {

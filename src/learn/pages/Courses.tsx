@@ -2,7 +2,7 @@ import { Archive, ChevronLeft, Library, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLearn } from '../store'
-import { courseProgress } from '../lib/gamify'
+import { courseProgress, nextLesson } from '../lib/gamify'
 import { Card, CourseTile, IconTile, ProgressBar } from '../components'
 import type { Course } from '../types'
 import { titleCase } from '../lib/titleCase'
@@ -52,7 +52,7 @@ export default function Courses() {
         {inArchive &&
           (confirmId === c.id ? (
             <div className="archive-confirm">
-              <span className="small muted">Delete this course and all its progress?</span>
+              <span className="small muted">Delete this course and all its progress? This can’t be undone.</span>
               <button className="btn red wide" onClick={() => (deleteCourse(c.id), setConfirmId(null))}>
                 Delete course
               </button>
@@ -66,6 +66,39 @@ export default function Courses() {
             </button>
           ))}
       </Card>
+    )
+  }
+
+  /** Inside a group there is room for the summary and what comes next */
+  const bigCard = (c: Course) => {
+    const cp = courseProgress(c, progress)
+    const next = nextLesson(c, progress)
+    return (
+      <button
+        key={c.id}
+        className="course-big"
+        onClick={() => {
+          setActiveCourse(c.id)
+          navigate('/')
+        }}
+      >
+        <CourseTile course={c} size="lg" />
+        <span className="course-big-text">
+          <strong>{titleCase(c.title)}</strong>
+          <span className="course-big-summary">{c.summary}</span>
+          <span className="small muted">
+            {c.units.length} units · {cp.total} lessons
+          </span>
+          {c.id === activeCourseId && <span className="pill">Learning</span>}
+        </span>
+        <span className="course-big-foot">
+          <span className="small">{cp.ratio >= 1 ? 'All lessons done' : `Next: ${next?.title ?? 'Unit quiz'}`}</span>
+          <span className="course-big-bar">
+            <ProgressBar value={cp.ratio} color={ragOf(cp.ratio)} height={12} label={`${c.title} progress`} />
+            <span className={`pct rag-text ${ragOf(cp.ratio)}`}>{Math.round(cp.ratio * 100)}%</span>
+          </span>
+        </span>
+      </button>
     )
   }
 
@@ -103,7 +136,7 @@ export default function Courses() {
           </Link>
         </Card>
       )}
-      {!isArchive && <div className="course-list">{live.map((c) => row(c, false))}</div>}
+      {!isArchive && live.length > 0 && <div className="course-bigs">{live.map(bigCard)}</div>}
 
       {shelf.length > 0 && (
         <>

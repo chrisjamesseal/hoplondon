@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IDEAS } from '../lib/ideas'
 import { iconFor } from '../lib/icons'
 import { useLearn } from '../store'
-import { Card, CopyLabel, ErrorNote, IconTile, Title } from '../components'
+import { Card, CopyLabel, ErrorNote, FlagTile, IconTile, Title } from '../components'
 import { buildLanguageCourse, languageLabel, LANGUAGES } from '../lib/phrasebook'
 import { cleanTranscript, isYouTubeUrl, MAX_TRANSCRIPT_CHARS, normaliseUrl } from '../lib/extract'
 import { normalizeCourse } from '../lib/normalize'
@@ -246,7 +246,7 @@ export default function Create() {
             <div className="lang-grid" role="radiogroup" aria-label="Language">
               {LANGUAGES.map((l) => (
                 <button key={l.id} role="radio" aria-checked={langId === l.id} className={`lang-opt ${langId === l.id ? 'active' : ''}`} onClick={() => setLangId(l.id)}>
-                  <span className="itile letters sm" aria-hidden>{l.id.toUpperCase()}</span>
+                  <FlagTile flag={l.flag} size="sm" />
                   <span>{l.name}</span>
                 </button>
               ))}

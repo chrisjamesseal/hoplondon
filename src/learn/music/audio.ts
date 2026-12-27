@@ -18,6 +18,12 @@ function audio(next: 'play-and-record' | 'playback'): AudioContext {
   return ctx
 }
 
+/** Lets an ordinary audio clip be heard when the phone is on silent */
+export function soundOnSilent() {
+  const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession
+  if (s) s.type = 'playback'
+}
+
 export function releaseAudio() {
   const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession
   if (s) s.type = 'auto'

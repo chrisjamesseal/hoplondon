@@ -4,7 +4,8 @@ import type { Film } from './library'
 import { PRESETS, type Piano } from './piano'
 import { FIRST_SONG, parseSong, setTitle } from './song'
 
-export type SavedSong = { id: string; text: string; film?: string }
+/** from is the Discover song it was copied from */
+export type SavedSong = { id: string; text: string; film?: string; from?: string }
 
 const db = () =>
   new Promise<IDBDatabase>((ok, no) => {
@@ -48,7 +49,7 @@ interface Music {
   pianos: Piano[]
   piano: string
   ready: boolean
-  add: (text: string, film?: string) => string
+  add: (text: string, film?: string, from?: string) => string
   update: (id: string, text: string, film?: string) => void
   addFilm: (film: string, date: string) => string
   setHidden: (id: string, hide: boolean) => void
@@ -60,7 +61,24 @@ interface Music {
   removePiano: (id: string) => void
   remove: (id: string) => void
   insert: (song: SavedSong, at: number) => void
-  restore: (songs: SavedSong[]) => number
+}
+
+export type SavedMusic = Pick<Music, 'songs' | 'films' | 'hidden' | 'pianos' | 'piano'>
+
+const byId = <T extends { id: string }>(mine: T[], theirs: T[] = []) => [...mine, ...theirs.filter((x) => typeof x?.id === 'string' && !mine.some((m) => m.id === x.id))]
+
+/** Adds a backup's music to what is here. A song on both sides keeps this phone's copy, unless it is the untouched starter song */
+export function mergeMusic(now: SavedMusic, back: Partial<SavedMusic>): SavedMusic {
+  const good = (back.songs ?? []).filter((s) => typeof s?.id === 'string' && typeof s.text === 'string' && parseSong(s.text).song.keyboards.length > 0)
+  const mine = now.songs.map((s) => (s.id === 'first' && s.text === FIRST_SONG ? (good.find((g) => g.id === 'first') ?? s) : s))
+  const pianos = byId(now.pianos, back.pianos)
+  return {
+    songs: byId(mine, good),
+    films: byId(now.films, back.films),
+    hidden: [...new Set([...now.hidden, ...(back.hidden ?? [])])],
+    pianos,
+    piano: [...pianos, ...PRESETS].some((p) => p.id === back.piano) ? back.piano! : now.piano,
+  }
 }
 
 export const useMusic = create<Music>()(
@@ -72,9 +90,9 @@ export const useMusic = create<Music>()(
       pianos: [],
       piano: PRESETS[0].id,
       ready: false,
-      add: (text, film) => {
+      add: (text, film, from) => {
         const id = crypto.randomUUID()
-        set((s) => ({ songs: [{ id, text, film }, ...s.songs] }))
+        set((s) => ({ songs: [{ id, text, film, from }, ...s.songs] }))
         // Safari can clear saved data, so ask it not to
         void navigator.storage?.persist?.().catch(() => false)
         return id
@@ -99,12 +117,6 @@ export const useMusic = create<Music>()(
       rename: (id, title) => set((s) => ({ songs: s.songs.map((x) => (x.id === id ? { ...x, text: setTitle(x.text, title) } : x)) })),
       remove: (id) => set((s) => ({ songs: s.songs.filter((x) => x.id !== id) })),
       insert: (song, at) => set((s) => ({ songs: [...s.songs.slice(0, at), song, ...s.songs.slice(at)] })),
-      restore: (songs) => {
-        const have = new Set(get().songs.map((s) => s.id))
-        const fresh = songs.filter((s) => typeof s?.id === 'string' && typeof s.text === 'string' && !have.has(s.id) && parseSong(s.text).song.keyboards.length > 0)
-        set((s) => ({ songs: [...s.songs, ...fresh.map(({ id, text, film }) => ({ id, text, film }))] }))
-        return fresh.length
-      },
     }),
     {
       name: 'songs',
