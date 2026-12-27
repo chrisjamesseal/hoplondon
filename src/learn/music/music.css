@@ -159,9 +159,9 @@ button.kb-col.on span { color: var(--ink); }
   position: sticky; bottom: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; background: var(--cream); border-top: 2px solid var(--stone);
   padding: 8px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
-.mp-tools { display: grid; grid-template-columns: repeat(3, 1fr); }
-.mp-tools button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; border: 0; border-radius: 8px; background: none; font-size: 14px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
-.mp-tools button:hover:not(:disabled) { background: var(--panel); }
+.mp-tools { display: grid; grid-template-columns: repeat(4, 1fr); }
+.mp-tools button, .mp-tools a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.1; text-decoration: none; white-space: nowrap; }
+.mp-tools button:hover:not(:disabled), .mp-tools a:hover { background: var(--panel); }
 .mp-tools button:disabled { opacity: 0.35; }
 .mp-listen { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 52px; border: 2px solid var(--ink); border-radius: 26px; background: var(--cream); font-weight: 600; font-size: 17px; line-height: 1; white-space: nowrap; }
 .mp-listen:hover { background: var(--panel); }
@@ -169,8 +169,8 @@ button.kb-col.on span { color: var(--ink); }
 .mp-wave i { width: 3px; height: 26px; border-radius: 2px; background: var(--ink); transform: scaleY(calc(0.14 + 0.86 * var(--h) * var(--level))); transition: transform 0.08s linear; }
 @media (min-width: 720px), (orientation: landscape) and (max-height: 500px) {
   .mp-bar { flex-direction: row; justify-content: center; align-items: center; gap: 20px; padding-top: 10px; }
-  .mp-tools { grid-template-columns: repeat(3, 84px); }
-  .mp-go { width: 360px; }
+  .mp-tools { grid-template-columns: repeat(4, 80px); }
+  .mp-go { width: 320px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   /* Too short to keep it all: the bar scrolls away and the keyboard stays */
@@ -252,6 +252,7 @@ button.kb-col.on span { color: var(--ink); }
 .wp rect.near { fill: #fff; }
 .wp rect.on { fill: #c78bf0; }
 .wp rect.black { fill: var(--ink); }
+.wp rect.black.on { fill: #c78bf0; }
 .wp-arrow { position: absolute; top: 0; border: 7px solid transparent; border-top: 9px solid var(--ink); border-bottom: 0; transform: translateX(-50%); }
 .wp-mid { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 13px; font-weight: 600; line-height: 18px; white-space: nowrap; }
 .ms-choose { margin-top: 4px; }
@@ -307,3 +308,4 @@ button.kb-col.on span { color: var(--ink); }
 .mp-now .mp-say { width: fit-content; max-width: 100%; margin: 0 auto 14px; padding: 8px 20px; border-radius: 22px; background: var(--lilac); font-size: 17px; font-weight: 600; line-height: 24px; text-wrap: balance; }
 .mp-say strong { font-weight: 800; }
 @media (orientation: landscape) and (max-height: 500px) { .mp-now .mp-say { margin-bottom: 8px; padding-block: 4px; } }
+.mp-whole { margin-top: 16px; padding: 8px 16px 12px; border-radius: 16px; background: var(--panel); }

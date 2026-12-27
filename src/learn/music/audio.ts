@@ -40,9 +40,8 @@ async function running(ac: AudioContext): Promise<boolean> {
 
 export type Mic = { detector: NoteDetector; sampleRate: number; stop: () => void }
 
-/** Listens until stopped. The sound is only looked at in memory, never recorded or sent. */
-export async function listen(onNote: (h: Heard) => void, onFrame: (rms: number, pitch: { hz: number; clarity: number } | null) => void, onEnd: () => void): Promise<Mic> {
-  if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser can’t use the microphone. Open Leap in Safari or Chrome.')
+/** Opens the microphone and a sound engine that reads it */
+async function openMic() {
   let ac = audio('play-and-record')
   let stream: MediaStream
   try {
@@ -59,7 +58,7 @@ export async function listen(onNote: (h: Heard) => void, onFrame: (rms: number, 
   }
   if (!(await running(ac))) {
     // Once the microphone is on, iPhone lets a fresh sound engine start without a tap
-    void ac.close()
+    void ac.close().catch(() => undefined)
     ctx = null
     ac = audio('play-and-record')
   }
@@ -71,26 +70,72 @@ export async function listen(onNote: (h: Heard) => void, onFrame: (rms: number, 
   const an = ac.createAnalyser()
   an.fftSize = FRAME
   src.connect(an)
-  const buf = new Float32Array(an.fftSize)
-  const detector = new NoteDetector()
-  const { sampleRate } = ac
-  const timer = setInterval(() => {
-    an.getFloatTimeDomainData(buf)
-    const h = detector.feed(buf, sampleRate)
-    onFrame(rmsOf(buf), detector.pitch)
-    if (h) onNote(h)
-  }, 21)
-  const stop = () => {
-    clearInterval(timer)
+  const track = stream.getTracks()[0]
+  const close = () => {
+    track.onended = null
     src.disconnect()
-    stream.getTracks().forEach((t) => t.stop())
+    track.stop()
   }
-  // A phone call or another app can take the microphone away
-  stream.getTracks()[0].onended = () => {
+  return { ac, an, track, close }
+}
+
+/** Listens until stopped. The sound is only looked at in memory, never recorded or sent. */
+export async function listen(onNote: (h: Heard) => void, onFrame: (rms: number, pitch: { hz: number; clarity: number } | null) => void, onEnd: () => void): Promise<Mic> {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser can’t use the microphone. Open Leap in Safari or Chrome.')
+  let mic = await openMic()
+  let over = false
+  let dead = 0 // frames in a row with no sound at all, or the same sound again
+  let tries = 0
+  let opening = false
+  let was = 0
+  const buf = new Float32Array(FRAME)
+  const detector = new NoteDetector()
+  const stop = () => {
+    over = true
+    clearInterval(timer)
+    mic.close()
+  }
+  const end = () => {
+    if (over) return
     stop()
     onEnd()
   }
-  return { detector, sampleRate, stop }
+  // iPhone can switch the microphone off without a word. A real one is never perfectly silent, so open it again
+  const reopen = async () => {
+    opening = true
+    tries++
+    mic.close()
+    void ctx?.close().catch(() => undefined)
+    ctx = null
+    try {
+      const next = await openMic()
+      if (over) return next.close()
+      mic = next
+      mic.track.onended = end
+    } catch {
+      end()
+    }
+    dead = 0
+    opening = false
+  }
+  const timer = setInterval(() => {
+    if (opening) return
+    mic.an.getFloatTimeDomainData(buf)
+    const sum = buf.reduce((a, x) => a + Math.abs(x), 0)
+    dead = sum === 0 || sum === was ? dead + 1 : 0
+    was = sum
+    if (dead === 0) tries = 0
+    else if (dead > 60) {
+      if (tries < 2) return void reopen()
+      if (mic.track.muted || mic.ac.state !== 'running') return end()
+    }
+    const h = detector.feed(buf, mic.ac.sampleRate)
+    onFrame(rmsOf(buf), detector.pitch)
+    if (h) onNote(h)
+  }, 21)
+  // A phone call or another app can take the microphone away
+  mic.track.onended = end
+  return { detector, sampleRate: mic.ac.sampleRate, stop }
 }
 
 export type TuneNote = { midis: number[]; at: number; len: number }

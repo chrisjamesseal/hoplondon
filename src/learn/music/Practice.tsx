@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Ear, Mic, MicOff, Pause, Play, RotateCcw, SkipForward, Square, Undo2 } from 'lucide-react'
+import { ArrowLeft, AudioLines, Ear, Mic, MicOff, Pause, Play, RotateCcw, SkipForward, Square, Undo2 } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { listen, playTune, releaseAudio, type Mic as MicHandle } from './audio'
 import { Keyboard } from './Keyboard'
@@ -8,6 +8,7 @@ import { autoListen, courseOf, isClean, savedPlace, savePlace, trickyBit, type P
 import { isPlayed, noteLabel, parseSong, pitchClassName, timeline, type Song } from './song'
 import { musicHome } from './origin'
 import { useMusic, usePiano } from './store'
+import { WholePiano } from './WholePiano'
 
 /** A few notes that went wrong, played on their own before the step carries on */
 type Drill = { from: number; to: number; clean: number; tries: number }
@@ -176,8 +177,10 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
           bars.current?.style.setProperty('--level', String(Math.min(1, Math.max(0, (db + 66) / 44))))
         },
         () => {
+          mic.current = null
           setMode('idle')
-          setError('The microphone stopped. Press Start to carry on.')
+          setError('The mic stopped. Tap to carry on.')
+          tapToStart()
         },
       )
       if (mine !== turn.current) return m.stop()
@@ -191,10 +194,16 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
       setMode('idle')
       if (!quietly || !/is paused/.test((e as Error).message)) return setError((e as Error).message)
       // The phone wants a tap first, so the next one anywhere starts it
-      document.addEventListener('click', (ev) => {
-        if (mine === turn.current && !(ev.target as Element).closest('a, .mp-go')) void start()
-      }, { once: true })
+      tapToStart()
     }
+  }
+
+  /** The next tap anywhere starts listening, unless something else has by then */
+  const tapToStart = () => {
+    const mine = turn.current
+    document.addEventListener('click', (ev) => {
+      if (mine === turn.current && !(ev.target as Element).closest('a, .mp-go')) void start()
+    }, { once: true })
   }
 
   const hear = () => {
@@ -331,6 +340,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
             }}>Match my piano</button>
           </div>
         )}
+        <div className="mp-whole"><WholePiano midi={memory && wrong === null ? null : cur.midis[0]} from={song.keyboards[cur.kb].first.midi} /></div>
         {upNext.length > 0 && (
           <section className="mp-next" aria-label="Coming up">
             {upNext.map((k) => <Keyboard key={k} kb={song.keyboards[k]} at={-1} />)}
@@ -343,6 +353,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
           <button onClick={() => { stopTuneOnly(); miss(at - 1); go(at - 1) }} disabled={at === 0 || listening}><Undo2 size={20} aria-hidden /><span>Back</span></button>
           <button onClick={() => { if (listening) { stopAll(); return finishStep(place!) } stopTuneOnly(); mark(); go(at + 1) }}><SkipForward size={20} aria-hidden /><span>Skip</span></button>
           <button onClick={hear} aria-pressed={mode === 'tune'} disabled={listening}>{mode === 'tune' && !listening ? <Square size={20} aria-hidden /> : <Ear size={20} aria-hidden />}<span>{mode === 'tune' && !listening ? 'Stop' : 'Hear it'}</span></button>
+          <Link to={`/music/sync?back=${id}&play${full ? '&full' : ''}${piano.synced ? `&piano=${piano.id}` : ''}`}><AudioLines size={20} aria-hidden /><span>Calibrate</span></Link>
         </div>
         <div className="mp-go">
           <button className="btn ghost" onClick={() => { stopTuneOnly(); misses.current = new Map(); go(0) }} disabled={at === 0 || listening}><RotateCcw size={20} aria-hidden /><span>Restart</span></button>

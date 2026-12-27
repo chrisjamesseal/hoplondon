@@ -31,7 +31,8 @@ export default function Sync() {
   const back = params.get('back')
   const old = pianos.find((p) => p.id === params.get('piano'))
   const fromMusic = (useLocation().state as { music?: boolean } | null)?.music
-  const home = back ? `/music/song/${back}` : fromMusic ? '/music' : '/music/pianos'
+  const playing = params.has('play')
+  const home = back ? `/music/${playing ? 'play' : 'song'}/${back}${params.has('full') ? '?full' : ''}` : fromMusic ? '/music' : '/music/pianos'
   const navigate = useNavigate()
   const [stage, setStage] = useState<Stage>('intro')
   const [at, setAt] = useState(0)
