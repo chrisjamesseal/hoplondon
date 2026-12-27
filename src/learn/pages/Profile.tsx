@@ -43,7 +43,7 @@ function InstallCard() {
         <div className="grow">
           <h2>Add Leap to Your Home <em>Screen</em></h2>
           <p className="muted small">
-            {ios ? 'Tap the Share button, then Add to Home Screen. Leap opens full screen like an app.' : 'Open it like an app, full screen, one tap away.'}
+            {ios ? 'Tap the Share button, then Add to Home Screen. Leap opens full screen like an app.' : 'Opens like an app.'}
           </p>
         </div>
       </div>
@@ -169,7 +169,7 @@ export default function Profile() {
 
       <Card className="goal-card-wrap">
         <h2>Daily <em>Goal</em></h2>
-        <p className="tiny muted">How many lessons do you want to finish each day?</p>
+        <p className="tiny muted">Lessons to finish each day.</p>
         <div className="goal-options">
           {GOALS.map((g) => (
             <button key={g.n} className={`goal-opt ${s.dailyLessons === g.n ? 'active' : ''}`} onClick={() => s.setDailyLessons(g.n)}>

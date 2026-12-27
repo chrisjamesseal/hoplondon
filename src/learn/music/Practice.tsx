@@ -6,6 +6,7 @@ import { hzToMidi } from './pitch'
 import { Keyboard } from './Keyboard'
 import { LIBRARY } from './library'
 import { isPlayed, noteLabel, parseSong, partsOf, pitchClassName, timeline, type Song } from './song'
+import { musicHome } from './origin'
 import { useMusic, usePiano } from './store'
 
 /** Learning in parts: which one, how many clean runs it has had, and the furthest part reached */
@@ -228,7 +229,7 @@ function Player({ id, song }: { id: string; song: Song }) {
           <div className="ms-actions">
             {!learned && tricky.length > 0 && <button className="btn big" onClick={() => restart([...tricky].sort((a, b) => a - b))}>Repeat the tricky parts</button>}
             <button className={`btn big ${tricky.length && !learned ? 'ghost' : ''}`} onClick={() => restart(null)}>Play the whole song</button>
-            <Link className="btn big ghost" to="/music">Back to songs</Link>
+            <Link className="btn big ghost" to={musicHome().to} state={musicHome().state}>Back to {musicHome().label}</Link>
           </div>
         </div>
       </div>
@@ -242,7 +243,7 @@ function Player({ id, song }: { id: string; song: Song }) {
     <div className="mp">
       <div className="mp-stick">
       <header className="mp-top">
-        <Link to="/music" className="mp-back" aria-label="Back to songs"><ArrowLeft size={22} aria-hidden /></Link>
+        <Link to={musicHome().to} state={musicHome().state} className="mp-back" aria-label={`Back to ${musicHome().label}`}><ArrowLeft size={22} aria-hidden /></Link>
         <div className="mp-title">
           <h1>{song.title}</h1>
           {run && (
@@ -354,7 +355,7 @@ export default function Practice() {
     <div className="mp-finish">
       <div>
         <h1>{ready ? 'This song isn’t here.' : 'Loading your song…'}</h1>
-        {ready && <Link className="btn big" to="/music">Back to songs</Link>}
+        {ready && <Link className="btn big" to={musicHome().to} state={musicHome().state}>Back to {musicHome().label}</Link>}
       </div>
     </div>
   )

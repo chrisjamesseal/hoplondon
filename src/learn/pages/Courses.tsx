@@ -123,7 +123,7 @@ export default function Courses() {
         <Card className="empty">
           <IconTile icon={Archive} size="lg" />
           <h2>Archive is <em>Empty</em></h2>
-          <p className="muted">Courses you add to the archive show up here.</p>
+          <p className="muted">Archived courses show up here.</p>
         </Card>
       )}
       {!isArchive && live.length === 0 && (

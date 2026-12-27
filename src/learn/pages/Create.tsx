@@ -141,7 +141,7 @@ export default function Create() {
     return (
       <div className="create">
         <h1>Learn <em>Anything</em></h1>
-        <p className="muted">Pick what to learn. Claude builds the lessons, or grab a ready made phrase course.</p>
+        <p className="muted">Pick a topic. Claude writes the lessons.</p>
 
         <div className="tabs">
           {TABS.map((t) => (

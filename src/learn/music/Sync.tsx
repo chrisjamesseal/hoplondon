@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Check, Mic, SkipForward, TriangleAlert } from 'lucide-react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { listen, releaseAudio, type Mic as MicHandle } from './audio'
 import { Keyboard } from './Keyboard'
 import { learnPiano, median, PRESETS, type Reading, type SyncResult } from './piano'
@@ -30,7 +30,8 @@ export default function Sync() {
   const [params] = useSearchParams()
   const back = params.get('back')
   const old = pianos.find((p) => p.id === params.get('piano'))
-  const home = back ? `/music/play/${back}` : '/music/pianos'
+  const fromMusic = (useLocation().state as { music?: boolean } | null)?.music
+  const home = back ? `/music/play/${back}` : fromMusic ? '/music' : '/music/pianos'
   const navigate = useNavigate()
   const [stage, setStage] = useState<Stage>('intro')
   const [at, setAt] = useState(0)
@@ -122,9 +123,9 @@ export default function Sync() {
           if (hold.frames < FRAMES) return
           const got = hold
           hold = null
-          if (got.cents.length < 4 && got.elsewhere > 7) return setNote(`That was a different ${pitchClassName(key.midi)}. Play the lilac one.`)
+          if (got.cents.length < 4 && got.elsewhere > 7) return setNote(`Not that ${pitchClassName(key.midi)}. Play the lilac key.`)
           if (key.soft) s.soft = got.loud
-          else if (got.cents.length < 4) return setNote('Almost. Let the last note fade, then play it again.')
+          else if (got.cents.length < 4) return setNote('Let it fade, then play it again.')
           else s.readings.push({ midi: key.midi, cents: median(got.cents), loud: got.loud, overtones: [0, 1, 2].map((i) => median(got.overtones.map((o) => o[i]))) })
           next()
         },
@@ -151,7 +152,7 @@ export default function Sync() {
   const first = pitchFrom(key.from)
   return (
     <div className="ms ms-add">
-      <Link to={home} className="mt"><ArrowLeft size={18} aria-hidden /><span>{back ? 'Back to the song' : 'Your piano'}</span></Link>
+      <Link to={home} className="mt"><ArrowLeft size={18} aria-hidden /><span>{back ? 'Back to the song' : fromMusic ? 'Music' : 'Your piano'}</span></Link>
 
       {stage === 'done' && result ? (
         <>
@@ -185,7 +186,7 @@ export default function Sync() {
         <>
           <p className="eyebrow">Key {at + 1} of {KEYS.length}</p>
           <h1 className="ms-say" aria-live="polite">{key.say}</h1>
-          <p className="ms-heard" role="status">{note || 'One key at a time. Hold it until the next one shows.'}</p>
+          <p className="ms-heard" role="status">{note || 'Hold it until the next key shows.'}</p>
           <Keyboard large kb={{ first, notes: [{ rest: false, tied: false, len: 1, tune: pitchFrom(key.midi), extra: [], bar: 0, start: 0 }] }} at={0} />
           <div className="ms-where">
             <h2>Where it is on your piano</h2>
@@ -200,12 +201,12 @@ export default function Sync() {
       ) : stage === 'room' ? (
         <>
           <h1>Shh, <em>listening</em></h1>
-          <p className="lede" role="status">Stay quiet for two seconds while Leap hears your room.</p>
+          <p className="lede" role="status">Stay quiet for two seconds.</p>
         </>
       ) : (
         <>
           <h1>{old ? <>Sync it <em>again</em></> : <>Sync your <em>piano</em></>}</h1>
-          <p className="lede">Leap learns how your piano sounds through your phone, so it knows which key you play.</p>
+          <p className="lede">So Leap knows which key you play.</p>
           <ul className="ms-facts">
             <li><Check size={20} strokeWidth={2.5} aria-hidden /><span>Put your phone where it sits when you play</span></li>
             <li><Check size={20} strokeWidth={2.5} aria-hidden /><span>Stay quiet for two seconds</span></li>

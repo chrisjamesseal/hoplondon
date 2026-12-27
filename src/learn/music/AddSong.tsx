@@ -5,6 +5,7 @@ import { Keyboard } from './Keyboard'
 import { fileToText } from './importFile'
 import { FILMS } from './library'
 import { CLAUDE_PROMPT, parseSong, pitchFrom, toText, type Problem, type Song } from './song'
+import { musicHome } from './origin'
 import { useMusic } from './store'
 
 const LENGTHS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4]
@@ -84,7 +85,7 @@ function CheckSong({ text, film, onText, onSave, onBack, saveLabel }: { text: st
   return (
     <>
       <h1>Check <em>Song</em></h1>
-      <p className="lede">Compare this with your sheet music. Tap a note to change it.</p>
+      <p className="lede">Does it match? Tap a note to change it.</p>
       <div className="ms-field">
         <label htmlFor="song-title">Song name</label>
         <input id="song-title" name="title" autoComplete="off" maxLength={80} defaultValue={song.title} onChange={(e) => onText(toText({ ...song, title: e.target.value.trim() || 'Untitled' }))} />
@@ -152,6 +153,7 @@ export default function AddSong() {
   const film = FILMS.find((f) => f.id === params.get('film'))
   const navigate = useNavigate()
   const { songs, ready, add, update } = useMusic()
+  const home = musicHome()
   const [reply, setReply] = useState('')
   const [draft, setDraft] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -186,7 +188,7 @@ export default function AddSong() {
   return (
     <div className="ms ms-add">
       <div className="ms-wrap">
-        <Link to="/music" className="mt"><ArrowLeft size={18} aria-hidden /><span>Music</span></Link>
+        <Link to={home.to} state={home.state} className="mt"><ArrowLeft size={18} aria-hidden /><span>{home.label}</span></Link>
         {id && !saved ? <p className="ms-quiet">{ready ? 'This song isn’t on this phone any more.' : 'Loading your song…'}</p> : text !== null ? (
           <CheckSong
             text={text}
@@ -196,16 +198,17 @@ export default function AddSong() {
             onBack={reply ? () => setDraft(null) : undefined}
             onSave={(link) => {
               if (id) update(id, text, link)
-              navigate(id ? '/music' : `/music/play/${add(text, link)}`, { replace: true })
+              if (id) navigate(home.to, { replace: true, state: home.state })
+              else navigate(`/music/play/${add(text, link)}`, { replace: true })
             }}
           />
         ) : (
           <>
             <h1>Add <em>Song</em></h1>
-            {film && <p className="lede">Find sheet music for {film.theme ?? film.film}, as a photo or PDF, then follow these 2 steps.</p>}
+            {film && <p className="lede">For {film.theme ?? film.film}</p>}
             <section className="ms-panel" aria-labelledby="s1">
               <h2 id="s1">1. Ask Claude to read it</h2>
-              <p>Open Claude, attach a photo or PDF of the sheet music, then paste this prompt.</p>
+              <p>Attach a photo or PDF, paste this.</p>
               <CopyButton text={CLAUDE_PROMPT} label="Copy prompt" />
             </section>
             <form className="ms-panel" onSubmit={(e) => { e.preventDefault(); open(reply) }}>
@@ -224,7 +227,7 @@ export default function AddSong() {
             </form>
             <section className="ms-panel" aria-labelledby="s3">
               <h2 id="s3">Or use a music file</h2>
-              <p>MusicXML (.musicxml, .mxl) or MIDI (.mid) from a notation app.</p>
+              <p>MusicXML or MIDI.</p>
               <button type="button" className="btn ghost" onClick={() => file.current?.click()}><FileMusic size={18} aria-hidden /><span>Choose file</span></button>
               <input ref={file} type="file" hidden aria-label="Choose a music file" accept=".musicxml,.mxl,.xml,.mid,.midi,audio/midi" onChange={(e) => { void pickFile(e.target.files?.[0]); e.target.value = '' }} />
               <p className="ms-flag" role="alert">{error}</p>

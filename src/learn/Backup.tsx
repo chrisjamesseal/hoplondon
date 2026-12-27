@@ -46,11 +46,11 @@ export function Backup() {
 
   return (
     <div className="backup">
-      <p className="small muted">A backup holds everything: courses, archive, progress, settings, songs and pianos. Restoring adds to what’s here and never removes anything.</p>
+      <p className="small muted">Everything, not just music.</p>
       <div className="action-list">
-        <button className="action-row" onClick={() => save('file')}><ActionRow icon={Download} label="Save backup" hint="As a file" /></button>
+        <button className="action-row" onClick={() => save('file')}><ActionRow icon={Download} label="Save backup" hint="Courses, progress, settings, songs and pianos" /></button>
         <button className="action-row" onClick={() => save('copy')}><ActionRow icon={Copy} label="Copy backup" hint="To paste into Notes" /></button>
-        <button className="action-row" onClick={() => file.current?.click()}><ActionRow icon={Upload} label="Restore from file" /></button>
+        <button className="action-row" onClick={() => file.current?.click()}><ActionRow icon={Upload} label="Restore from file" hint="Adds to what’s here, removes nothing" /></button>
         <button className="action-row" onClick={() => restore(() => navigator.clipboard.readText(), 'Copy your backup first, then tap Paste backup.')}><ActionRow icon={ClipboardPaste} label="Paste backup" hint="After copying it from Notes" /></button>
       </div>
       <input ref={file} type="file" accept=".json,.txt,application/json,text/plain" hidden aria-label="Choose a Leap backup" onChange={(e) => {
