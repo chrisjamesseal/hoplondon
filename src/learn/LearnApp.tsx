@@ -1,4 +1,4 @@
-import { Flame, Heart, House, Library, Map as MapIcon, Music, Sparkles, UserRound } from 'lucide-react'
+import { Flame, Heart, House, Library, Map as MapIcon, Music, UserRound } from 'lucide-react'
 import { useEffect } from 'react'
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Frog } from './Frog'
@@ -29,7 +29,6 @@ import './music/music.css'
 const NAV = [
   { to: '/', label: 'Home', Icon: House },
   { to: '/path', label: 'Path', Icon: MapIcon },
-  { to: '/create', label: 'New course', Icon: Sparkles },
   { to: '/courses', label: 'Courses', Icon: Library },
   { to: '/music', label: 'Music', Icon: Music },
   { to: '/profile', label: 'Profile', Icon: UserRound },

@@ -165,7 +165,7 @@ button.kb-col.on span { color: var(--ink); }
   position: sticky; bottom: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; background: var(--cream); border-top: 2px solid var(--stone);
   padding: 8px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
-.mp-tools { display: grid; grid-template-columns: repeat(4, 1fr); }
+.mp-tools { display: grid; grid-template-columns: repeat(3, 1fr); }
 .mp-tools button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; border: 0; border-radius: 8px; background: none; font-size: 14px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
 .mp-tools button:hover:not(:disabled) { background: var(--panel); }
 .mp-tools button:disabled { opacity: 0.35; }
@@ -175,8 +175,8 @@ button.kb-col.on span { color: var(--ink); }
 .mp-wave i { width: 3px; height: 26px; border-radius: 2px; background: var(--ink); transform: scaleY(calc(0.14 + 0.86 * var(--h) * var(--level))); transition: transform 0.08s linear; }
 @media (min-width: 720px), (orientation: landscape) and (max-height: 500px) {
   .mp-bar { flex-direction: row; justify-content: center; align-items: center; gap: 20px; padding-top: 10px; }
-  .mp-tools { grid-template-columns: repeat(4, 84px); }
-  .mp-bar > .btn, .mp-listen { min-width: 220px; }
+  .mp-tools { grid-template-columns: repeat(3, 84px); }
+  .mp-go { width: 360px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   /* Too short to keep it all: the bar scrolls away and the keyboard stays */
@@ -224,10 +224,6 @@ button.kb-col.on span { color: var(--ink); }
 .mp-how { padding-top: 16px; display: grid; gap: 12px; }
 .mp-how .view-toggle { margin: 0; }
 .mp-how p { margin: 0; font-size: 14px; color: var(--soft); text-wrap: pretty; }
-.mp-parts { display: flex; flex-wrap: wrap; gap: 8px; }
-.mp-parts button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid var(--stone); border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
-.mp-parts button:hover { background: var(--panel); }
-.mp-parts button[aria-current] { background: var(--lilac); border-color: var(--ink); }
 
 /* ---------- pianos and sync ---------- */
 .ms-sync { margin-top: 16px; padding: 20px; border-radius: 20px; background: var(--lilac); }
@@ -288,3 +284,19 @@ button.kb-col.on span { color: var(--ink); }
 .ms .switch-row input { width: 52px; min-height: 0; height: 32px; padding: 0; border: 0; border-radius: 99px; background: #c9c7b5; }
 .ms .switch-row input:checked { background: var(--deep); }
 .ms p.ms-credit { font-size: 13px; color: var(--soft); }
+
+/* Which bars to learn: text tabs with a line under the current one, so they don't look like action buttons */
+.mp-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mp-parts > span { color: var(--ink); }
+.mp-parts button { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 3px 0 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--soft); font: inherit; white-space: nowrap; cursor: pointer; }
+.mp-parts button:hover { color: var(--ink); }
+.mp-parts button[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
+.mp-how .mp-one { font-weight: 600; color: var(--ink); }
+
+/* Restart sits beside the main button, which keeps most of the row */
+.mp-go { display: flex; gap: 10px; }
+.mp-go > * { flex: 1; min-width: 0; }
+.mp-go > .btn.ghost { flex: none; min-height: 52px; padding: 0 14px; gap: 8px; font-size: 15px; }
+.mp-go > .btn.ghost:disabled { opacity: 0.35; }
+.mp-go .mp-listen { padding: 0 12px; }
+@media (max-width: 400px) { .mp-go .mp-listen { gap: 8px; font-size: 15px; } }

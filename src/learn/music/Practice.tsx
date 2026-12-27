@@ -288,14 +288,17 @@ function Player({ id, song }: { id: string; song: Song }) {
           </div>
           {run && (
             <>
-              <p>Play these bars with no wrong notes {CLEAN_RUNS} times and Leap moves on to the next ones.</p>
-              <div className="mp-parts" role="group" aria-label="Choose bars">
-                {parts.map((p, i) => (
-                  <button key={i} type="button" aria-current={i === run.part || undefined} onClick={() => restart(null, { part: i, clean: 0, top: run.top })}>
-                    {i < run.top && <Check size={16} strokeWidth={2.5} aria-label="Done" />} {p.from} to {p.to}
-                  </button>
-                ))}
-              </div>
+              <p>{CLEAN_RUNS} runs with no wrong notes{parts.length === 1 ? '' : ' to move on'}.</p>
+              {parts.length === 1 ? <p className="mp-one">Bars {parts[0].from} to {parts[0].to}</p> : (
+                <div className="mp-parts" role="group" aria-label="Choose bars">
+                  <span>Bars</span>
+                  {parts.map((p, i) => (
+                    <button key={i} type="button" aria-current={i === run.part || undefined} aria-label={`Bars ${p.from} to ${p.to}`} onClick={() => i !== run.part && restart(null, { part: i, clean: 0, top: run.top })}>
+                      {i < run.top && <Check size={16} strokeWidth={2.5} aria-label="Done" />}{p.from} to {p.to}
+                    </button>
+                  ))}
+                </div>
+              )}
             </>
           )}
         </section>
@@ -317,25 +320,27 @@ function Player({ id, song }: { id: string; song: Song }) {
 
       <footer className="mp-bar">
         <div className="mp-tools">
-          <button onClick={() => { stopTuneOnly(); slip.current = false; go(0) }} disabled={at === 0}><RotateCcw size={20} aria-hidden /><span>Restart</span></button>
           <button onClick={() => { stopTuneOnly(); slip.current = true; go(at - 1) }} disabled={at === 0}><Undo2 size={20} aria-hidden /><span>Back</span></button>
           <button onClick={() => { stopTuneOnly(); mark(); go(at + 1) }}><SkipForward size={20} aria-hidden /><span>Skip</span></button>
           <button onClick={hear} aria-pressed={mode === 'tune'}>{mode === 'tune' ? <Square size={20} aria-hidden /> : <Ear size={20} aria-hidden />}<span>{mode === 'tune' ? 'Stop' : 'Hear it'}</span></button>
         </div>
-        {mode === 'listening' ? (
-          <button className="mp-listen" onClick={stopAll} aria-label="Listening. Pause">
-            <span className="mp-wave" ref={bars} aria-hidden>{[0.45, 0.75, 1, 0.6, 0.9, 0.5].map((h, i) => <i key={i} style={{ '--h': h } as React.CSSProperties} />)}</span>
-            <span>Listening</span>
-            <Pause size={20} aria-hidden />
-          </button>
-        ) : mode === 'tune' && resume.current ? (
-          <button className="mp-listen" onClick={start}>
-            <MicOff size={20} aria-hidden />
-            <span>Mic paused while it plays</span>
-          </button>
-        ) : (
-          <button className="btn big" onClick={start} disabled={mode === 'starting'}><Mic size={20} aria-hidden /><span>{mode === 'starting' ? 'Starting…' : at ? 'Carry on' : 'Start'}</span></button>
-        )}
+        <div className="mp-go">
+          <button className="btn ghost" onClick={() => { stopTuneOnly(); slip.current = false; go(0) }} disabled={at === 0}><RotateCcw size={20} aria-hidden /><span>Restart</span></button>
+          {mode === 'listening' ? (
+            <button className="mp-listen" onClick={stopAll} aria-label="Listening. Pause">
+              <span className="mp-wave" ref={bars} aria-hidden>{[0.45, 0.75, 1, 0.6, 0.9, 0.5].map((h, i) => <i key={i} style={{ '--h': h } as React.CSSProperties} />)}</span>
+              <span>Listening</span>
+              <Pause size={20} aria-hidden />
+            </button>
+          ) : mode === 'tune' && resume.current ? (
+            <button className="mp-listen" onClick={start}>
+              <MicOff size={20} aria-hidden />
+              <span>Mic paused</span>
+            </button>
+          ) : (
+            <button className="btn big" onClick={start} disabled={mode === 'starting'}><Mic size={20} aria-hidden /><span>{mode === 'starting' ? 'Starting…' : at ? 'Carry on' : 'Start'}</span></button>
+          )}
+        </div>
       </footer>
     </div>
   )
