@@ -32,7 +32,7 @@ export function Keyboard({ kb, at, wrong, hide, large, picked, onPick }: { kb: K
     const state = !secret ? real : uses.some((i) => i < at!) ? 'done' : ''
     return (
       <span key={`${key.kind}${key.i}`} className={`mk ${key.kind} ${state} ${sameKey(key, wrongKey) ? 'wrong' : ''} ${key.kind === 'white' && (key.i < 0 || key.i > 7) ? 'edge' : ''}`} style={key.kind === 'black' ? { left: `${(key.i + 1 + lead) * width}%`, width: `${width * 0.67}%` } : undefined}>
-        {state === 'done' ? <Check size={large ? 20 : 14} strokeWidth={3} /> : state && <span className={`mk-num ${uses.length > 2 ? 'many' : ''}`}>{uses.map((i) => <b key={i}>{i + 1}</b>)}</span>}
+        {state === 'done' ? <Check size={large ? 20 : 14} strokeWidth={3} /> : state && <span className="mk-num" style={{ gridTemplateRows: `repeat(${Math.min(uses.length, Math.max(4, Math.ceil(uses.length / 2)))}, auto)` }}>{uses.map((i) => <b key={i}>{i + 1}</b>)}</span>}
         {key.kind === 'white' && <span className="mk-name">{name(key.i)}</span>}
       </span>
     )

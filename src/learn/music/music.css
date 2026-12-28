@@ -113,13 +113,13 @@ span.ms-poster { display: grid; place-items: center; padding: 8px; background: v
 button.kb-col:hover { background: var(--panel); }
 button.kb-col.on { background: var(--lilac); border-color: var(--ink); }
 button.kb-col.on span { color: var(--ink); }
-.kb.large .kb-keys { height: clamp(112px, 23vh, 210px); }
-.kb.large .mk.black { height: 58%; }
+.kb.large .kb-keys { height: clamp(190px, 50vh - 134px, 340px); }
+.kb.large .mk.black { height: 51%; }
 .kb.large .mk { padding-bottom: 8px; }
-.kb.large .mk-num { font-size: 16px; }
-.kb.large .mk-num.many { gap: 0 1px; font-size: 13px; }
+/* A key played more than once has its numbers in a column, then a second one after four */
+.kb.large .mk-num { display: grid; grid-auto-flow: column; justify-items: center; gap: 0 3px; font-size: 16px; }
 .kb.large .mk.white { gap: 4px; }
-@media (min-width: 600px) { .kb.large .mk-num, .kb.large .mk-num.many { font-size: 20px; } .kb.large .kb-name { font-size: 18px; } .mk-name { font-size: 13px; } .kb.large .mk-name { font-size: 16px; } }
+@media (min-width: 600px) { .kb.large .mk-num { font-size: 20px; } .kb.large .kb-name { font-size: 18px; } .mk-name { font-size: 13px; } .kb.large .mk-name { font-size: 16px; } }
 
 /* ---------- add and check ---------- */
 .ms-add h1 { margin: 8px 0; }
@@ -178,7 +178,7 @@ button.kb-col.on span { color: var(--ink); }
   .mp-now { padding: 8px 16px 4px; }
   .kb.large .kb-keys { height: 92px; }
   .kb.large .mk.black { height: 48%; }
-  .kb.large .mk-num { font-size: 16px; }
+  .kb.large .mk-num { display: flex; font-size: 16px; }
 }
 
 .mp-finish { min-height: 100dvh; display: grid; place-items: center; padding: 40px 24px; background: var(--deep); color: var(--cream); text-align: center; }
