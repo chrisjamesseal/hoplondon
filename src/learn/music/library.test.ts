@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { easter, FILMS, LIBRARY, SEASONS, filmsOn, seasonOn, seasonSongs } from './library'
+import { easter, FAVOURITES, favouritesOn, FILMS, LIBRARY, SEASONS, filmsOn, seasonOn, seasonSongs } from './library'
 import { midiToText } from './importFile'
 import { FIRST_SONG, isPlayed, parseSong } from './song'
 
@@ -29,6 +29,15 @@ describe('library', () => {
     expect(picks(7)).toEqual(picks(1))
     expect(picks(8)).not.toEqual(picks(1))
     expect(seasonSongs(new Date(2027, 1, 1), [picks(1)[0]])).toHaveLength(3)
+  })
+  it('feeds the favourites through the year, love stories in February', () => {
+    expect([...FAVOURITES].sort((a, b) => a.from.localeCompare(b.from))).toEqual(FAVOURITES)
+    const ids = (m: number, d: number, linked?: string[]) => favouritesOn(new Date(2027, m - 1, d), linked).map((f) => f.id)
+    for (const d of [1, 14, 28]) expect(ids(2, d)).toEqual(['la-la-land', 'past-lives', 'about-time'])
+    expect(ids(1, 2)).toEqual(['shawshank', 'incredibles', 'ratatouille'])
+    expect(ids(2, 1, ['gladiator', 'about-time'])).toEqual(['about-time', 'gladiator', 'la-la-land', 'past-lives'])
+    const seen = new Set(Array.from({ length: 365 }, (_, i) => favouritesOn(new Date(2027, 0, 1 + i))).flat().map((f) => f.id))
+    expect(seen.size).toBe(FAVOURITES.length)
   })
   it('shows Star Wars around its release', () => {
     const f = filmsOn(new Date(2027, 5, 1)).find((x) => x.id === 'star-wars-starfighter')

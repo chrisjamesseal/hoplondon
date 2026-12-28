@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Film as FilmIcon, Search, X } from 'lucide-react'
 import { searchFilms, type FilmChoice } from './films'
-import { FILMS, type Film } from './library'
+import { ALL_FILMS, type Film } from './library'
 
 /** The poster, or a film icon when there is none */
 function Thumb({ src }: { src?: string }) {
@@ -47,7 +47,7 @@ export function FilmPicker({ value, mine, onPick, text, onText }: { value: FilmC
     )
   }
 
-  const known = words ? [...FILMS, ...mine].filter((f) => f.film.toLowerCase().includes(words.toLowerCase())) : []
+  const known = words ? [...ALL_FILMS, ...mine].filter((f) => f.film.toLowerCase().includes(words.toLowerCase())) : []
   const list: FilmChoice[] = [...known, ...found.filter((f) => !known.some((k) => k.film.toLowerCase() === f.film.toLowerCase() && k.date.slice(0, 4) === f.date.slice(0, 4)))].slice(0, 7)
   // Always possible, so a film that can't be found or a phone that is offline never gets in the way
   const options = words ? [...list, { film: words, date: '' }] : []

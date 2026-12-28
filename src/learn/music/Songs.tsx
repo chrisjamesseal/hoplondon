@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AudioLines, ChevronRight, Drum, Ellipsis, Guitar, Music2, Pencil, Piano, Play, Plus, Square, Trash2, Volume2 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Backup } from '../Backup'
-import { FILMS, LIBRARY, filmsOn, seasonOn, seasonSongs, type Film, type LibrarySong } from './library'
+import { ALL_FILMS, FAVOURITES, LIBRARY, favouritesOn, filmsOn, seasonOn, seasonSongs, type Film, type LibrarySong } from './library'
 import { copyPlace } from './course'
 import { useOrigin } from './origin'
 import { parseSong } from './song'
@@ -47,7 +47,7 @@ function MySong({ song, preview, onRemove }: { song: SavedSong; preview: Preview
   const { rename, films } = useMusic()
   const [mode, setMode] = useState<'' | 'more' | 'rename'>('')
   const title = parseSong(song.text).song.title
-  const film = [...FILMS, ...films].find((f) => f.id === song.film)
+  const film = [...ALL_FILMS, ...films].find((f) => f.id === song.film)
   if (mode === 'rename') {
     return (
       <form
@@ -93,16 +93,16 @@ const Spotify = () => <svg viewBox="0 0 24 24" width={22} height={22} fill="curr
 function Poster({ film }: { film: Film }) {
   const [failed, setFailed] = useState(false)
   if (!film.poster || failed) return <span className="ms-poster" aria-hidden><span>{film.film}</span></span>
-  return <img className="ms-poster" src={film.poster} alt={`${film.film} poster`} width={96} height={144} loading="lazy" onError={() => setFailed(true)} />
+  return <img className="ms-poster" src={film.poster} alt={`${film.film} poster`} width={96} height={144} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
 }
 
-function FilmCard({ film, song, clip, preview, onHave }: { film: Film & { out: boolean }; song?: SavedSong; clip?: string; preview: Preview; onHave: () => void }) {
+function FilmCard({ film, song, clip, preview, onHave }: { film: Film & { out?: boolean }; song?: SavedSong; clip?: string; preview: Preview; onHave: () => void }) {
   const title = song ? parseSong(song.text).song.title : (film.theme ?? film.film)
   const id = `film:${film.id}`
   const on = preview.playing === id
   const whole = film.date.length === 10
-  // Dates the player used to type in for their own films say nothing useful
-  const typed = whole && film.id.startsWith('film-')
+  // Dates the player used to type in for their own films say nothing useful, and neither does the year of a favourite
+  const dated = film.date && !(whole && film.id.startsWith('film-')) && !FAVOURITES.some((f) => f.id === film.id)
   const when = new Date(`${film.date}T12:00`)
   const date = !whole ? film.date : new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(when)
   const recent = whole && film.out && Date.now() - when.getTime() < 42 * 864e5
@@ -111,7 +111,7 @@ function FilmCard({ film, song, clip, preview, onHave }: { film: Film & { out: b
       <div className="ms-film-text">
         <span className="ms-row-title">{title}</span>
         <span className="ms-row-meta">{film.film}</span>
-        {film.date && !typed && <span className="ms-badge">{recent ? 'In cinemas now' : film.out ? `Came out ${date}` : `In cinemas ${date}`}</span>}
+        {dated && <span className="ms-badge">{recent ? 'In cinemas now' : film.out ? `Came out ${date}` : `In cinemas ${date}`}</span>}
         <div className="ms-film-actions">
           {(song || clip) && (
             <button className={`ms-listen ${on ? 'on' : ''}`} onClick={() => (song ? preview.song(id, song.text) : preview.clip(id, clip!))} aria-label={on ? `Stop ${title}` : `Listen to ${title}`}>
@@ -145,8 +145,10 @@ export default function Songs() {
   const season = seasonOn(today)
   const suggested = LIBRARY.filter((l) => !hidden.includes(l.id))
   const seasonal = seasonSongs(today, hidden).flatMap((id) => suggested.filter((l) => l.id === id))
-  const films = filmsOn(today, myFilms, songs.flatMap((s) => s.film ?? []), hidden)
-  const clips = useAppleTracks(tab === 'discover' ? films.flatMap((f) => f.apple ?? []) : [])
+  const linked = songs.flatMap((s) => s.film ?? [])
+  const films = filmsOn(today, myFilms, linked, hidden)
+  const favourites = favouritesOn(today, linked)
+  const clips = useAppleTracks(tab === 'discover' ? [...favourites, ...films].flatMap((f) => f.apple ?? []) : [])
   const offerUndo = (label: string, run: () => void) => {
     setUndo({ label, run })
     clearTimeout(timer.current)
@@ -175,6 +177,10 @@ export default function Songs() {
       </li>
     )
   }
+
+  const filmCard = (f: Film & { out?: boolean }) => (
+    <FilmCard key={f.id} film={f} song={songs.find((s) => s.film === f.id)} clip={f.apple ? clips.get(f.apple)?.url : undefined} preview={preview} onHave={() => takeOut(songs.find((s) => s.film === f.id)!)} />
+  )
 
   return (
     <div className="ms">
@@ -234,12 +240,17 @@ export default function Songs() {
               </ul>
             </section>
           )}
+          <section aria-labelledby="favourites">
+            <h2 id="favourites">Your <em>Favourites</em></h2>
+            <p className="ms-quiet">New picks through the year.</p>
+            <ul className="ms-films">{favourites.map(filmCard)}</ul>
+          </section>
           {films.length > 0 && (
             <section aria-labelledby="films">
               <h2 id="films">New <em>Films</em></h2>
               <p className="ms-quiet">Hear the theme, then add sheet music.</p>
               <ul className="ms-films">
-                {films.map((f) => <FilmCard key={f.id} film={f} song={songs.find((s) => s.film === f.id)} clip={f.apple ? clips.get(f.apple)?.url : undefined} preview={preview} onHave={() => takeOut(songs.find((s) => s.film === f.id)!)} />)}
+                {films.map(filmCard)}
               </ul>
               <p className="ms-credit">Posters: TMDB, Wikipedia. Clips: Apple Music</p>
             </section>

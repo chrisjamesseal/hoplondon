@@ -5,7 +5,7 @@ import { Keyboard } from './Keyboard'
 import { FilmPicker } from './FilmPicker'
 import type { FilmChoice } from './films'
 import { fileToText } from './importFile'
-import { FILMS } from './library'
+import { ALL_FILMS } from './library'
 import { CLAUDE_PROMPT, parseSong, pitchFrom, toText, type Problem, type Song } from './song'
 import { musicHome } from './origin'
 import { useMusic } from './store'
@@ -39,7 +39,7 @@ function CheckSong({ text, film, onText, onSave, onBack, saveLabel }: { text: st
   const { song, problems } = parseSong(text)
   const [pick, setPick] = useState<{ kb: number; i: number } | null>(null)
   const { films, addFilm } = useMusic()
-  const [picked, setPicked] = useState<FilmChoice | null>(() => [...FILMS, ...films].find((f) => f.id === film) ?? null)
+  const [picked, setPicked] = useState<FilmChoice | null>(() => [...ALL_FILMS, ...films].find((f) => f.id === film) ?? null)
   const [typed, setTyped] = useState('')
   const save = () => {
     // A name typed but not picked still counts
@@ -130,7 +130,7 @@ function CheckSong({ text, film, onText, onSave, onBack, saveLabel }: { text: st
 export default function AddSong() {
   const { id } = useParams()
   const [params] = useSearchParams()
-  const film = FILMS.find((f) => f.id === params.get('film'))
+  const film = ALL_FILMS.find((f) => f.id === params.get('film'))
   const navigate = useNavigate()
   const { songs, ready, add, update } = useMusic()
   const home = musicHome()
