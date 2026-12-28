@@ -55,6 +55,7 @@ body:has(.mp-finish) { background: #034f45; }
 .ms textarea { resize: vertical; font-family: ui-monospace, Menlo, monospace; line-height: 1.5; }
 
 .ms-card.green { background: var(--deep); color: var(--cream); --stone: #2b6b62; --soft: #cfe0d2; --panel: #1d6056; margin-top: 16px; padding: 18px 12px 8px 20px; border-radius: 24px; }
+.ms-card.red { background: #98241a; --stone: #b4524a; --soft: #f6d9d2; --panel: #7d1b12; }
 .ms-card h2 { margin: 0 0 4px; }
 .ms-badge { font-size: 14px; font-weight: 600; color: var(--soft); }
 .ms section > .ms-credit { margin-top: 10px; }
@@ -254,8 +255,6 @@ button.kb-col.on span { color: var(--ink); }
 .wp rect.black.on { fill: #c78bf0; }
 .wp-arrow { position: absolute; top: 0; border: 7px solid transparent; border-top: 9px solid var(--ink); border-bottom: 0; transform: translateX(-50%); }
 .wp-mid { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 13px; font-weight: 600; line-height: 18px; white-space: nowrap; }
-.ms-choose { margin-top: 4px; }
-.ms-choose .switch-row + .switch-row { border-top: 1px solid var(--stone); }
 .ms .switch-row input { width: 52px; min-height: 0; height: 32px; padding: 0; border: 0; border-radius: 99px; background: #c9c7b5; }
 .ms .switch-row input:checked { background: var(--deep); }
 .ms p.ms-credit { font-size: 13px; color: var(--soft); }

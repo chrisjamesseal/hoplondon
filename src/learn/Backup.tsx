@@ -46,7 +46,6 @@ export function Backup() {
 
   return (
     <div className="backup">
-      <p className="small muted">Everything, not just music.</p>
       <div className="action-list">
         <button className="action-row" onClick={() => save('file')}><ActionRow icon={Download} label="Save backup" hint="Courses, progress, settings, songs and pianos" /></button>
         <button className="action-row" onClick={() => save('copy')}><ActionRow icon={Copy} label="Copy backup" hint="To paste into Notes" /></button>

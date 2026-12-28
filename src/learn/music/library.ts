@@ -31,18 +31,54 @@ export const LIBRARY: LibrarySong[] = [
     'G4:1.5 A4:0.5 G4 / E4:3 / G4:1.5 A4:0.5 G4 / E4:3 / D5:2 D5 / B4:3 / C5:2 C5 / G4:3 / A4:2 A4 / C5:1.5 B4:0.5 A4 / G4:1.5 A4:0.5 G4 / E4:3 / A4:2 A4 / C5:1.5 B4:0.5 A4 / G4:1.5 A4:0.5 G4 / E4:3 / D5:2 D5 / F5:1.5 D5:0.5 B4 / C5:3 / E5:3 / C5:1.5 G4:0.5 E4 / G4:1.5 F4:0.5 D4 / C4:3 /'),
   song('we-wish-you', 'We Wish You a Merry Christmas', 'Traditional', '3/4', 120,
     'D4 / G4 G4:0.5 A4:0.5 G4:0.5 F#4:0.5 / E4 E4 E4 / A4 A4:0.5 B4:0.5 A4:0.5 G4:0.5 / F#4 D4 D4 / B4 B4:0.5 C5:0.5 B4:0.5 A4:0.5 / G4 E4 D4:0.5 D4:0.5 / E4 A4 F#4 / G4:2 D4 / G4 G4 G4 / F#4:2 F#4 / G4 F#4 E4 / D4:2 A4 / B4 A4 G4 / D5 D4 D4:0.5 D4:0.5 / E4 A4 F#4 / G4:2 /'),
+  song('deck-the-halls', 'Deck the Halls', 'Traditional', '4/4', 120,
+    'G4:1.5 F4:0.5 E4 D4 / C4 D4 E4 C4 / D4:0.5 E4:0.5 F4:0.5 D4:0.5 E4:1.5 D4:0.5 / C4 B3 C4:2 / G4:1.5 F4:0.5 E4 D4 / C4 D4 E4 C4 / D4:0.5 E4:0.5 F4:0.5 D4:0.5 E4:1.5 D4:0.5 / C4 B3 C4:2 / D4:1.5 E4:0.5 F4 D4 / E4:1.5 F4:0.5 G4 D4 / E4:0.5 F#4:0.5 G4 A4:0.5 B4:0.5 C5 / B4 A4 G4:2 / G4:1.5 F4:0.5 E4 D4 / C4 D4 E4 C4 / A4:0.5 A4:0.5 A4:0.5 A4:0.5 G4:1.5 F4:0.5 / E4 D4 C4:2 /'),
+  song('joy-to-the-world', 'Joy to the World', 'Traditional', '4/4', 110,
+    'C5:2 B4:1.5 A4:0.5 / G4:3 F4 / E4:2 D4:2 / C4:3 G4 / A4:3 A4 / B4:3 B4 / C5:3 C5 / C5 B4 A4 G4 / G4:1.5 F4:0.5 E4 C5 / C5 B4 A4 G4 / G4:1.5 F4:0.5 E4 E4 / E4 E4 E4 E4:0.5 F4:0.5 / G4:3 F4:0.5 E4:0.5 / D4 D4 D4 D4:0.5 E4:0.5 / F4:3 E4:0.5 D4:0.5 / C4 C5:2 A4 / G4:1.5 F4:0.5 E4 F4 / E4:2 D4:2 / C4:4 /'),
+  song('good-king-wenceslas', 'Good King Wenceslas', 'Traditional', '4/4', 120,
+    'C4 C4 C4 D4 / C4 C4 G3:2 / A3 G3 A3 B3 / C4:2 C4:2 / C4 C4 C4 D4 / C4 C4 G3:2 / A3 G3 A3 B3 / C4:2 C4:2 / G4 F4 E4 D4 / E4 D4 C4:2 / A3 G3 A3 B3 / C4:2 C4:2 / G3 G3 A3 B3 / C4 C4 D4:2 / G4 F4 E4 D4 / C4:2 F4:2 / C4:4 /'),
+  song('o-christmas-tree', 'O Christmas Tree', 'Traditional', '3/4', 90,
+    'C4 / F4:0.75 F4:0.25 F4:1.5 G4:0.5 / A4:0.75 A4:0.25 A4:1.5 A4:0.5 / G4:0.5 A4:0.5 Bb4 E4 / G4 F4 C4 / F4:0.75 F4:0.25 F4:1.5 G4:0.5 / A4:0.75 A4:0.25 A4:1.5 A4:0.5 / G4:0.5 A4:0.5 Bb4 E4 / G4 F4 R:0.5 C5:0.5 / C5:0.5 A4:0.5 D5:1.5 C5:0.5 / C5:0.5 Bb4:0.5 Bb4:1.5 Bb4:0.5 / Bb4:0.5 G4:0.5 C5:1.5 Bb4:0.5 / Bb4:0.5 A4:0.5 A4 C4 / F4:0.75 F4:0.25 F4:1.5 G4:0.5 / A4:0.75 A4:0.25 A4:1.5 A4:0.5 / G4:0.5 A4:0.5 Bb4 E4 / G4 F4 /'),
+  song('blue-danube', 'The Blue Danube', 'Strauss', '3/4', 140,
+    'C4 / C4 E4 G4 / G4:2 G5 / G5:2 E5 / E5:2 C4 / C4 E4 G4 / G4:2 G5 / G5:2 F5 / F5:2 B3 / B3 D4 A4 / A4:2 A5 / A5:2 F5 / F5:2 B3 / B3 D4 A4 / A4:2 A5 / A5:2 E5 / E5:2 /'),
+  song('new-world', 'New World Symphony', 'Dvořák', '4/4', 60,
+    'E4:0.75 G4:0.25 G4 E4:0.75 D4:0.25 C4 / D4:0.75 E4:0.25 G4:0.75 E4:0.25 D4:2 / E4:0.75 G4:0.25 G4 E4:0.75 D4:0.25 C4 / D4:0.75 E4:0.25 D4:0.75 C4:0.25 C4:2 /'),
+  song('canon', 'Canon in D', 'Pachelbel', '4/4', 80,
+    'F#5:2 E5:2 / D5:2 C#5:2 / B4:2 A4:2 / B4:2 C#5:2 / D5:2 C#5:2 / B4:2 A4:2 / G4:2 F#4:2 / G4:2 E4:2 / D4 F#4 A4 G4 / F#4 D4 F#4 E4 / D4 B3 D4 A4 / G4 B4 A4 G4 / F#4:4 /'),
+  song('moonlight', 'Moonlight Sonata', 'Beethoven', '12/8', 84,
+    'G#3:0.5 C#4:0.5 E4:0.5 G#3:0.5 C#4:0.5 E4:0.5 G#3:0.5 C#4:0.5 E4:0.5 G#3:0.5 C#4:0.5 E4:0.5 / G#3:0.5 C#4:0.5 E4:0.5 G#3:0.5 C#4:0.5 E4:0.5 G#3:0.5 C#4:0.5 E4:0.5 G#3:0.5 C#4:0.5 E4:0.5 / A3:0.5 C#4:0.5 E4:0.5 A3:0.5 C#4:0.5 E4:0.5 A3:0.5 D4:0.5 F#4:0.5 A3:0.5 D4:0.5 F#4:0.5 / G#3:0.5 C4:0.5 F#4:0.5 G#3:0.5 C#4:0.5 E4:0.5 G#3:0.5 C#4:0.5 D#4:0.5 F#3:0.5 C4:0.5 D#4:0.5 / C#4:6 /'),
+  song('swan-lake', 'Swan Lake', 'Tchaikovsky', '4/4', 80,
+    'E5:2 A4:0.5 B4:0.5 C5:0.5 D5:0.5 / E5:1.5 C5:0.5 E5:1.5 C5:0.5 / E5:1.5 A4:0.5 C5:0.5 A4:0.5 F4:0.5 C5:0.5 / A4:2.5 D5:0.5 C5:0.5 B4:0.5 / E5:2 A4:0.5 B4:0.5 C5:0.5 D5:0.5 / E5:1.5 C5:0.5 E5:1.5 C5:0.5 / E5:1.5 A4:0.5 C5:0.5 A4:0.5 F4:0.5 C5:0.5 / A4:4 /'),
+  song('danny-boy', 'Danny Boy', 'Traditional', '4/4', 72,
+    'B3:0.5 C4:0.5 D4:0.5 / E4:1.5 D4:0.5 E4:0.5 A4:0.5 G4:0.5 E4:0.5 / D4:0.5 C4:0.5 A3:1.5 C4:0.5 E4:0.5 F4:0.5 / G4:1.5 A4:0.5 G4:0.5 E4:0.5 C4:0.5 E4:0.5 / D4:2.5 B3:0.5 C4:0.5 D4:0.5 / E4:1.5 D4:0.5 E4:0.5 A4:0.5 G4:0.5 E4:0.5 / D4:0.5 C4:0.5 A3:1.5 B3:0.5 C4:0.5 D4:0.5 / E4:1.5 F4:0.5 E4:0.5 D4:0.5 C4:0.5 D4:0.5 / C4:2.5 G4:0.5 A4:0.5 B4:0.5 / C5:1.5 B4:0.5 B4:0.5 A4:0.5 G4:0.5 A4:0.5 / G4:0.5 E4:0.5 C4:1.5 G4:0.5 A4:0.5 B4:0.5 / C5:1.5 B4:0.5 B4:0.5 A4:0.5 G4:0.5 E4:0.5 / D4:2.5 G4:0.5 G4:0.5 G4:0.5 / E5:1.5 D5:0.5 D5:0.5 C5:0.5 A4:0.5 C5:0.5 / G4:0.5 E4:0.5 C4:1.5 B3:0.5 C4:0.5 D4:0.5 / E4:1.5 A4:0.5 G4:0.5 E4:0.5 D4:0.5 C4:0.5 / A3:1 B3:1 C4:2 /'),
+  song('brahms-lullaby', 'Lullaby', 'Brahms', '3/4', 76,
+    'E4:0.5 E4:0.5 / G4:1.5 E4:0.5 E4 / G4:2 E4:0.5 G4:0.5 / C5 B4:1.5 A4:0.5 / A4 G4 D4:0.5 E4:0.5 / F4 D4 D4:0.5 E4:0.5 / F4:2 D4:0.5 F4:0.5 / B4:0.5 A4:0.5 G4 B4 / C5:2 C4:0.5 C4:0.5 / C5:2 A4:0.5 F4:0.5 / G4:2 E4:0.5 C4:0.5 / F4 G4 A4 / G4:2 C4:0.5 C4:0.5 / C5:2 A4:0.5 F4:0.5 / G4:2 E4:0.5 C4:0.5 / F4 E4 D4 / C4:2 /'),
+  song('morning-mood', 'Morning Mood', 'Grieg', '6/8', 60,
+    'G4:0.5 E4:0.5 D4:0.5 C4:0.5 D4:0.5 E4:0.5 / G4:0.5 E4:0.5 D4:0.5 C4:0.5 D4:0.25 E4:0.25 D4:0.25 E4:0.25 / G4:0.5 E4:0.5 G4:0.5 A4:0.5 E4:0.5 A4:0.5 / G4:0.5 E4:0.5 D4:0.5 C4:1.5 / G4:0.5 E4:0.5 D4:0.5 C4:0.5 D4:0.5 E4:0.5 / G4:0.5 E4:0.5 D4:0.5 C4:0.5 D4:0.25 E4:0.25 D4:0.25 E4:0.25 / G4:0.5 E4:0.5 G4:0.5 A4:0.5 E4:0.5 A4:0.5 / G4:0.5 E4:0.5 D4:0.5 C4:1.5 /'),
+  song('jesu-joy', 'Jesu, Joy of Man’s Desiring', 'Bach', '9/8', 90,
+    'R:0.5 G4:0.5 A4:0.5 B4:0.5 D5:0.5 C5:0.5 C5:0.5 E5:0.5 D5:0.5 / D5:0.5 G5:0.5 F#5:0.5 G5:0.5 D5:0.5 B4:0.5 G4:0.5 A4:0.5 B4:0.5 / C5:0.5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 B4:0.5 G4:0.5 / F#4:0.5 G4:0.5 A4:0.5 D4:0.5 F#4:0.5 A4:0.5 C5:0.5 B4:0.5 A4:0.5 / B4:0.5 G4:0.5 A4:0.5 B4:0.5 D5:0.5 C5:0.5 C5:0.5 E5:0.5 D5:0.5 / D5:0.5 G5:0.5 F#5:0.5 G5:0.5 D5:0.5 B4:0.5 G4:0.5 A4:0.5 B4:0.5 / E4:0.5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 D4:0.5 G4:0.5 F#4:0.5 / G4:4.5 /'),
+  song('the-saints', 'When the Saints Go Marching In', 'Traditional', '4/4', 140,
+    'C4 E4 F4 / G4:4 / R C4 E4 F4 / G4:4 / R C4 E4 F4 / G4:2 E4:2 / C4:2 E4:2 / D4:4 / R E4 E4 D4 / C4:3 C4 / E4:2 G4 G4 / F4:4 / R:2 E4 F4 / G4:2 E4:2 / C4:2 D4:2 / C4:4 /'),
+  song('daisy-bell', 'Daisy Bell', 'Dacre', '3/4', 150,
+    'G4:3 / E4:3 / C4:3 / G3:3 / A3 B3 C4 / A3:2 C4 / G3:3 / ~G3:3 / D4:3 / G4:3 / E4:3 / C4:3 / A3 B3 C4 / D4:2 E4 / D4:3 / ~D4:2 E4 / F4 E4 D4 / G4:2 E4 / D4 C4:2 / ~C4:2 D4 / E4:2 C4 / A3:2 C4 / A3 G3:2 / ~G3:2 G3 / C4:2 E4 / D4:2 G3 / C4:2 E4 / D4 E4 F4 / G4 E4 C4 / D4:2 G3 / C4:3 /'),
+  song('scarborough-fair', 'Scarborough Fair', 'Traditional', '3/4', 110,
+    'A4:2 A4 / E5:2 E5 / B4:1.5 C5:0.5 B4 / A4:3 / R E5 G5 / A5:2 G5 / E5 F#5 D5 / E5:3 / ~E5:2 A5 / A5:2 A5 / G5:2 E5 / E5 D5 C5 / B4 G4:2 / A4:2 E5 / D5:2 C5 / B4 A4 G4 / A4:3 /'),
+  song('funeral-march', 'Funeral March', 'Chopin', '4/4', 60,
+    'A4 A4:0.75 A4:0.25 A4:2 / C5:0.75 B4:0.25 B4:0.75 A4:0.25 A4:0.75 G#4:0.25 A4 / A4 A4:0.75 A4:0.25 A4:2 / C5:0.75 B4:0.25 B4:0.75 A4:0.25 A4:0.75 G#4:0.25 A4 /'),
 ]
 
-export type Season = { id: string; label: string; lead: string; accent: string; from: string; to: string; songs: string[] }
+export type Season = { id: string; label: string; from: string; to: string; songs: string[] }
 
-// Month and day, so they come round every year. Together they cover the whole year.
+// Month and day, so they come round every year with nothing to top up. Together they cover the whole year.
 export const SEASONS: Season[] = [
-  { id: 'new-year', label: 'New Year and Burns Night', lead: 'Ring in', accent: 'the new year.', from: '12-27', to: '01-25', songs: ['auld-lang-syne', 'ode-to-joy'] },
-  { id: 'valentines', label: 'Valentine’s Day', lead: 'Play one', accent: 'for someone.', from: '01-26', to: '02-14', songs: ['greensleeves', 'fur-elise'] },
-  { id: 'spring', label: 'Spring', lead: 'Songs for', accent: 'lighter days.', from: '02-15', to: '05-31', songs: ['spring', 'amazing-grace'] },
-  { id: 'summer', label: 'Summer', lead: 'Windows open,', accent: 'piano on.', from: '06-01', to: '09-20', songs: ['ode-to-joy', 'greensleeves'] },
-  { id: 'halloween', label: 'Halloween', lead: 'Something', accent: 'a bit spooky.', from: '09-21', to: '10-31', songs: ['mountain-king', 'fur-elise'] },
-  { id: 'christmas', label: 'Christmas', lead: 'Carols,', accent: 'note by note.', from: '11-01', to: '12-26', songs: ['jingle-bells', 'silent-night', 'we-wish-you'] },
+  { id: 'new-year', label: 'New Year and Burns Night', from: '12-27', to: '01-31', songs: ['auld-lang-syne', 'blue-danube', 'ode-to-joy', 'new-world'] },
+  { id: 'valentines', label: 'Valentine’s Day', from: '02-01', to: '02-29', songs: ['canon', 'moonlight', 'greensleeves', 'swan-lake', 'fur-elise'] },
+  { id: 'mothers-day', label: 'Mother’s Day and St Patrick’s', from: '03-01', to: '03-17', songs: ['danny-boy', 'brahms-lullaby', 'amazing-grace', 'morning-mood'] },
+  { id: 'spring', label: 'Spring and Easter', from: '03-18', to: '05-31', songs: ['spring', 'jesu-joy', 'morning-mood', 'canon', 'amazing-grace'] },
+  { id: 'summer', label: 'Summer', from: '06-01', to: '08-31', songs: ['the-saints', 'daisy-bell', 'ode-to-joy', 'greensleeves', 'blue-danube'] },
+  { id: 'autumn', label: 'Autumn', from: '09-01', to: '09-30', songs: ['scarborough-fair', 'new-world', 'swan-lake', 'greensleeves'] },
+  { id: 'halloween', label: 'Halloween', from: '10-01', to: '10-31', songs: ['mountain-king', 'funeral-march', 'moonlight', 'fur-elise'] },
+  { id: 'christmas', label: 'Christmas', from: '11-01', to: '12-26', songs: ['jingle-bells', 'silent-night', 'we-wish-you', 'deck-the-halls', 'joy-to-the-world', 'good-king-wenceslas', 'o-christmas-tree'] },
 ]
 
 /** apple is the track whose free 30 second preview plays in the app, spotify is where the full track opens */
@@ -63,9 +99,31 @@ export const FILMS: Film[] = [
 
 const two = (n: number) => String(n).padStart(2, '0')
 
+/** Easter Sunday, worked out for any year */
+export function easter(y: number): Date {
+  const c = Math.floor(y / 100)
+  const g = y % 19
+  const h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30
+  const i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11))
+  const j = (y + Math.floor(y / 4) + i + 2 - c + Math.floor(c / 4)) % 7
+  return new Date(y, 2, 28 + i - j)
+}
+
 export function seasonOn(d: Date): Season {
   const k = `${two(d.getMonth() + 1)}-${two(d.getDate())}`
+  // UK Mother's Day is three weeks before Easter, so it can fall after St Patrick's
+  const mothers = easter(d.getFullYear())
+  mothers.setDate(mothers.getDate() - 20)
+  if (d.getMonth() >= 2 && d < mothers) return SEASONS.find((s) => s.id === 'mothers-day')!
   return SEASONS.find((s) => (s.from <= s.to ? k >= s.from && k <= s.to : k >= s.from || k <= s.to))!
+}
+
+/** Three of the season's songs, moving along by one every Monday so there is something new each week */
+export function seasonSongs(d: Date, hidden: string[] = []): string[] {
+  const { songs } = seasonOn(d)
+  // Day 4 was the first Monday of 1970
+  const week = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - 4) / 7)
+  return songs.map((_, i) => songs[(week + i) % songs.length]).filter((id) => !hidden.includes(id)).slice(0, 3)
 }
 
 /** Films with a linked song, then the next three. A film counts as new until six weeks after it comes out. */

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AudioLines, ChevronRight, Drum, Ellipsis, Guitar, ListChecks, Music2, Pencil, Piano, Play, Plus, Square, Trash2, Volume2 } from 'lucide-react'
+import { AudioLines, ChevronRight, Drum, Ellipsis, Guitar, Music2, Pencil, Piano, Play, Plus, Square, Trash2, Volume2 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Backup } from '../Backup'
-import { FILMS, LIBRARY, filmsOn, seasonOn, type Film, type LibrarySong } from './library'
+import { FILMS, LIBRARY, filmsOn, seasonOn, seasonSongs, type Film, type LibrarySong } from './library'
 import { copyPlace } from './course'
 import { useOrigin } from './origin'
 import { parseSong } from './song'
@@ -134,7 +134,6 @@ export default function Songs() {
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab') === 'discover' ? 'discover' : 'songs'
   const [undo, setUndo] = useState<{ label: string; run: () => void } | null>(null)
-  const [choosing, setChoosing] = useState(false)
   const timer = useRef(0)
   const today = useMemo(() => new Date(), [])
   const preview = usePreview()
@@ -145,7 +144,7 @@ export default function Songs() {
   const piano = usePiano()
   const season = seasonOn(today)
   const suggested = LIBRARY.filter((l) => !hidden.includes(l.id))
-  const seasonal = season.songs.flatMap((id) => suggested.filter((l) => l.id === id))
+  const seasonal = seasonSongs(today, hidden).flatMap((id) => suggested.filter((l) => l.id === id))
   const films = filmsOn(today, myFilms, songs.flatMap((s) => s.film ?? []), hidden)
   const clips = useAppleTracks(tab === 'discover' ? films.flatMap((f) => f.apple ?? []) : [])
   const offerUndo = (label: string, run: () => void) => {
@@ -228,7 +227,7 @@ export default function Songs() {
       ) : (
         <>
           {seasonal.length > 0 && (
-            <section className="ms-card green" aria-labelledby="season">
+            <section className={`ms-card green${season.id === 'valentines' ? ' red' : ''}`} aria-labelledby="season">
               <h2 id="season">{season.label}</h2>
               <ul className="ms-list">
                 {seasonal.map(libraryRow)}
@@ -250,19 +249,6 @@ export default function Songs() {
             <ul className="ms-list">
               {suggested.filter((l) => !seasonal.includes(l)).map(libraryRow)}
             </ul>
-          </section>
-          <section>
-            <button className="mt" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}><ListChecks size={18} aria-hidden /><span>{choosing ? 'Done' : 'Choose what shows here'}</span></button>
-            {choosing && (
-              <div className="ms-choose">
-                {[...LIBRARY.map((l) => ({ id: l.id, name: l.title })), ...[...FILMS, ...myFilms].map((f) => ({ id: f.id, name: f.film }))].map((x) => (
-                  <label key={x.id} className="switch-row">
-                    <span className="switch-label">{x.name}</span>
-                    <input type="checkbox" role="switch" checked={!hidden.includes(x.id)} onChange={(e) => setHidden(x.id, !e.target.checked)} />
-                  </label>
-                ))}
-              </div>
-            )}
           </section>
         </>
       )}

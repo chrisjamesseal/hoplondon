@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FILMS, LIBRARY, SEASONS, filmsOn, seasonOn } from './library'
+import { easter, FILMS, LIBRARY, SEASONS, filmsOn, seasonOn, seasonSongs } from './library'
 import { midiToText } from './importFile'
 import { FIRST_SONG, isPlayed, parseSong } from './song'
 
@@ -13,6 +13,22 @@ describe('library', () => {
     for (let i = 0; i < 366; i++) expect(seasonOn(new Date(2028, 0, 1 + i))).toBeTruthy()
     for (const s of SEASONS) for (const id of s.songs) expect(LIBRARY.some((l) => l.id === id)).toBe(true)
     expect(seasonOn(new Date(2026, 11, 27)).id).toBe('new-year')
+  })
+  it('follows Easter and Mother’s Day as they move', () => {
+    const md = (d: Date) => [d.getMonth() + 1, d.getDate()]
+    expect([2025, 2026, 2027, 2028, 2038].map((y) => md(easter(y)))).toEqual([[4, 20], [4, 5], [3, 28], [4, 16], [4, 25]])
+    expect(seasonOn(new Date(2027, 2, 28)).id).toBe('spring')
+    expect(seasonOn(new Date(2028, 2, 26, 20)).id).toBe('mothers-day')
+    expect(seasonOn(new Date(2028, 2, 27)).id).toBe('spring')
+    for (let y = 2027; y < 2100; y++) expect(seasonOn(easter(y)).id).toBe('spring')
+  })
+  it('covers February with Valentine’s, and changes the picks every Monday', () => {
+    for (let d = 1; d <= 29; d++) expect(seasonOn(new Date(2028, 1, d)).id).toBe('valentines')
+    const picks = (d: number) => seasonSongs(new Date(2027, 1, d))
+    expect(picks(1)).toHaveLength(3) // 1 February 2027 is a Monday
+    expect(picks(7)).toEqual(picks(1))
+    expect(picks(8)).not.toEqual(picks(1))
+    expect(seasonSongs(new Date(2027, 1, 1), [picks(1)[0]])).toHaveLength(3)
   })
   it('shows Star Wars around its release', () => {
     const f = filmsOn(new Date(2027, 5, 1)).find((x) => x.id === 'star-wars-starfighter')
