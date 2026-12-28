@@ -113,6 +113,8 @@ span.ms-poster { display: grid; place-items: center; padding: 8px; background: v
 button.kb-col:hover { background: var(--panel); }
 button.kb-col.on { background: var(--lilac); border-color: var(--ink); }
 button.kb-col.on span { color: var(--ink); }
+/* Nine or ten notes are too many to have the number beside the letter on a phone */
+@media (max-width: 599px) { .kb-notes.many .kb-line { flex-direction: column; align-items: center; justify-content: flex-end; gap: 0; min-height: 33px; } .kb-notes.many .kb-order { display: grid; place-items: center; height: 16px; } .kb-notes.many .kb-name { font-size: 14px; } }
 .kb.large .kb-keys { height: clamp(190px, 50vh - 134px, 340px); }
 .kb.large .mk.black { height: 51%; }
 .kb.large .mk { padding-bottom: 8px; }

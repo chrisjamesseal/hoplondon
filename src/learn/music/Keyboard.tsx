@@ -47,7 +47,7 @@ export function Keyboard({ kb, at, wrong, hide, large, picked, onPick }: { kb: K
         {Array.from({ length: 8 + lead + trail }, (_, n) => draw({ kind: 'white', i: n - lead }))}
         {Array.from({ length: 7 + lead + trail }, (_, n) => n - lead).map((i) => HAS_BLACK[(step + i + 7) % 7] && draw({ kind: 'black', i }))}
       </div>
-      <ol className="kb-notes" style={{ gridTemplateColumns: kb.notes.map((n) => `minmax(0, ${n.len >= 2 ? 1.5 : 1}fr)`).join(' ') }}>
+      <ol className={`kb-notes ${kb.notes.length > 8 ? 'many' : ''}`} style={{ gridTemplateColumns: kb.notes.map((n) => `minmax(0, ${n.len >= 2 ? 1.5 : 1}fr)`).join(' ') }}>
         {kb.notes.map((n, i) => {
           const order = isPlayed(n) ? num++ : -1
           const state = at === undefined || order < 0 ? '' : order < at ? 'done' : order === at ? 'next' : ''

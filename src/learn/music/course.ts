@@ -39,7 +39,7 @@ export function savedPlace(id: string, steps: CourseStep[]): Place {
       const now = steps.flatMap((s, i) => (s.kind === 'memory' ? [] : [i]))
       return { step: now[p.step] ?? 0, clean: 0, done: p.done.flatMap((d) => now[d] ?? []) }
     }
-    if (p?.v === 3 && p.step < steps.length) return { step: p.step, clean: p.clean, done: p.done.filter((d) => d < steps.length) }
+    if ((p?.v === 3 || p?.v === 4) && p.step < steps.length) return { step: p.step, clean: p.clean, done: p.done.filter((d) => d < steps.length) }
   } catch {
     // Starts from the first step
   }
@@ -48,9 +48,29 @@ export function savedPlace(id: string, steps: CourseStep[]): Place {
 
 export function savePlace(id: string, p: Place) {
   try {
-    localStorage.setItem(key(id), JSON.stringify({ ...p, v: 3 }))
+    localStorage.setItem(key(id), JSON.stringify({ ...p, v: 4 }))
   } catch {
     // Not remembered, still works
+  }
+}
+
+/** Up to version 3, songs were split by bars and not phrases. Finds the same spot in the new parts, once */
+export function movePlace(id: string, was: Song, song: Song) {
+  try {
+    const v = (JSON.parse(localStorage.getItem(key(id)) ?? 'null') as { v?: number } | null)?.v
+    if (!v || v > 3) return
+    const old = courseOf(was)
+    const now = courseOf(song)
+    const p = savedPlace(id, old)
+    const count = (s: Song, kbs: number) => s.keyboards.slice(0, kbs).flatMap((k) => k.notes.filter(isPlayed)).length
+    const at = count(was, old[p.step].kbs.at(-1)!)
+    const kind = old[p.step].kind
+    const step = kind === 'listen' ? 0 : kind === 'song' ? now.length - 1 : now.findIndex((s) => s.kind === kind && count(song, s.kbs.at(-1)! + 1) > at)
+    const to = step < 0 ? now.length - 1 : step
+    const all = p.done.includes(old.length - 1)
+    savePlace(id, { step: to, clean: 0, done: now.flatMap((_, i) => (all || (p.done.length && i < to) ? [i] : [])) })
+  } catch {
+    // Starts from the first step
   }
 }
 

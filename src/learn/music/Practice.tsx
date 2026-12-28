@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, AudioLines, Ear, ListMusic, Mic, MicOff, Pause, Play, RotateCcw, SkipForward, Square, Undo2, X } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { listen, playTune, releaseAudio, type Mic as MicHandle } from './audio'
+import { phrased } from './build'
 import { Keyboard } from './Keyboard'
 import { LIBRARY } from './library'
-import { autoListen, courseOf, isClean, savedPlace, savePlace, type Place } from './course'
+import { autoListen, courseOf, isClean, movePlace, savedPlace, savePlace, type Place } from './course'
 import { isPlayed, noteLabel, parseSong, pitchClassName, timeline, type Song } from './song'
 import { musicHome } from './origin'
 import { useMusic, usePiano } from './store'
@@ -408,7 +409,13 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
 export function useSong(id?: string) {
   const { songs, ready } = useMusic()
   const text = LIBRARY.find((l) => l.id === id)?.text ?? songs.find((s) => s.id === id)?.text
-  const song = useMemo(() => (text ? parseSong(text).song : null), [text])
+  const song = useMemo(() => {
+    if (!id || !text) return null
+    const was = parseSong(text).song
+    const now = phrased(was)
+    movePlace(id, was, now)
+    return now
+  }, [id, text])
   return { song: song?.keyboards.some((k) => k.notes.some(isPlayed)) ? song : null, ready }
 }
 
