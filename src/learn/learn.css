@@ -1192,3 +1192,20 @@ body:has(.modal-bg) .top-strip { display: none; }
 /* Every phrase in a language course, one tap from its map */
 .path-phrases { display: flex; width: fit-content; margin: 12px auto 20px; }
 .hearts-row .row-back { width: 44px; height: 44px; margin: -6px auto -6px -10px; padding: 0; color: var(--ink); }
+
+/* ---------- desktop ---------- */
+@media (min-width: 1100px) {
+  .page { max-width: 880px; padding: 36px 32px 80px; }
+  .lesson-body { max-width: 720px; }
+  .check-inner, .lesson-top { max-width: 1000px; }
+  h1 { font-size: 44px; }
+}
+@media (min-width: 1100px) {
+  .page:has(.cat-head, .course-big) { max-width: 1000px; }
+  .page .course-big-grid, .page:has(.course-big) > div:has(> .course-big) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: stretch; }
+}
+@media (hover: hover) {
+  .course-big:hover { filter: brightness(0.97); }
+  .unit-row:hover, .btn:hover { cursor: pointer; }
+}
+.btn:focus-visible, .side-link:focus-visible, .course-big:focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }

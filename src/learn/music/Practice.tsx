@@ -187,6 +187,23 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
   }
 
   /** The next tap anywhere starts listening, unless something else has by then */
+  /** Desktop keys: Space starts or pauses, H hears the tune, arrows go back or skip. They click the same buttons you can tap */
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      const t = ev.target as HTMLElement
+      if (ev.metaKey || ev.ctrlKey || ev.altKey || t.closest('input, textarea, select, button, a, dialog')) return
+      const tools = document.querySelectorAll<HTMLButtonElement>('.mp-tools button')
+      const go = document.querySelectorAll<HTMLButtonElement>('.mp-go button')
+      const press = (b?: HTMLButtonElement | null) => { if (b && !b.disabled) { ev.preventDefault(); b.click() } }
+      if (ev.key === ' ') press(go[go.length - 1])
+      else if (ev.key === 'h' || ev.key === 'H') press(tools[2])
+      else if (ev.key === 'ArrowLeft') press(tools[0])
+      else if (ev.key === 'ArrowRight') press(tools[1])
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
+
   const tapToStart = () => {
     const mine = turn.current
     document.addEventListener('click', (ev) => {
@@ -379,6 +396,7 @@ function Player({ id, song, full }: { id: string; song: Song; full: boolean }) {
             <button className={`btn big ${mode === 'idle' ? 'pulse' : ''}`} onClick={() => start()} disabled={mode === 'starting'}><Mic size={20} aria-hidden /><span>{mode === 'starting' ? 'Starting…' : at ? 'Carry on' : 'Start'}</span></button>
           )}
         </div>
+        <p className="mp-keys" aria-hidden><kbd>Space</kbd> start or pause <kbd>H</kbd> hear it <kbd>←</kbd> back <kbd>→</kbd> skip</p>
       </footer>
     </div>
   )
