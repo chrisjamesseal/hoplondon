@@ -1,12 +1,27 @@
 import { useRef, useState } from 'react'
-import { ClipboardPaste, Copy, Download, Upload } from 'lucide-react'
+import { ClipboardPaste, Copy, Download, RefreshCw, Upload } from 'lucide-react'
 import { ActionRow } from './components'
+import { forgetCode, getCode, joinSync, startSync, syncNow } from './lib/cloudSync'
 import { makeBackup, restoreBackup } from './lib/fullBackup'
 
 /** Saves or brings back everything in Leap, as a file or through copy and paste */
 export function Backup() {
   const [note, setNote] = useState('')
   const file = useRef<HTMLInputElement>(null)
+  const [code, setCode] = useState(getCode())
+  const [entry, setEntry] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const sync = async (job: () => Promise<string>) => {
+    setBusy(true)
+    try {
+      setNote(await job())
+    } catch (e) {
+      setNote((e as Error).message)
+    }
+    setCode(getCode())
+    setBusy(false)
+  }
 
   const save = async (how: 'file' | 'copy') => {
     const text = makeBackup()
@@ -57,6 +72,23 @@ export function Backup() {
         if (f) void restore(() => f.text(), 'Couldn’t open that file.')
         e.target.value = ''
       }} />
+      <h3>Sync between devices</h3>
+      {code ? (
+        <div className="action-list">
+          <button className="action-row" disabled={busy} onClick={() => sync(syncNow)}><ActionRow icon={RefreshCw} label="Sync now" hint="Swaps changes with your other devices" /></button>
+          <button className="action-row" onClick={() => navigator.clipboard.writeText(code).then(() => setNote('Sync code copied. On your other device, paste it under Join sync.'), () => setNote('Couldn’t copy the code.'))}><ActionRow icon={Copy} label="Copy sync code" hint="Keep it private, it unlocks your data" /></button>
+          <button className="action-row" onClick={() => (forgetCode(), setCode(null), setNote('Sync is off on this device.'))}><ActionRow icon={Upload} label="Turn off sync here" hint="Your data stays on this device" /></button>
+        </div>
+      ) : (
+        <>
+          <div className="action-list">
+            <button className="action-row" disabled={busy} onClick={() => sync(async () => (await navigator.clipboard.writeText(await startSync()).catch(() => undefined), 'Sync is on and the code is copied. On your other device, paste it under Join sync.'))}><ActionRow icon={RefreshCw} label="Start sync" hint="On the device that has your courses and songs" /></button>
+          </div>
+          <label className="small muted" htmlFor="sync-code">Join sync with a code</label>
+          <input id="sync-code" className="input" value={entry} onChange={(e) => setEntry(e.target.value)} placeholder="Paste sync code" autoComplete="off" autoCapitalize="off" spellCheck={false} />
+          <button className="btn" disabled={busy || !entry.trim()} onClick={() => sync(() => joinSync(entry))}>Join sync</button>
+        </>
+      )}
       <p className="small muted" role="status">{note}</p>
     </div>
   )
